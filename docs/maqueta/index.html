@@ -16,7 +16,7 @@ h1{font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;
 h2{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:30px 0 8px}
 .row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
-.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .grow{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mute{color:var(--mute)}
 .score{font-weight:600;min-width:46px;text-align:center}
@@ -65,16 +65,16 @@ nav button.on{color:var(--ink);font-weight:600}
   <div class="legend" id="leyenda"></div>
 </section>
 <section id="v-equipos" class="hide">
-  <h1>Equipos</h1><div class="big">Colores</div><div class="sub">Un color por equipo, siempre como un punto.</div>
+  <h1>Equipos</h1><div class="big">Colores</div><div class="sub">Dos colores por equipo, en un círculo partido.</div>
   <div id="casas"></div>
 </section>
 <div class="note">Maqueta con datos de ejemplo</div>
 <nav><button class="on" data-v="inicio">Inicio</button><button data-v="liga">Liga</button><button data-v="equipos">Equipos</button></nav>
 </div>
 <script>
-const TEAMS=[{"n": "Canes Venatici", "h": "Spring", "c": "#C9A227"}, {"n": "Leonis Minoris", "h": "Spring", "c": "#9A5B34"}, {"n": "Centaurus", "h": "Spring", "c": "#D32F2F"}, {"n": "Hydrus", "h": "Spring", "c": "#14A3A3"}, {"n": "Ursa Maior", "h": "Spring", "c": "#4A5663"}, {"n": "Ursa Minor", "h": "Spring", "c": "#8FB3D9"}, {"n": "Crux", "h": "Spring", "c": "#3B3BB0"}, {"n": "Comae Berenices", "h": "Spring", "c": "#C46BA0"}, {"n": "Cygnus", "h": "Summer", "c": "#9AA6F2"}, {"n": "Pavonis", "h": "Summer", "c": "#0B7A64"}, {"n": "Apodis", "h": "Summer", "c": "#E8590C"}, {"n": "Aquilae", "h": "Summer", "c": "#7A4B2A"}, {"n": "Ophiuchus", "h": "Summer", "c": "#3A3A4A"}, {"n": "Serpens", "h": "Summer", "c": "#4C8C2B"}, {"n": "Corona Australis", "h": "Summer", "c": "#F4C20D"}, {"n": "Trianguli Australis", "h": "Summer", "c": "#E03C8A"}, {"n": "Cephei", "h": "Autumn", "c": "#3C8DE0"}, {"n": "Cassiopeia", "h": "Autumn", "c": "#6A2C91"}, {"n": "Persei", "h": "Autumn", "c": "#2E9E4F"}, {"n": "Andromedae", "h": "Autumn", "c": "#D9489F"}, {"n": "Phoenix", "h": "Autumn", "c": "#F28C28"}, {"n": "Gruis", "h": "Autumn", "c": "#B4B7BB"}, {"n": "Sculptoris", "h": "Autumn", "c": "#B9825F"}, {"n": "Octantis", "h": "Autumn", "c": "#128C9C"}, {"n": "Canis Maior", "h": "Winter", "c": "#B3261E"}, {"n": "Canis Minor", "h": "Winter", "c": "#EFA81F"}, {"n": "Velorum", "h": "Winter", "c": "#A3C14A"}, {"n": "Carinae", "h": "Winter", "c": "#1BA6E0"}, {"n": "Camelopardalis", "h": "Winter", "c": "#A56A2A"}, {"n": "Monocerotis", "h": "Winter", "c": "#C070E0"}, {"n": "Auriga", "h": "Winter", "c": "#2F8F5B"}, {"n": "Orion", "h": "Winter", "c": "#1C2E6E"}];
+const TEAMS=[{"n": "Canes Venatici", "h": "Spring", "c": "#C9A227", "s": "#1F3D2B"}, {"n": "Leonis Minoris", "h": "Spring", "c": "#9A5B34", "s": "#E0B04C"}, {"n": "Centaurus", "h": "Spring", "c": "#D32F2F", "s": "#1F2A44"}, {"n": "Hydrus", "h": "Spring", "c": "#14A3A3", "s": "#0B3C5D"}, {"n": "Ursa Maior", "h": "Spring", "c": "#4A5663", "s": "#F2D16B"}, {"n": "Ursa Minor", "h": "Spring", "c": "#8FB3D9", "s": "#1F3A5F"}, {"n": "Crux", "h": "Spring", "c": "#3B3BB0", "s": "#F2F2F2"}, {"n": "Comae Berenices", "h": "Spring", "c": "#C46BA0", "s": "#E2B93B"}, {"n": "Cygnus", "h": "Summer", "c": "#9AA6F2", "s": "#FFFFFF"}, {"n": "Pavonis", "h": "Summer", "c": "#0B7A64", "s": "#1B4DB3"}, {"n": "Apodis", "h": "Summer", "c": "#E8590C", "s": "#F2D16B"}, {"n": "Aquilae", "h": "Summer", "c": "#7A4B2A", "s": "#F2F2F2"}, {"n": "Ophiuchus", "h": "Summer", "c": "#3A3A4A", "s": "#4C8C2B"}, {"n": "Serpens", "h": "Summer", "c": "#4C8C2B", "s": "#3A3A4A"}, {"n": "Corona Australis", "h": "Summer", "c": "#F4C20D", "s": "#B3261E"}, {"n": "Trianguli Australis", "h": "Summer", "c": "#E03C8A", "s": "#F2F2F2"}, {"n": "Cephei", "h": "Autumn", "c": "#3C8DE0", "s": "#F2D16B"}, {"n": "Cassiopeia", "h": "Autumn", "c": "#6A2C91", "s": "#F2D16B"}, {"n": "Persei", "h": "Autumn", "c": "#2E9E4F", "s": "#F2F2F2"}, {"n": "Andromedae", "h": "Autumn", "c": "#D9489F", "s": "#F2F2F2"}, {"n": "Phoenix", "h": "Autumn", "c": "#F28C28", "s": "#B3261E"}, {"n": "Gruis", "h": "Autumn", "c": "#B4B7BB", "s": "#1F3A5F"}, {"n": "Sculptoris", "h": "Autumn", "c": "#B9825F", "s": "#F2E8DA"}, {"n": "Octantis", "h": "Autumn", "c": "#128C9C", "s": "#F2F2F2"}, {"n": "Canis Maior", "h": "Winter", "c": "#B3261E", "s": "#F2F2F2"}, {"n": "Canis Minor", "h": "Winter", "c": "#EFA81F", "s": "#6B4A2B"}, {"n": "Velorum", "h": "Winter", "c": "#A3C14A", "s": "#1F3D2B"}, {"n": "Carinae", "h": "Winter", "c": "#1BA6E0", "s": "#0B3C5D"}, {"n": "Camelopardalis", "h": "Winter", "c": "#A56A2A", "s": "#4A2F18"}, {"n": "Monocerotis", "h": "Winter", "c": "#C070E0", "s": "#F2F2F2"}, {"n": "Auriga", "h": "Winter", "c": "#2F8F5B", "s": "#F2D16B"}, {"n": "Orion", "h": "Winter", "c": "#1C2E6E", "s": "#C8372D"}];
 const $=s=>document.querySelector(s);
-const dot=t=>`<span class="dot" style="background:${t.c}"></span>`;
+const dot=t=>`<span class="dot" style="background:linear-gradient(135deg,${t.c} 50%,${t.s} 50%)"></span>`;
 let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 // 4 niveles de 8: 2 equipos de cada casa
 const levels=[0,1,2,3].map(l=>{const ids=[];for(let h=0;h<4;h++){ids.push(h*8+l*2,h*8+l*2+1)}return ids});
