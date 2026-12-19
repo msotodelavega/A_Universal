@@ -2,14 +2,14 @@
 
 En los Excel el color del equipo es el **color de las letras de su nombre** en la hoja `Teams`, sobre un fondo gris oscuro. Hay equipos con **un solo color** y otros con **varios**, con letras de colores distintos (13 de 32). Los dos archivos tienen exactamente los mismos colores.
 
-La propuesta **conserva esos colores** y los usa en el escudo, un círculo partido en sus colores. Solo se cambian dos equipos, por repetir colores con un rival o con otro equipo de su casa.
+La propuesta **conserva esos colores** y los usa en el escudo, un círculo partido en sus colores. Solo se cambian tres equipos, por repetir colores con un rival o con otro equipo de su casa.
 
 | N° | Equipo | Casa | Colores en el Excel | Colores propuestos | Nota |
 |---|---|---|---|---|---|
 | 1 | Canes Venatici | Spring | azul + rojo | azul + rojo | Se mantiene |
 | 2 | Leonis Minoris | Spring | dorado oscuro | dorado oscuro | Se mantiene |
 | 3 | Centaurus | Spring | rojo | rojo | Se mantiene |
-| 4 | Hydrus | Spring | verde | verde | Se mantiene |
+| 4 | Hydrus | Spring | verde | verde azulado | Cambia: su par Centaurus es rojo y el rojo con verde se confunde con daltonismo. Pasa a verde azulado (agua) |
 | 5 | Ursa Maior | Spring | gris | gris | Se mantiene |
 | 6 | Ursa Minor | Spring | blanco | blanco | Se mantiene |
 | 7 | Crux | Spring | verde claro + blanco | verde claro + blanco | Se mantiene |
@@ -42,4 +42,4 @@ La propuesta **conserva esos colores** y los usa en el escudo, un círculo parti
 **Observaciones**
 
 - Blanco aparece en 8 equipos. Sobre fondo claro se ve bien con un borde fino.
-- Rojo y verde (Centaurus y Hydrus, un par de rivales) se confunden con daltonismo. El escudo sirve de apoyo, y si lo prefieres Hydrus puede pasar a verde azulado.
+- Hydrus pasó a verde azulado para no confundirse con el rojo de su par, Centaurus.

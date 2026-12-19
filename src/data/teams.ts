@@ -15,7 +15,7 @@ export const TEAMS: readonly TeamSeed[] = [
   { id: 1, name: "Canes Venatici", house: "Spring", pair: 0, colors: ["#1F6FC4", "#D32F2F"] },
   { id: 2, name: "Leonis Minoris", house: "Spring", pair: 0, colors: ["#8A6A00"] },
   { id: 3, name: "Centaurus", house: "Spring", pair: 1, colors: ["#D32F2F"] },
-  { id: 4, name: "Hydrus", house: "Spring", pair: 1, colors: ["#2E9E4F"] },
+  { id: 4, name: "Hydrus", house: "Spring", pair: 1, colors: ["#1FA58B"] },
   { id: 5, name: "Ursa Maior", house: "Spring", pair: 2, colors: ["#7F7F7F"] },
   { id: 6, name: "Ursa Minor", house: "Spring", pair: 2, colors: ["#FFFFFF"] },
   { id: 7, name: "Crux", house: "Spring", pair: 3, colors: ["#8CCB4A", "#FFFFFF"] },
