@@ -124,25 +124,27 @@ El costo de simular no condiciona ninguna decisión del modelo.
 
 | Competencia | Máximo | Reparto |
 |---|---|---|
-| Universal League | 50 | Nivel más posición dentro del nivel (ver tabla) |
-| Universal Cup | 25 | Campeón 25, finalista 18, semifinalista 12, cuartos 7, octavos 3, primera ronda 0 |
-| Shield | 15 | Campeón 15, finalista 10, 2.º de grupo 6, 3.º de grupo 3, 4.º de grupo 0 |
-| 4 Seasons Trophy | 10 | Campeón 10, finalista 7, semifinalista 4, sin clasificar 0 |
+| Universal League | 70 | Nivel más posición dentro del nivel (ver tabla) |
+| Universal Cup | 15 | Campeón 15, finalista 10, semifinalista 6, cuartos 3, octavos 1, primera ronda 0 |
+| Shield | 10 | Campeón 10, finalista 7, 2.º de grupo 4, 3.º de grupo 2, 4.º de grupo 0 |
+| 4 Seasons Trophy | 5 | Campeón 5, finalista 3, semifinalista 2, sin clasificar 0 |
+
+La liga pesa más porque es la competencia más larga y la que mejor mide el nivel de un equipo. Con estos pesos, entre los equipos del nivel 1 la liga separa a los equipos 1,3 veces más que todas las copas juntas. Con el reparto anterior (50, 25, 15 y 10) las copas separaban 1,7 veces más que la liga.
 
 **Universal League** (puntos por nivel y posición):
 
 | Posición | Nivel 1 | Nivel 2 | Nivel 3 | Nivel 4 |
 |---|---|---|---|---|
-| 1.º | 50 | 40 | 30 | 20 |
-| 2.º | 48 | 38 | 28 | 18 |
-| 3.º | 46 | 36 | 26 | 16 |
-| 4.º | 44 | 34 | 24 | 14 |
-| 5.º | 42 | 32 | 22 | 12 |
-| 6.º | 40 | 30 | 20 | 10 |
-| 7.º | 38 | 28 | 18 | 8 |
-| 8.º | 36 | 26 | 16 | 6 |
+| 1.º | 70 | 54 | 38 | 22 |
+| 2.º | 65 | 49 | 33 | 17 |
+| 3.º | 61 | 45 | 29 | 13 |
+| 4.º | 58 | 42 | 26 | 10 |
+| 5.º | 56 | 40 | 24 | 8 |
+| 6.º | 54 | 38 | 22 | 6 |
+| 7.º | 52 | 36 | 20 | 4 |
+| 8.º | 50 | 34 | 18 | 2 |
 
-Son 2 puntos por posición y 10 puntos de escalón entre niveles. El solapamiento es controlado: el campeón de un nivel puntúa igual que el 6.º del nivel superior, el subcampeón igual que el 7.º y el tercero igual que el 8.º. Del 4.º en adelante no se solapa.
+La diferencia entre puestos es mayor arriba (5, 4 y 3 puntos entre los primeros) y menor abajo (2 puntos). Hay 16 puntos de escalón entre niveles. El único solapamiento es que el campeón de un nivel puntúa igual que el 6.º del nivel superior. Del subcampeón en adelante no se solapa.
 
 **Usos de los puntos:**
 
