@@ -153,7 +153,7 @@ La diferencia entre puestos es mayor en los niveles altos: entre los primeros ha
 **Usos de los puntos:**
 
 - **Moral:** los puntos de la temporada anterior, ordenados entre los 32 equipos (sección 5.2).
-- **Ranking histórico:** suma de las últimas 10 temporadas, donde cada temporada pesa `0,8` veces la siguiente más reciente. Sirve de desempate y de clasificación general.
+- **Ranking histórico:** suma de las últimas **12 temporadas** (dos ciclos completos de Inversión), donde cada temporada pesa `0,8` veces la siguiente más reciente. Los pesos, de la más reciente a la más antigua, son 1; 0,8; 0,64; 0,51; 0,41; 0,33; 0,26; 0,21; 0,17; 0,13; 0,11 y 0,09. Sirve de desempate y de clasificación general. Antes de la temporada 12 se calcula con las temporadas que existan (confirmado).
 - **Primera temporada:** todos los puntos y el ranking parten de cero.
 
 ## 9. Datos semilla
