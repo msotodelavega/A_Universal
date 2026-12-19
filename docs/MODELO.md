@@ -1,0 +1,152 @@
+# Universal: modelo de la competencia
+
+Documento de diseño. Reúne las decisiones tomadas hasta ahora para el simulador del universo deportivo. Sirve de base para el motor, las competencias y la interfaz. Los puntos marcados como **Supuesto** o **Pendiente** están por confirmar.
+
+Fecha de esta versión: 2026-12-19.
+
+## 1. Alcance y plataforma
+
+- **Experiencia:** espectador y simulador. No hay gestión de un equipo.
+- **Plataforma:** aplicación web sin servidor, instalable como PWA. TypeScript y React. El motor es un módulo independiente de la interfaz, para poder envolverlo después en una app de celular.
+- **Simulación:** en un Web Worker, para no congelar la pantalla.
+- **Persistencia:** IndexedDB en el navegador, con exportar e importar.
+- **Reproducibilidad:** generador aleatorio con semilla. De cada partido se guarda la semilla y el resultado; el detalle minuto a minuto se regenera idéntico al abrirlo.
+- **Origen:** los libros `Universal_league.xlsm` y `Universal_Fed.xlsm` son referencia. El torneo es uno solo, tomando lo mejor de ambos, y el motor se rediseña libremente.
+
+## 2. Universo
+
+- **32 equipos** con nombres de constelaciones.
+- **4 casas** de 8 equipos: Primavera, Verano, Otoño e Invierno. Cada equipo pertenece a su casa para siempre.
+- **Pares:** dentro de cada casa los equipos forman 4 pares de rivales. **Supuesto:** son las parejas consecutivas de la lista (1-2, 3-4, 5-6, 7-8). Los dos equipos de un par se comportan de forma idéntica en el ciclo de Inversión.
+- **Pirámide:** además de las casas, los equipos se reparten en 4 niveles de 8 por rendimiento. El nivel inicial se toma de la columna `Div` del libro Fed.
+
+## 3. Competencias
+
+| Competencia | Qué es | Formato | Partidos por temporada |
+|---|---|---|---|
+| **Universal League** | Pirámide de 4 niveles de 8 equipos | Todos contra todos, dos vueltas | 224 |
+| **Spring / Summer / Autumn / Winter Shield** | Un torneo por casa | 2 grupos de 4 a una vuelta, pasa el primero de cada grupo y los dos juegan la final de casa. Partido único | 13 por casa, 52 en total |
+| **Universal Cup** | Eliminatoria de los 32 equipos | Todos entran en la primera ronda, sorteo puro, ida y vuelta | 62 |
+| **4 Seasons Trophy** | Los 4 campeones de Shield | Semifinales y final, cruces sorteados, ida y vuelta | 6 |
+
+**Total: 344 partidos por temporada.** El Excel de Fed jugaba unos 390.
+
+**Orden:** no importa para la simulación. La única regla es que los 4 Shields terminen antes del 4 Seasons Trophy.
+
+### Reglas comunes
+
+- **Sin local ni visitante.** No hay ventaja de localía. "Ida y vuelta" significa dos partidos con marcador global. Los Shields se juegan en el estadio de la casa, único, y por eso son partido único.
+- **Empate en una eliminatoria:** tras el global se pasa directamente a penales, sin prórroga.
+- **Tanda de penales:** totalmente aleatoria, con la misma probabilidad para ambos equipos. Cinco tiros por equipo y luego muerte súbita.
+- **Desempates de tabla** (liga y grupos de Shield), en este orden: puntos, diferencia de goles, goles a favor, goles en contra (menos es mejor) y mejor posición en el ranking histórico.
+
+### Ascensos y descensos
+
+- Suben 2 y bajan 2 entre niveles consecutivos.
+- **Pendiente:** el formato exacto de cruce entre niveles y los puntos de ranking por posición (ver sección 8).
+
+## 4. Equipos
+
+Cada equipo tiene:
+
+| Atributo | Descripción |
+|---|---|
+| **Potencia** | Puntaje total que se reparte entre las cinco habilidades. Cambia cada temporada por la Inversión |
+| **Habilidades** | Portería, Marcación, Presión, Creación y Definición. Se guardan como proporciones del total |
+| **Inversión** | Valor de la onda cíclica, entre −1 y 1, con una fase propia del par |
+| **Moral** | Ajuste de confianza dentro de los partidos |
+| **Casa, nivel y par** | Identidad y posición en la pirámide |
+
+## 5. Los tres factores de evolución
+
+El peso relativo es: **Inversión grande, Moral media, Desarrollo pequeño**.
+
+### 5.1 Inversión (factor cíclico)
+
+- Onda **senoidal** con ciclo de **6 temporadas** para todos los equipos.
+- Mueve la **Potencia**: `100 × (1 + 8 % × onda)`, es decir entre 92 y 108.
+- Cada par tiene su propia **fase**, así no suben y bajan todos a la vez. **Supuesto:** las fases se reparten de forma pareja, con las 4 parejas de cada casa en fases distintas. Los dos equipos de un par comparten fase.
+- Los ciclos son iguales para todos, así que ningún ciclo favorece a nadie. En simulación, mezclar ciclos de 3, 4, 5 y 6 temporadas daba un sesgo hacia los ciclos largos en títulos.
+
+### 5.2 Moral (factor deportivo)
+
+- Actúa **solo dentro de los partidos**, no sobre la Potencia.
+- Las habilidades efectivas se multiplican por `1 + 5 % × moral`, con la moral entre −1 y 1.
+- Parte de los puntos de ranking que el equipo ganó la temporada anterior, como hace el Excel (`Moral = ranking / 100`).
+- **Supuesto:** la moral también se actualiza durante la temporada con la racha de los últimos 5 partidos (opción B). Queda por confirmar frente a la opción A (fija por temporada) y la C (cambia dentro del partido).
+- **Pendiente:** el mapeo exacto de puntos a moral y el peso de la racha, a calibrar por simulación.
+
+### 5.3 Desarrollo (factor aleatorio)
+
+- Es solo numérico, sin eventos narrados.
+- **No hay perfil base.** Cada año, cada habilidad parte de su valor del año anterior y se mueve de forma suave.
+- Movimiento típico de **1,8 %** al año, con tope de ±9 %.
+- Freno muy suave hacia el promedio de la liga, de **0,4 % al año**, para que no se polarice el universo en 300 temporadas.
+- Cada habilidad se mantiene entre 10 y 60 puntos (con un total de 100).
+- Un buen defensor sigue siéndolo durante décadas y no puede caer a último de un año a otro.
+
+## 6. Motor de partido
+
+Se conserva la estructura del Excel: 90 minutos y una cadena de duelos en cada minuto.
+
+1. **Posesión:** `Presión` contra `Presión`.
+2. **Ocasión:** `Creación` del atacante contra `Marcación` del defensor.
+3. **Gol:** `Definición` del atacante contra `Portería` del defensor.
+
+### Cambios respecto al Excel
+
+- **Corrección de un error.** En el Excel, 89 de los 90 minutos usan la Creación del defensor en lugar de su Marcación. Se corrige: la Creación se enfrenta siempre a la Marcación.
+- **Sin multiplicadores ocultos.** Los exponentes de Moral e Inversión (raíz cúbica, raíz cuadrada y cuadrado) desaparecen. Los efectos son los de la sección 5.
+- **Constante de calibración visible.** Un único valor del motor fija el nivel de goles. Para dos equipos iguales es aproximadamente 4,67 y se recalibra tras añadir los eventos raros.
+- **Objetivo:** unos **2,8 goles por partido**, alrededor de un 24 % de empates y menos del 3 % de partidos con 7 goles o más. El Excel de Fed tiene 3,18 goles, 22 % de empates y 6,3 % de partidos con 7 goles o más.
+
+### Eventos raros
+
+| Evento | Frecuencia | Efecto |
+|---|---|---|
+| **Roja** | 1 de cada 10 partidos | El equipo queda con 10 y sus habilidades bajan un 12 % el resto del partido |
+| **Penal** | 1 de cada 4 partidos | Se convierte el 76 % de las veces, sin depender de las habilidades |
+| **Amarillas** | Cosméticas | Solo se muestran |
+
+En el Excel las rojas y los penales eran etiquetas sin efecto. Las frecuencias se pueden ajustar.
+
+## 7. Costo de simulación
+
+- Cerca de **5 microsegundos por partido** en un prototipo mínimo (medido en Node, en este entorno).
+- Una temporada de 344 partidos toma unos **2 milisegundos**, y 1.000 temporadas unos 2 segundos. En un celular puede ser de 3 a 10 veces más lento (estimación).
+- Un partido guardado ocupa unos 40 bytes. 1.000 temporadas son del orden de 15 MB.
+
+El costo de simular no condiciona ninguna decisión del modelo.
+
+## 8. Ranking histórico
+
+- Puntos por posición en cada competencia, con más peso a las temporadas recientes.
+- Alimenta los desempates, la moral y las clasificaciones.
+- **Pendiente:** definir los puntos por posición de cada competencia y los pesos por temporada. El punto de partida son las tablas `Setup` y `Ranking` de los dos libros.
+
+## 9. Datos semilla
+
+- Los 32 equipos, sus casas y los niveles iniciales vienen del libro Fed.
+- El Excel sortea las habilidades de cero cada temporada, así que no hay un perfil inicial por equipo. Se sortea **una sola vez** al crear el universo, con suma 100 y cada habilidad entre 10 y 60.
+- El historial de temporadas de los libros se puede importar como contexto.
+
+## 10. Plan de trabajo
+
+0. **Diseño del torneo** (este documento).
+1. **Motor de partido** con generador aleatorio con semilla, calibrado contra los objetivos de la sección 6.
+2. **Competencias y temporada:** liga, Shields, Universal Cup, 4 Seasons Trophy y el orquestador de la temporada.
+3. **Evolución de equipos:** los tres factores y las simulaciones de calibración de 100 temporadas.
+4. **Datos semilla y persistencia.**
+5. **Interfaz de espectador:** panel, tablas, partido con relato, fichas de equipo, historia, rankings y controles de simulación.
+6. **Calidad y publicación** como PWA.
+
+## 11. Pendientes y supuestos por confirmar
+
+| Tema | Supuesto actual |
+|---|---|
+| Moral: cómo actúa en el partido | Opción B, la racha reciente |
+| Pares de rivales | Parejas consecutivas de cada casa |
+| Fases del ciclo | Repartidas de forma pareja entre los pares |
+| Nombres de las casas | Primavera, Verano, Otoño e Invierno en el modelo; Spring, Summer, Autumn y Winter en los nombres de las competencias. Falta decidir si se traducen también en la interfaz |
+| Puntos de ranking y ascensos | A definir al migrar las tablas del Excel |
+| Eventos raros | Frecuencias propuestas, a validar |
