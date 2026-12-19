@@ -1,6 +1,6 @@
 # Universal: modelo de la competencia
 
-Documento de diseño. Reúne las decisiones tomadas hasta ahora para el simulador del universo deportivo. Sirve de base para el motor, las competencias y la interfaz. Los puntos marcados como **Propuesta** o **Pendiente** están por confirmar.
+Documento de diseño. Reúne las decisiones tomadas hasta ahora para el simulador del universo deportivo. Sirve de base para el motor, las competencias y la interfaz. Los puntos marcados como **Pendiente** están por confirmar.
 
 Fecha de esta versión: 2026-12-19.
 
@@ -39,7 +39,7 @@ Fecha de esta versión: 2026-12-19.
 
 - **Todos los partidos son a ida y vuelta, salvo el 4 Seasons Trophy**, que es de partido único. En las eliminatorias a ida y vuelta se suman los goles de los dos partidos.
 - **Factor de localidad: +3 %.** El local multiplica sus 5 habilidades por 1,03 en ese partido. Con equipos iguales el local gana un 41,5 % y el visitante un 33,5 %. En liga y grupos cada equipo es local una vez contra cada rival; en eliminatorias el sorteo decide quién es local en la ida. La tanda de penales no tiene localidad. (Confirmado.)
-- **Campo neutral:** todo el **4 Seasons Trophy** (semifinales y final) se juega en campo neutral, sin factor de localidad, a partido único (confirmado). Si empata, va directo a penales. Los Shields también serían neutrales, porque cada uno se juega en el estadio único de la casa (Propuesta). Liga y Universal Cup llevan localidad.
+- **Campo neutral:** todo el **4 Seasons Trophy** (semifinales y final) se juega en campo neutral, sin factor de localidad, a partido único (confirmado). Si empata, va directo a penales. Los Shields también serían neutrales, porque cada uno se juega en el estadio único de la casa (Pendiente de confirmar). Liga y Universal Cup llevan localidad.
 - **Empate en una eliminatoria:** tras el global se pasa directamente a penales, sin prórroga.
 - **Tanda de penales:** totalmente aleatoria, con la misma probabilidad para ambos equipos. Cinco tiros por equipo y luego muerte súbita.
 - **Desempates de tabla** (liga y grupos de Shield), en este orden: puntos, diferencia de goles, goles a favor, goles en contra (menos es mejor) y mejor posición en el ranking histórico. Si todo empata, como en la primera temporada con el ranking en cero, se resuelve por sorteo con la semilla.
@@ -76,7 +76,7 @@ El peso relativo es: **Inversión grande, Moral media, Desarrollo pequeño**.
 - Actúa **solo dentro de los partidos**, no sobre la Potencia.
 - Las habilidades efectivas se multiplican por `1 + 5 % × moral`, con la moral entre −1 y 1.
 - Depende de los **resultados de la temporada anterior**: los puntos de temporada de todas las competencias (sección 8).
-- **Propuesta:** se ordenan los 32 equipos por esos puntos y la moral se reparte de forma uniforme: el mejor queda en +1, el peor en −1 y los demás en proporción. Los empatados comparten el promedio. El campeón de la temporada anterior parte con la moral más alta.
+- **Confirmado:** se ordenan los 32 equipos por esos puntos y la moral se reparte de forma uniforme: el mejor queda en +1, el peor en −1 y los demás en proporción. Los empatados comparten el promedio. El campeón de la temporada anterior parte con la moral más alta.
 - Se mantiene **fija durante toda la temporada**. No hay ajuste por racha ni cambios dentro del partido en la primera versión. La racha reciente queda como extensión posible, con un efecto pequeño añadido a la moral base.
 - **Primera temporada:** moral neutra (0) para todos.
 
@@ -124,7 +124,7 @@ El costo de simular no condiciona ninguna decisión del modelo.
 
 ## 8. Puntos y ranking
 
-**Propuesta**, por confirmar. Cada temporada, cada equipo gana **puntos de temporada** en las cuatro competencias. Una temporada perfecta, ganándolo todo, suma 100.
+**Confirmado.** Cada temporada, cada equipo gana **puntos de temporada** en las cuatro competencias. Una temporada perfecta, ganándolo todo, suma 100.
 
 | Competencia | Máximo | Reparto |
 |---|---|---|
@@ -162,7 +162,7 @@ La diferencia entre puestos es mayor en los niveles altos: entre los primeros ha
 - **Habilidades iniciales:** se sortean una sola vez al crear el universo, con suma 100 y cada habilidad entre 10 y 60.
 - **Moral y ranking iniciales:** neutros y en cero.
 - **Niveles iniciales de la pirámide:** se deciden con la temporada 1 (Shields y 4 Seasons Trophy), que cuenta para el ranking y la moral de la temporada 2. Cada Shield es un torneo de clasificación dentro de la casa. Cada casa coloca 2 equipos en cada nivel, así que cada nivel arranca con 8 equipos, 2 de cada casa.
-- **Formato del torneo de clasificación (Propuesta):** se juega un Shield completo en cada casa, con las condiciones reales de partida (Potencia inicial y moral neutra). El campeón y el finalista pasan al nivel 1, los dos segundos de grupo al nivel 2, los dos terceros al nivel 3 y los dos cuartos al nivel 4. No da puntos de ranking. Alternativa: todos contra todos en cada casa, 28 partidos por casa, con los puestos 1 y 2 al nivel 1, 3 y 4 al nivel 2, 5 y 6 al nivel 3 y 7 y 8 al nivel 4.
+- **Formato de la clasificación inicial (confirmado):** la temporada 1 es esa clasificación. Cada Shield se juega con las condiciones reales de partida (Potencia inicial y moral neutra). El campeón y el finalista de cada casa pasan al nivel 1, los dos segundos de grupo al nivel 2, los dos terceros al nivel 3 y los dos cuartos al nivel 4. Esos Shields y el Trophy de la temporada 1 dan puntos de ranking y moral para la temporada 2. Como solo hay 15 puntos en juego, la moral de la temporada 2 queda apretada, y eso es lo deseado.
 
 ## 10. Plan de trabajo
 
@@ -178,8 +178,9 @@ La diferencia entre puestos es mayor en los niveles altos: entre los primeros ha
 
 | Tema | Estado |
 |---|---|
-| Puntos de temporada y ranking histórico (sección 8) | Propuesta |
-| Reparto de la moral por orden entre los 32 equipos (sección 5.2) | Propuesta |
-| Formato del torneo de clasificación inicial (sección 9) | Propuesta: un Shield completo por casa. La regla de 2 equipos de cada casa por nivel está decidida |
-| Efectos de roja (−12 %) y penal (76 %) | Propuesta |
-| Interfaz: pantallas, estilo e idioma del resto de los textos | Sin hablar. Las casas van en inglés |
+| Puntos de temporada y ranking histórico (sección 8) | Confirmado |
+| Reparto de la moral por orden entre los 32 equipos (sección 5.2) | Confirmado. En la temporada 2 queda apretada porque la temporada 1 solo da 15 puntos |
+| Clasificación inicial de la pirámide (sección 9) | Confirmado: la temporada 1 (Shields y Trophy) |
+| Efectos de roja (−12 %) y penal (76 %) | Confirmado |
+| Shields en campo neutral | Pendiente de confirmar. Propuesta: sí |
+| Interfaz: pantallas y estilo | Sin hablar. El idioma de los textos es español, salvo los nombres en inglés ya acordados (casas y competencias) |
