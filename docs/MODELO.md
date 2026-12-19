@@ -39,6 +39,7 @@ Fecha de esta versión: 2026-12-19.
 
 - **Todos los partidos de todas las competencias son a ida y vuelta.** En eliminatorias se suman los goles de los dos partidos.
 - **Factor de localidad: +3 %.** El local multiplica sus 5 habilidades por 1,03 en ese partido. Con equipos iguales el local gana un 41,5 % y el visitante un 33,5 %. En liga y grupos cada equipo es local una vez contra cada rival; en eliminatorias el sorteo decide quién es local en la ida. La tanda de penales no tiene localidad. (Confirmado.)
+- **Campo neutral:** todo el **4 Seasons Trophy** (semifinales y final) se juega en campo neutral, sin factor de localidad, siempre a ida y vuelta (confirmado). Los Shields también serían neutrales, porque cada uno se juega en el estadio único de la casa (Propuesta). Liga y Universal Cup llevan localidad.
 - **Empate en una eliminatoria:** tras el global se pasa directamente a penales, sin prórroga.
 - **Tanda de penales:** totalmente aleatoria, con la misma probabilidad para ambos equipos. Cinco tiros por equipo y luego muerte súbita.
 - **Desempates de tabla** (liga y grupos de Shield), en este orden: puntos, diferencia de goles, goles a favor, goles en contra (menos es mejor) y mejor posición en el ranking histórico. Si todo empata, como en la primera temporada con el ranking en cero, se resuelve por sorteo con la semilla.
