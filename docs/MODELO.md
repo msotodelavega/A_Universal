@@ -129,22 +129,22 @@ El costo de simular no condiciona ninguna decisión del modelo.
 | Shield | 10 | Campeón 10, finalista 7, 2.º de grupo 4, 3.º de grupo 2, 4.º de grupo 0 |
 | 4 Seasons Trophy | 5 | Campeón 5, finalista 3, semifinalista 2, sin clasificar 0 |
 
-La liga sigue siendo la competencia con más peso, pero la Universal Cup vale lo suficiente para que una hazaña desde abajo se note: un equipo que termina 4.º del nivel 4 y gana la copa suma 41 puntos, más que el 5.º al 8.º del nivel 1 con la liga sola. Entre los equipos del nivel 1, la liga y las copas separan casi por igual (relación 1,09). En el total de los 32 equipos, la liga explica el 75 % de la variación, la Universal Cup el 19 %, el Shield el 5 % y el Trophy el 1 %.
+La liga sigue siendo la competencia con más peso, pero la Universal Cup vale lo suficiente para que una hazaña desde abajo se note: un equipo que termina 4.º del nivel 4 y gana la copa suma 34 puntos, igual que el 5.º del nivel 1 y más que el 6.º al 8.º con la liga sola. Un campeón del nivel 4 que gana la copa suma 37, igual que el 4.º del nivel 1. Entre los equipos del nivel 1, la liga separa 1,25 veces más que todas las copas juntas. En el total de los 32 equipos, la liga explica el 79 % de la variación, la Universal Cup el 16 %, el Shield el 4 % y el Trophy menos del 1 %.
 
 **Universal League** (puntos por nivel y posición):
 
 | Posición | Nivel 1 | Nivel 2 | Nivel 3 | Nivel 4 |
 |---|---|---|---|---|
-| 1.º | 55 | 36 | 23 | 14 |
-| 2.º | 50 | 33 | 21 | 13 |
-| 3.º | 46 | 30 | 19 | 12 |
-| 4.º | 42 | 27 | 17 | 11 |
-| 5.º | 39 | 25 | 15 | 10 |
-| 6.º | 36 | 23 | 14 | 9 |
-| 7.º | 33 | 21 | 13 | 8 |
-| 8.º | 30 | 19 | 12 | 7 |
+| 1.º | 55 | 31 | 17 | 7 |
+| 2.º | 48 | 27 | 14 | 6 |
+| 3.º | 42 | 24 | 12 | 5 |
+| 4.º | 37 | 21 | 10 | 4 |
+| 5.º | 34 | 19 | 8 | 3 |
+| 6.º | 31 | 17 | 7 | 2 |
+| 7.º | 29 | 16 | 6 | 1 |
+| 8.º | 27 | 15 | 5 | 0 |
 
-La diferencia entre puestos es mayor en los niveles altos: hasta 5 puntos entre los primeros del nivel 1, 3 en el nivel 2, 2 en el nivel 3 y 1 en el nivel 4. El único solapamiento es que el campeón de un nivel puntúa igual que el 6.º del nivel superior. Del subcampeón en adelante no se solapa.
+La diferencia entre puestos es mayor en los niveles altos: entre los primeros hay 7, 6 y 5 puntos de escalón en el nivel 1, 4 y 3 en el nivel 2, 3 y 2 en el nivel 3 y 1 en el nivel 4. El último del nivel 4 suma 0. El único solapamiento es que el campeón de un nivel puntúa igual que el 6.º del nivel superior. Del subcampeón en adelante no se solapa.
 
 **Usos de los puntos:**
 
