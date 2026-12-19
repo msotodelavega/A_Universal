@@ -17,7 +17,7 @@ Fecha de esta versión: 2026-12-19.
 
 - **32 equipos** con nombres de constelaciones.
 - **4 casas** de 8 equipos: Primavera, Verano, Otoño e Invierno. Cada equipo pertenece a su casa para siempre.
-- **Pares:** dentro de cada casa los equipos forman 4 pares de rivales. **Supuesto:** son las parejas consecutivas de la lista (1-2, 3-4, 5-6, 7-8). Los dos equipos de un par se comportan de forma idéntica en el ciclo de Inversión.
+- **Pares:** dentro de cada casa los equipos forman 4 pares de rivales, que son las parejas consecutivas de la lista (1-2, 3-4, 5-6, 7-8). Los dos equipos de un par se comportan de forma idéntica en el ciclo de Inversión. Confirmado en ambos libros: los 32 equipos, su orden y su casa coinciden, y cada pareja comparte casa.
 - **Pirámide:** además de las casas, los equipos se reparten en 4 niveles de 8 por rendimiento. El nivel inicial se toma de la columna `Div` del libro Fed.
 
 ## 3. Competencias
@@ -72,9 +72,10 @@ El peso relativo es: **Inversión grande, Moral media, Desarrollo pequeño**.
 
 - Actúa **solo dentro de los partidos**, no sobre la Potencia.
 - Las habilidades efectivas se multiplican por `1 + 5 % × moral`, con la moral entre −1 y 1.
-- Parte de los puntos de ranking que el equipo ganó la temporada anterior, como hace el Excel (`Moral = ranking / 100`).
-- **Supuesto:** la moral también se actualiza durante la temporada con la racha de los últimos 5 partidos (opción B). Queda por confirmar frente a la opción A (fija por temporada) y la C (cambia dentro del partido).
-- **Pendiente:** el mapeo exacto de puntos a moral y el peso de la racha, a calibrar por simulación.
+- Depende de los **resultados de la temporada anterior**: los puntos de ranking que el equipo ganó en todas las competencias, como hace el Excel (`Moral = ranking / 100`).
+- Se normaliza entre los 32 equipos: el que más puntos sumó queda en +1 y el que menos, en −1. El campeón de la temporada anterior parte con la moral más alta.
+- Se mantiene **fija durante toda la temporada**. No hay ajuste por racha ni cambios dentro del partido en la primera versión. La racha reciente queda como extensión posible, con un efecto pequeño añadido a la moral base.
+- **Pendiente:** el mapeo exacto de puntos a moral, que depende de los puntos de ranking por posición (sección 8), y su calibración por simulación.
 
 ### 5.3 Desarrollo (factor aleatorio)
 
@@ -144,8 +145,6 @@ El costo de simular no condiciona ninguna decisión del modelo.
 
 | Tema | Supuesto actual |
 |---|---|
-| Moral: cómo actúa en el partido | Opción B, la racha reciente |
-| Pares de rivales | Parejas consecutivas de cada casa |
 | Fases del ciclo | Repartidas de forma pareja entre los pares |
 | Nombres de las casas | Primavera, Verano, Otoño e Invierno en el modelo; Spring, Summer, Autumn y Winter en los nombres de las competencias. Falta decidir si se traducen también en la interfaz |
 | Puntos de ranking y ascensos | A definir al migrar las tablas del Excel |
