@@ -125,11 +125,11 @@ El costo de simular no condiciona ninguna decisión del modelo.
 | Competencia | Máximo | Reparto |
 |---|---|---|
 | Universal League | 55 | Nivel más posición dentro del nivel (ver tabla) |
-| Universal Cup | 30 | Campeón 30, finalista 20, semifinalista 12, cuartos 6, octavos 2, primera ronda 0 |
+| Universal Cup | 30 | Campeón 30, finalista 22, semifinalista 16, cuartos 10, octavos 4, primera ronda 0 |
 | Shield | 10 | Campeón 10, finalista 7, 2.º de grupo 4, 3.º de grupo 2, 4.º de grupo 0 |
 | 4 Seasons Trophy | 5 | Campeón 5, finalista 3, semifinalista 2, sin clasificar 0 |
 
-La liga sigue siendo la competencia con más peso, pero la Universal Cup vale lo suficiente para que una hazaña desde abajo se note: un equipo que termina 4.º del nivel 4 y gana la copa suma 34 puntos, igual que el 5.º del nivel 1 y más que el 6.º al 8.º con la liga sola. Un campeón del nivel 4 que gana la copa suma 37, igual que el 4.º del nivel 1. Entre los equipos del nivel 1, la liga separa 1,25 veces más que todas las copas juntas. En el total de los 32 equipos, la liga explica el 79 % de la variación, la Universal Cup el 16 %, el Shield el 4 % y el Trophy menos del 1 %.
+La liga sigue siendo la competencia con más peso, pero la Universal Cup vale lo suficiente para que una hazaña desde abajo se note: un equipo que termina 4.º del nivel 4 y gana la copa suma 34 puntos, igual que el 5.º del nivel 1 y más que el 6.º al 8.º con la liga sola. Un campeón del nivel 4 que gana la copa suma 37, igual que el 4.º del nivel 1. Entre los equipos del nivel 1, la liga separa 1,15 veces más que todas las copas juntas. En el total de los 32 equipos, la liga explica el 76 % de la variación, la Universal Cup el 19 %, el Shield el 4 % y el Trophy menos del 1 %. Un semifinalista de la Universal Cup suma 16, como el 7.º del nivel 2 en la liga.
 
 **Universal League** (puntos por nivel y posición):
 
