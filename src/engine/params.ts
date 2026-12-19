@@ -25,7 +25,7 @@ export interface EngineParams {
 
 export const DEFAULT_PARAMS: EngineParams = {
   minutes: 90,
-  defenseConstant: 4.67,
+  defenseConstant: 4.83,
   moraleEffect: 0.05,
   redCardChance: 0.1,
   redCardPenalty: 0.12,

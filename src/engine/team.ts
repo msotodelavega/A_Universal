@@ -1,0 +1,37 @@
+import type { MatchTeam, Skills } from "./types";
+import { SKILL_KEYS } from "./types";
+
+/** Reparto de habilidades en proporciones que suman 1. */
+export type SkillShares = Skills;
+
+/** Potencia cíclica (Inversión): 100 × (1 + amplitud × onda), onda entre -1 y 1. */
+export function powerFromWave(wave: number, amplitude = 0.08, base = 100): number {
+  return base * (1 + amplitude * wave);
+}
+
+/** Puntos reales de cada habilidad = proporción × Potencia. */
+export function skillsFromShares(shares: SkillShares, power: number): Skills {
+  return {
+    por: shares.por * power,
+    mar: shares.mar * power,
+    pre: shares.pre * power,
+    cre: shares.cre * power,
+    def: shares.def * power,
+  };
+}
+
+export function makeMatchTeam(
+  id: string,
+  shares: SkillShares,
+  power: number,
+  morale = 0,
+  name?: string,
+): MatchTeam {
+  return { id, name, skills: skillsFromShares(shares, power), morale };
+}
+
+export function sumShares(shares: SkillShares): number {
+  return SKILL_KEYS.reduce((acc, k) => acc + shares[k], 0);
+}
+
+export const EVEN_SHARES: SkillShares = { por: 0.2, mar: 0.2, pre: 0.2, cre: 0.2, def: 0.2 };
