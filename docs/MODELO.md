@@ -157,7 +157,8 @@ La diferencia entre puestos es mayor en los niveles altos: entre los primeros ha
 - Se toman del Excel solo los 32 equipos, sus casas y sus pares. Todo lo demás empieza de cero.
 - **Habilidades iniciales:** se sortean una sola vez al crear el universo, con suma 100 y cada habilidad entre 10 y 60.
 - **Moral y ranking iniciales:** neutros y en cero.
-- **Niveles iniciales de la pirámide (Propuesta):** cada casa reparte sus 4 pares entre los 4 niveles al azar, de modo que cada nivel tenga 4 pares y 2 equipos de cada casa. Los dos equipos de un par empiezan en el mismo nivel.
+- **Niveles iniciales de la pirámide:** se deciden con un torneo de clasificación que se juega una sola vez, antes de la temporada 1, dentro de cada casa. Cada casa coloca 2 equipos en cada nivel, así que cada nivel arranca con 8 equipos, 2 de cada casa.
+- **Formato del torneo de clasificación (Propuesta):** se juega un Shield completo en cada casa, con las condiciones reales de partida (Potencia inicial y moral neutra). El campeón y el finalista pasan al nivel 1, los dos segundos de grupo al nivel 2, los dos terceros al nivel 3 y los dos cuartos al nivel 4. No da puntos de ranking. Alternativa: todos contra todos en cada casa, 28 partidos por casa, con los puestos 1 y 2 al nivel 1, 3 y 4 al nivel 2, 5 y 6 al nivel 3 y 7 y 8 al nivel 4.
 
 ## 10. Plan de trabajo
 
@@ -175,6 +176,6 @@ La diferencia entre puestos es mayor en los niveles altos: entre los primeros ha
 |---|---|
 | Puntos de temporada y ranking histórico (sección 8) | Propuesta |
 | Reparto de la moral por orden entre los 32 equipos (sección 5.2) | Propuesta |
-| Niveles iniciales de la pirámide (sección 9) | Propuesta |
+| Formato del torneo de clasificación inicial (sección 9) | Propuesta: un Shield completo por casa. La regla de 2 equipos de cada casa por nivel está decidida |
 | Efectos de roja (−12 %) y penal (76 %) | Propuesta |
 | Interfaz: pantallas, estilo e idioma del resto de los textos | Sin hablar. Las casas van en inglés |
