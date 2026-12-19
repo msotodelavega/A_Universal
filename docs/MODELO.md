@@ -124,27 +124,27 @@ El costo de simular no condiciona ninguna decisión del modelo.
 
 | Competencia | Máximo | Reparto |
 |---|---|---|
-| Universal League | 70 | Nivel más posición dentro del nivel (ver tabla) |
-| Universal Cup | 15 | Campeón 15, finalista 10, semifinalista 6, cuartos 3, octavos 1, primera ronda 0 |
+| Universal League | 55 | Nivel más posición dentro del nivel (ver tabla) |
+| Universal Cup | 30 | Campeón 30, finalista 20, semifinalista 12, cuartos 6, octavos 2, primera ronda 0 |
 | Shield | 10 | Campeón 10, finalista 7, 2.º de grupo 4, 3.º de grupo 2, 4.º de grupo 0 |
 | 4 Seasons Trophy | 5 | Campeón 5, finalista 3, semifinalista 2, sin clasificar 0 |
 
-La liga pesa más porque es la competencia más larga y la que mejor mide el nivel de un equipo. Con estos pesos, entre los equipos del nivel 1 la liga separa a los equipos 1,3 veces más que todas las copas juntas. Con el reparto anterior (50, 25, 15 y 10) las copas separaban 1,7 veces más que la liga.
+La liga sigue siendo la competencia con más peso, pero la Universal Cup vale lo suficiente para que una hazaña desde abajo se note: un equipo que termina 4.º del nivel 4 y gana la copa suma 41 puntos, más que el 5.º al 8.º del nivel 1 con la liga sola. Entre los equipos del nivel 1, la liga y las copas separan casi por igual (relación 1,09). En el total de los 32 equipos, la liga explica el 75 % de la variación, la Universal Cup el 19 %, el Shield el 5 % y el Trophy el 1 %.
 
 **Universal League** (puntos por nivel y posición):
 
 | Posición | Nivel 1 | Nivel 2 | Nivel 3 | Nivel 4 |
 |---|---|---|---|---|
-| 1.º | 70 | 54 | 38 | 22 |
-| 2.º | 65 | 49 | 33 | 17 |
-| 3.º | 61 | 45 | 29 | 13 |
-| 4.º | 58 | 42 | 26 | 10 |
-| 5.º | 56 | 40 | 24 | 8 |
-| 6.º | 54 | 38 | 22 | 6 |
-| 7.º | 52 | 36 | 20 | 4 |
-| 8.º | 50 | 34 | 18 | 2 |
+| 1.º | 55 | 36 | 23 | 14 |
+| 2.º | 50 | 33 | 21 | 13 |
+| 3.º | 46 | 30 | 19 | 12 |
+| 4.º | 42 | 27 | 17 | 11 |
+| 5.º | 39 | 25 | 15 | 10 |
+| 6.º | 36 | 23 | 14 | 9 |
+| 7.º | 33 | 21 | 13 | 8 |
+| 8.º | 30 | 19 | 12 | 7 |
 
-La diferencia entre puestos es mayor arriba (5, 4 y 3 puntos entre los primeros) y menor abajo (2 puntos). Hay 16 puntos de escalón entre niveles. El único solapamiento es que el campeón de un nivel puntúa igual que el 6.º del nivel superior. Del subcampeón en adelante no se solapa.
+La diferencia entre puestos es mayor en los niveles altos: hasta 5 puntos entre los primeros del nivel 1, 3 en el nivel 2, 2 en el nivel 3 y 1 en el nivel 4. El único solapamiento es que el campeón de un nivel puntúa igual que el 6.º del nivel superior. Del subcampeón en adelante no se solapa.
 
 **Usos de los puntos:**
 
