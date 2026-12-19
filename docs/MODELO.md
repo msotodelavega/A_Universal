@@ -106,7 +106,7 @@ Se conserva la estructura del Excel: 90 minutos y una cadena de duelos en cada m
 | Evento | Frecuencia | Efecto |
 |---|---|---|
 | **Roja** | 1 de cada 10 partidos | El equipo queda con 10 y sus habilidades bajan un 12 % el resto del partido |
-| **Penal** | 1 de cada 4 partidos | Se convierte el 76 % de las veces, sin depender de las habilidades |
+| **Penal** | 1 de cada 5 partidos | Se convierte el 76 % de las veces, sin depender de las habilidades |
 | **Amarillas** | Cosméticas | Solo se muestran |
 
 En el Excel las rojas y los penales eran etiquetas sin efecto. Las frecuencias se pueden ajustar.
@@ -148,4 +148,4 @@ El costo de simular no condiciona ninguna decisión del modelo.
 | Fases del ciclo | Repartidas de forma pareja entre los pares |
 | Nombres de las casas | Primavera, Verano, Otoño e Invierno en el modelo; Spring, Summer, Autumn y Winter en los nombres de las competencias. Falta decidir si se traducen también en la interfaz |
 | Puntos de ranking y ascensos | A definir al migrar las tablas del Excel |
-| Eventos raros | Frecuencias propuestas, a validar |
+| Eventos raros | Roja en 1 de cada 10 partidos y penal en 1 de cada 5, confirmados. Los efectos (−12 % y 76 % de conversión) siguen siendo propuestas |
