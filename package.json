@@ -1,0 +1,19 @@
+{
+  "name": "universal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Simulador del universo deportivo Universal",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "calibrate": "tsx scripts/calibrate.ts",
+    "bench": "tsx scripts/bench.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

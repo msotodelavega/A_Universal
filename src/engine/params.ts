@@ -1,0 +1,45 @@
+/** Parámetros del motor de partido. Todo el ajuste del juego vive aquí. */
+export interface EngineParams {
+  /** Minutos del partido. */
+  minutes: number;
+  /**
+   * Constante de calibración del nivel de goles. Multiplica las habilidades defensivas
+   * (Marcación y Portería). Se obtiene con `npm run calibrate`.
+   */
+  defenseConstant: number;
+  /** Efecto máximo de la moral sobre las habilidades (0,05 = ±5 %). */
+  moraleEffect: number;
+  /** Probabilidad de que un partido tenga una roja. */
+  redCardChance: number;
+  /** Reducción de las habilidades del equipo con una roja, el resto del partido. */
+  redCardPenalty: number;
+  /** Probabilidad de que un partido tenga un penal. */
+  penaltyChance: number;
+  /** Probabilidad de convertir un penal. */
+  penaltyConversion: number;
+  /** Amarillas por partido en promedio. Solo se muestran, no afectan el juego. */
+  yellowsPerMatch: number;
+  /** Probabilidad de convertir un tiro en la tanda de penales. Igual para todos. */
+  shootoutConversion: number;
+}
+
+export const DEFAULT_PARAMS: EngineParams = {
+  minutes: 90,
+  defenseConstant: 4.67,
+  moraleEffect: 0.05,
+  redCardChance: 0.1,
+  redCardPenalty: 0.12,
+  penaltyChance: 0.2,
+  penaltyConversion: 0.76,
+  yellowsPerMatch: 3,
+  shootoutConversion: 0.75,
+};
+
+/** Objetivos de calibración acordados para el nivel de goles. */
+export const TARGETS = {
+  goalsPerMatch: 2.8,
+  /** Alrededor de un 24 % de empates. */
+  drawRate: 0.24,
+  /** Menos del 3 % de partidos con 7 goles o más. */
+  sevenPlusMax: 0.03,
+} as const;
