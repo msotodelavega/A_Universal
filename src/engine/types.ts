@@ -24,7 +24,7 @@ export interface MatchTeam {
   morale: number;
 }
 
-/** 0 es el primer equipo y 1 el segundo. No hay local ni visitante. */
+/** 0 es el primer equipo (el local, salvo en campo neutral) y 1 el segundo. */
 export type Side = 0 | 1;
 
 export type EventType =
