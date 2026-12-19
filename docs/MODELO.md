@@ -27,19 +27,19 @@ Fecha de esta versión: 2026-12-19.
 | **Universal League** | Pirámide de 4 niveles de 8 equipos | Todos contra todos, dos vueltas | 224 |
 | **Spring / Summer / Autumn / Winter Shield** | Un torneo por casa | 2 grupos de 4, sorteados al azar cada temporada, todos contra todos a ida y vuelta (12 partidos por grupo). Pasa el primero de cada grupo y los dos juegan la final de casa a ida y vuelta | 26 por casa, 104 en total |
 | **Universal Cup** | Eliminatoria de los 32 equipos | Todos entran en la primera ronda, sorteo puro, ida y vuelta | 62 |
-| **4 Seasons Trophy** | Los 4 campeones de Shield | Semifinales y final, cruces sorteados, ida y vuelta | 6 |
+| **4 Seasons Trophy** | Los 4 campeones de Shield | Semifinales y final, cruces sorteados. Partido único en campo neutral | 3 |
 
-**Total: 396 partidos por temporada** (liga 224, Shields 104, Universal Cup 62 y Trophy 6). El Excel de Fed jugaba unos 390.
+**Total: 393 partidos por temporada** (liga 224, Shields 104, Universal Cup 62 y Trophy 3). El Excel de Fed jugaba unos 390.
 
-**Temporada 1 (fundacional):** solo se juegan los 4 Shields y el 4 Seasons Trophy, 110 partidos. La liga y la copa empiezan en la temporada 2. Los resultados de la temporada 1 definen la pirámide inicial y **sí cuentan** para el ranking y la moral de la temporada 2.
+**Temporada 1 (fundacional):** solo se juegan los 4 Shields y el 4 Seasons Trophy, 107 partidos. La liga y la copa empiezan en la temporada 2. Los resultados de la temporada 1 definen la pirámide inicial y **sí cuentan** para el ranking y la moral de la temporada 2.
 
 **Orden:** no importa para la simulación. La única regla es que los 4 Shields terminen antes del 4 Seasons Trophy.
 
 ### Reglas comunes
 
-- **Todos los partidos de todas las competencias son a ida y vuelta.** En eliminatorias se suman los goles de los dos partidos.
+- **Todos los partidos son a ida y vuelta, salvo el 4 Seasons Trophy**, que es de partido único. En las eliminatorias a ida y vuelta se suman los goles de los dos partidos.
 - **Factor de localidad: +3 %.** El local multiplica sus 5 habilidades por 1,03 en ese partido. Con equipos iguales el local gana un 41,5 % y el visitante un 33,5 %. En liga y grupos cada equipo es local una vez contra cada rival; en eliminatorias el sorteo decide quién es local en la ida. La tanda de penales no tiene localidad. (Confirmado.)
-- **Campo neutral:** todo el **4 Seasons Trophy** (semifinales y final) se juega en campo neutral, sin factor de localidad, siempre a ida y vuelta (confirmado). Los Shields también serían neutrales, porque cada uno se juega en el estadio único de la casa (Propuesta). Liga y Universal Cup llevan localidad.
+- **Campo neutral:** todo el **4 Seasons Trophy** (semifinales y final) se juega en campo neutral, sin factor de localidad, a partido único (confirmado). Si empata, va directo a penales. Los Shields también serían neutrales, porque cada uno se juega en el estadio único de la casa (Propuesta). Liga y Universal Cup llevan localidad.
 - **Empate en una eliminatoria:** tras el global se pasa directamente a penales, sin prórroga.
 - **Tanda de penales:** totalmente aleatoria, con la misma probabilidad para ambos equipos. Cinco tiros por equipo y luego muerte súbita.
 - **Desempates de tabla** (liga y grupos de Shield), en este orden: puntos, diferencia de goles, goles a favor, goles en contra (menos es mejor) y mejor posición en el ranking histórico. Si todo empata, como en la primera temporada con el ranking en cero, se resuelve por sorteo con la semilla.
@@ -117,7 +117,7 @@ En el Excel las rojas y los penales eran etiquetas sin efecto. Las frecuencias e
 ## 7. Costo de simulación
 
 - Cerca de **5 microsegundos por partido** en un prototipo mínimo (medido en Node, en este entorno).
-- Una temporada de 396 partidos toma unos **2 milisegundos**, y 1.000 temporadas unos 2 segundos. En un celular puede ser de 3 a 10 veces más lento (estimación).
+- Una temporada de 393 partidos toma unos **2 milisegundos**, y 1.000 temporadas unos 2 segundos. En un celular puede ser de 3 a 10 veces más lento (estimación).
 - Un partido guardado ocupa unos 40 bytes. 1.000 temporadas son del orden de 15 MB.
 
 El costo de simular no condiciona ninguna decisión del modelo.
