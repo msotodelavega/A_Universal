@@ -133,14 +133,16 @@ El costo de simular no condiciona ninguna decisión del modelo.
 
 | Posición | Nivel 1 | Nivel 2 | Nivel 3 | Nivel 4 |
 |---|---|---|---|---|
-| 1.º | 50 | 36 | 26 | 20 |
-| 2.º | 46 | 32 | 22 | 16 |
-| 3.º | 42 | 28 | 18 | 12 |
-| 4.º | 39 | 25 | 15 | 9 |
-| 5.º | 36 | 22 | 12 | 6 |
-| 6.º | 34 | 20 | 10 | 4 |
-| 7.º | 32 | 18 | 8 | 2 |
-| 8.º | 30 | 16 | 6 | 0 |
+| 1.º | 50 | 38 | 26 | 14 |
+| 2.º | 48 | 36 | 24 | 12 |
+| 3.º | 46 | 34 | 22 | 10 |
+| 4.º | 44 | 32 | 20 | 8 |
+| 5.º | 42 | 30 | 18 | 6 |
+| 6.º | 40 | 28 | 16 | 4 |
+| 7.º | 38 | 26 | 14 | 2 |
+| 8.º | 36 | 24 | 12 | 0 |
+
+Son 2 puntos por posición y 12 puntos de escalón entre niveles. El único solapamiento es entre quienes suben y quienes bajan: el campeón y el subcampeón de un nivel puntúan igual que el 7.º y el 8.º del nivel superior.
 
 **Usos de los puntos:**
 
