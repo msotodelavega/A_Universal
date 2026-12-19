@@ -11,6 +11,10 @@ export interface EngineParams {
   moraleEffect: number;
   /** Probabilidad de que un partido tenga una roja. */
   redCardChance: number;
+  /** Cada roja ya ocurrida multiplica por este factor la probabilidad de otra roja en el partido. */
+  redCardRepeatFactor: number;
+  /** Ventaja del local: sus habilidades se multiplican por (1 + este valor). */
+  homeAdvantage: number;
   /** Reducción de las habilidades del equipo con una roja, el resto del partido. */
   redCardPenalty: number;
   /** Probabilidad de que un partido tenga un penal. */
@@ -25,9 +29,11 @@ export interface EngineParams {
 
 export const DEFAULT_PARAMS: EngineParams = {
   minutes: 90,
-  defenseConstant: 4.83,
+  defenseConstant: 4.84,
   moraleEffect: 0.05,
   redCardChance: 0.1,
+  redCardRepeatFactor: 0.3,
+  homeAdvantage: 0.03,
   redCardPenalty: 0.12,
   penaltyChance: 0.2,
   penaltyConversion: 0.76,

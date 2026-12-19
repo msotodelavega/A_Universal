@@ -47,6 +47,23 @@ export function simulateShootout(
   }
 }
 
+function swapPair<T>(pair: [T, T]): [T, T] {
+  return [pair[1], pair[0]];
+}
+
+/** Invierte el orden de los equipos de un resultado (para el partido de vuelta). */
+export function swapResult(r: MatchResult): MatchResult {
+  return {
+    goals: swapPair(r.goals),
+    possession: swapPair(r.possession),
+    chances: swapPair(r.chances),
+    penalties: swapPair(r.penalties),
+    yellows: swapPair(r.yellows),
+    reds: swapPair(r.reds),
+    events: r.events.map((e) => ({ ...e, team: (e.team === 0 ? 1 : 0) as Side })),
+  };
+}
+
 export interface KnockoutMatchResult extends KnockoutResult {
   match: MatchResult;
 }
@@ -77,7 +94,8 @@ export function playTwoLegged(
   options: MatchOptions = {},
 ): TwoLeggedResult {
   const first = simulateMatch(team0, team1, rng, options);
-  const second = simulateMatch(team0, team1, rng, options);
+  // En la vuelta es local el otro equipo; el resultado se devuelve en el orden original.
+  const second = swapResult(simulateMatch(team1, team0, rng, options));
   const aggregate: [number, number] = [
     first.goals[0] + second.goals[0],
     first.goals[1] + second.goals[1],

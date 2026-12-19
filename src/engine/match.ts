@@ -12,6 +12,8 @@ export interface MatchOptions {
   /** Si es verdadero, devuelve la lista de sucesos. No cambia el resultado. */
   detail?: boolean;
   params?: EngineParams;
+  /** Cancha neutral: sin ventaja de local. */
+  neutral?: boolean;
 }
 
 /** Probabilidad de que un equipo tenga el balón en un minuto: Presión contra Presión. */
@@ -54,7 +56,7 @@ export function withMorale(skills: Skills, morale: number, params: EngineParams)
 }
 
 /**
- * Simula un partido de 90 minutos.
+ * Simula un partido de 90 minutos. `team0` es el local (salvo `neutral`).
  *
  * En cada minuto:
  *  1. La Presión decide quién tiene el balón.
@@ -78,7 +80,7 @@ export function simulateMatch(
     withMorale(team0.skills, team0.morale, p),
     withMorale(team1.skills, team1.morale, p),
   ];
-  const strength: [number, number] = [1, 1];
+  const strength: [number, number] = [options.neutral ? 1 : 1 + p.homeAdvantage, 1];
 
   const goals: [number, number] = [0, 0];
   const possession: [number, number] = [0, 0];
@@ -90,10 +92,12 @@ export function simulateMatch(
 
   const penaltyPerMinute = p.penaltyChance / p.minutes;
   const redPerMinute = p.redCardChance / p.minutes;
+  let redsSoFar = 0;
   const yellowChance = p.yellowsPerMatch / p.minutes;
 
   for (let minute = 1; minute <= p.minutes; minute++) {
-    if (rng.next() < redPerMinute) {
+    if (rng.next() < redPerMinute * p.redCardRepeatFactor ** redsSoFar) {
+      redsSoFar++;
       const redSide = rng.int(0, 1) as Side;
       strength[redSide] *= 1 - p.redCardPenalty;
       reds[redSide]++;

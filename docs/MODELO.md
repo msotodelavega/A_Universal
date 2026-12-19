@@ -25,17 +25,20 @@ Fecha de esta versión: 2026-12-19.
 | Competencia | Qué es | Formato | Partidos por temporada |
 |---|---|---|---|
 | **Universal League** | Pirámide de 4 niveles de 8 equipos | Todos contra todos, dos vueltas | 224 |
-| **Spring / Summer / Autumn / Winter Shield** | Un torneo por casa | 2 grupos de 4, sorteados al azar cada temporada, a una vuelta. Pasa el primero de cada grupo y los dos juegan la final de casa. Partido único | 13 por casa, 52 en total |
+| **Spring / Summer / Autumn / Winter Shield** | Un torneo por casa | 2 grupos de 4, sorteados al azar cada temporada, todos contra todos a ida y vuelta (12 partidos por grupo). Pasa el primero de cada grupo y los dos juegan la final de casa a ida y vuelta | 26 por casa, 104 en total |
 | **Universal Cup** | Eliminatoria de los 32 equipos | Todos entran en la primera ronda, sorteo puro, ida y vuelta | 62 |
 | **4 Seasons Trophy** | Los 4 campeones de Shield | Semifinales y final, cruces sorteados, ida y vuelta | 6 |
 
-**Total: 344 partidos por temporada.** El Excel de Fed jugaba unos 390.
+**Total: 396 partidos por temporada** (liga 224, Shields 104, Universal Cup 62 y Trophy 6). El Excel de Fed jugaba unos 390.
+
+**Temporada 1 (fundacional):** solo se juegan los 4 Shields y el 4 Seasons Trophy, 110 partidos. La liga y la copa empiezan en la temporada 2. Los resultados de la temporada 1 definen la pirámide inicial y **sí cuentan** para el ranking y la moral de la temporada 2.
 
 **Orden:** no importa para la simulación. La única regla es que los 4 Shields terminen antes del 4 Seasons Trophy.
 
 ### Reglas comunes
 
-- **Sin local ni visitante.** No hay ventaja de localía. "Ida y vuelta" significa dos partidos con marcador global. Los Shields se juegan en el estadio de la casa, único, y por eso son partido único.
+- **Todos los partidos de todas las competencias son a ida y vuelta.** En eliminatorias se suman los goles de los dos partidos.
+- **Factor de localidad: +3 %.** El local multiplica sus 5 habilidades por 1,03 en ese partido. Con equipos iguales el local gana un 41,5 % y el visitante un 33,5 %. En liga y grupos cada equipo es local una vez contra cada rival; en eliminatorias el sorteo decide quién es local en la ida. La tanda de penales no tiene localidad. (Confirmado.)
 - **Empate en una eliminatoria:** tras el global se pasa directamente a penales, sin prórroga.
 - **Tanda de penales:** totalmente aleatoria, con la misma probabilidad para ambos equipos. Cinco tiros por equipo y luego muerte súbita.
 - **Desempates de tabla** (liga y grupos de Shield), en este orden: puntos, diferencia de goles, goles a favor, goles en contra (menos es mejor) y mejor posición en el ranking histórico. Si todo empata, como en la primera temporada con el ranking en cero, se resuelve por sorteo con la semilla.
@@ -97,15 +100,15 @@ Se conserva la estructura del Excel: 90 minutos y una cadena de duelos en cada m
 
 - **Corrección de un error.** En el Excel, 89 de los 90 minutos usan la Creación del defensor en lugar de su Marcación. Se corrige: la Creación se enfrenta siempre a la Marcación.
 - **Sin multiplicadores ocultos.** Los exponentes de Moral e Inversión (raíz cúbica, raíz cuadrada y cuadrado) desaparecen. Los efectos son los de la sección 5.
-- **Constante de calibración visible.** Un único valor del motor fija el nivel de goles. Para dos equipos iguales es aproximadamente 4,67 y se recalibra tras añadir los eventos raros.
+- **Constante de calibración visible.** Un único valor del motor fija el nivel de goles. Calibrado con equipos iguales y todos los sucesos raros: **4,84**.
 - **Objetivo:** unos **2,8 goles por partido**, alrededor de un 24 % de empates y menos del 3 % de partidos con 7 goles o más. El Excel de Fed tiene 3,18 goles, 22 % de empates y 6,3 % de partidos con 7 goles o más.
 
 ### Eventos raros
 
 | Evento | Frecuencia | Efecto |
 |---|---|---|
-| **Roja** | 1 de cada 10 partidos | El equipo queda con 10 y sus habilidades bajan un 12 % el resto del partido |
-| **Penal** | 1 de cada 5 partidos | Se convierte el 76 % de las veces, sin depender de las habilidades |
+| **Roja** | 1 de cada 10 partidos | Se sortea minuto a minuto, equipo al azar 50/50. Sus habilidades bajan un 12 % desde ese minuto. Cada roja ya ocurrida en el partido multiplica por 0,3 la probabilidad de otra |
+| **Penal** | 1 de cada 5 partidos | Se sortea minuto a minuto. Lo recibe el equipo que tiene el balón en ese minuto. Se convierte el 76 % de las veces, sin depender de las habilidades |
 | **Amarillas** | Cosméticas | Solo se muestran |
 
 En el Excel las rojas y los penales eran etiquetas sin efecto. Las frecuencias están confirmadas; los efectos son propuestas.
@@ -113,7 +116,7 @@ En el Excel las rojas y los penales eran etiquetas sin efecto. Las frecuencias e
 ## 7. Costo de simulación
 
 - Cerca de **5 microsegundos por partido** en un prototipo mínimo (medido en Node, en este entorno).
-- Una temporada de 344 partidos toma unos **2 milisegundos**, y 1.000 temporadas unos 2 segundos. En un celular puede ser de 3 a 10 veces más lento (estimación).
+- Una temporada de 396 partidos toma unos **2 milisegundos**, y 1.000 temporadas unos 2 segundos. En un celular puede ser de 3 a 10 veces más lento (estimación).
 - Un partido guardado ocupa unos 40 bytes. 1.000 temporadas son del orden de 15 MB.
 
 El costo de simular no condiciona ninguna decisión del modelo.
@@ -157,7 +160,7 @@ La diferencia entre puestos es mayor en los niveles altos: entre los primeros ha
 - Se toman del Excel solo los 32 equipos, sus casas y sus pares. Todo lo demás empieza de cero.
 - **Habilidades iniciales:** se sortean una sola vez al crear el universo, con suma 100 y cada habilidad entre 10 y 60.
 - **Moral y ranking iniciales:** neutros y en cero.
-- **Niveles iniciales de la pirámide:** se deciden con un torneo de clasificación que se juega una sola vez, antes de la temporada 1, dentro de cada casa. Cada casa coloca 2 equipos en cada nivel, así que cada nivel arranca con 8 equipos, 2 de cada casa.
+- **Niveles iniciales de la pirámide:** se deciden con la temporada 1 (Shields y 4 Seasons Trophy), que cuenta para el ranking y la moral de la temporada 2. Cada Shield es un torneo de clasificación dentro de la casa. Cada casa coloca 2 equipos en cada nivel, así que cada nivel arranca con 8 equipos, 2 de cada casa.
 - **Formato del torneo de clasificación (Propuesta):** se juega un Shield completo en cada casa, con las condiciones reales de partida (Potencia inicial y moral neutra). El campeón y el finalista pasan al nivel 1, los dos segundos de grupo al nivel 2, los dos terceros al nivel 3 y los dos cuartos al nivel 4. No da puntos de ranking. Alternativa: todos contra todos en cada casa, 28 partidos por casa, con los puestos 1 y 2 al nivel 1, 3 y 4 al nivel 2, 5 y 6 al nivel 3 y 7 y 8 al nivel 4.
 
 ## 10. Plan de trabajo

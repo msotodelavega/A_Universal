@@ -71,4 +71,22 @@ describe("motor", () => {
     for (let i = 0; i < 300; i++) { const r = playKnockoutMatch(even("a"), even("b"), rng); if (r.decidedBy === "penalties") { seen = true; expect(r.match.goals[0]).toBe(r.match.goals[1]); } }
     expect(seen).toBe(true);
   });
+
+  it("el local gana más que el visitante", () => {
+    const rng = createRng(21); let w = 0, l = 0;
+    for (let i = 0; i < 20000; i++) { const r = simulateMatch(even("a"), even("b"), rng); if (r.goals[0] > r.goals[1]) w++; else if (r.goals[0] < r.goals[1]) l++; }
+    expect(w / 20000 - l / 20000).toBeGreaterThan(0.05);
+  });
+
+  it("en ida y vuelta la localidad se compensa entre los dos equipos", () => {
+    const rng = createRng(22); let g0 = 0, g1 = 0; const n = 20000;
+    for (let i = 0; i < n; i++) { const r = playTwoLegged(even("a"), even("b"), rng); g0 += r.aggregate[0]; g1 += r.aggregate[1]; }
+    expect(Math.abs(g0 - g1) / n).toBeLessThan(0.05);
+  });
+
+  it("cada roja reduce la probabilidad de otra", () => {
+    const rng = createRng(23); let one = 0, two = 0; const n = 100000;
+    for (let i = 0; i < n; i++) { const r = simulateMatch(even("a"), even("b"), rng); const t = r.reds[0] + r.reds[1]; if (t >= 1) one++; if (t >= 2) two++; }
+    expect(two / one).toBeLessThan(0.1);
+  });
 });
