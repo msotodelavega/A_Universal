@@ -86,7 +86,7 @@ El peso relativo es: **Inversión grande, Moral media, Desarrollo pequeño**.
 - **No hay perfil base.** Cada año, cada habilidad parte de su valor del año anterior y se mueve de forma suave.
 - Movimiento típico de **1,8 %** al año, con tope de ±9 %.
 - Freno muy suave hacia el promedio de la liga, de **0,4 % al año**, para que no se polarice el universo en 300 temporadas.
-- Cada habilidad se mantiene entre 10 y 60 puntos (con un total de 100).
+- Cada habilidad se mantiene entre 10 y 60 puntos (con un total de 100). Es el límite durante la evolución; el sorteo inicial es más estrecho (16–36, sección 9).
 - Un buen defensor sigue siéndolo durante décadas y no puede caer a último de un año a otro.
 
 ## 6. Motor de partido
@@ -159,7 +159,7 @@ La diferencia entre puestos es mayor en los niveles altos: entre los primeros ha
 ## 9. Datos semilla
 
 - Se toman del Excel solo los 32 equipos, sus casas y sus pares. Todo lo demás empieza de cero.
-- **Habilidades iniciales:** se sortean una sola vez al crear el universo, con suma 100 y cada habilidad entre 10 y 60.
+- **Habilidades iniciales (confirmado):** se sortean una sola vez al crear el universo, con suma 100 y cada habilidad entre **16 y 36**. Con 10–60 los partidos de 7 goles o más llegaban al 5 %; con 16–36 bajan al 2,6 %, dentro del objetivo, y los equipos siguen distinguiéndose (el mejor suma 0,5 puntos por partido más que el peor).
 - **Moral y ranking iniciales:** neutros y en cero.
 - **Niveles iniciales de la pirámide:** se deciden con la temporada 1 (Shields y 4 Seasons Trophy), que cuenta para el ranking y la moral de la temporada 2. Cada Shield es un torneo de clasificación dentro de la casa. Cada casa coloca 2 equipos en cada nivel, así que cada nivel arranca con 8 equipos, 2 de cada casa.
 - **Formato de la clasificación inicial (confirmado):** la temporada 1 es esa clasificación. Cada Shield se juega con las condiciones reales de partida (Potencia inicial y moral neutra). El campeón y el finalista de cada casa pasan al nivel 1, los dos segundos de grupo al nivel 2, los dos terceros al nivel 3 y los dos cuartos al nivel 4. Esos Shields y el Trophy de la temporada 1 dan puntos de ranking y moral para la temporada 2. Como solo hay 15 puntos en juego, la moral de la temporada 2 queda apretada, y eso es lo deseado.
