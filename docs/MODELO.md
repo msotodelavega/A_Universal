@@ -1,6 +1,6 @@
 # Universal: modelo de la competencia
 
-Documento de diseño. Reúne las decisiones tomadas hasta ahora para el simulador del universo deportivo. Sirve de base para el motor, las competencias y la interfaz. Los puntos marcados como **Supuesto** o **Pendiente** están por confirmar.
+Documento de diseño. Reúne las decisiones tomadas hasta ahora para el simulador del universo deportivo. Sirve de base para el motor, las competencias y la interfaz. Los puntos marcados como **Propuesta** o **Pendiente** están por confirmar.
 
 Fecha de esta versión: 2026-12-19.
 
@@ -11,21 +11,21 @@ Fecha de esta versión: 2026-12-19.
 - **Simulación:** en un Web Worker, para no congelar la pantalla.
 - **Persistencia:** IndexedDB en el navegador, con exportar e importar.
 - **Reproducibilidad:** generador aleatorio con semilla. De cada partido se guarda la semilla y el resultado; el detalle minuto a minuto se regenera idéntico al abrirlo.
-- **Origen:** los libros `Universal_league.xlsm` y `Universal_Fed.xlsm` son referencia. El torneo es uno solo, tomando lo mejor de ambos, y el motor se rediseña libremente.
+- **Origen:** los libros `Universal_league.xlsm` y `Universal_Fed.xlsm` fueron la referencia de diseño. Del Excel solo se toman la lista de equipos, sus casas y sus pares. Su historia, rankings y estado **no se usan**: el universo empieza de cero.
 
 ## 2. Universo
 
 - **32 equipos** con nombres de constelaciones.
-- **4 casas** de 8 equipos: Primavera, Verano, Otoño e Invierno. Cada equipo pertenece a su casa para siempre.
+- **4 casas** de 8 equipos: **Spring, Summer, Autumn y Winter** (en inglés, también en la interfaz). Cada equipo pertenece a su casa para siempre.
 - **Pares:** dentro de cada casa los equipos forman 4 pares de rivales, que son las parejas consecutivas de la lista (1-2, 3-4, 5-6, 7-8). Los dos equipos de un par se comportan de forma idéntica en el ciclo de Inversión. Confirmado en ambos libros: los 32 equipos, su orden y su casa coinciden, y cada pareja comparte casa.
-- **Pirámide:** además de las casas, los equipos se reparten en 4 niveles de 8 por rendimiento. El nivel inicial se toma de la columna `Div` del libro Fed.
+- **Pirámide:** además de las casas, los equipos se reparten en 4 niveles de 8 por rendimiento.
 
 ## 3. Competencias
 
 | Competencia | Qué es | Formato | Partidos por temporada |
 |---|---|---|---|
 | **Universal League** | Pirámide de 4 niveles de 8 equipos | Todos contra todos, dos vueltas | 224 |
-| **Spring / Summer / Autumn / Winter Shield** | Un torneo por casa | 2 grupos de 4 a una vuelta, pasa el primero de cada grupo y los dos juegan la final de casa. Partido único | 13 por casa, 52 en total |
+| **Spring / Summer / Autumn / Winter Shield** | Un torneo por casa | 2 grupos de 4, sorteados al azar cada temporada, a una vuelta. Pasa el primero de cada grupo y los dos juegan la final de casa. Partido único | 13 por casa, 52 en total |
 | **Universal Cup** | Eliminatoria de los 32 equipos | Todos entran en la primera ronda, sorteo puro, ida y vuelta | 62 |
 | **4 Seasons Trophy** | Los 4 campeones de Shield | Semifinales y final, cruces sorteados, ida y vuelta | 6 |
 
@@ -38,12 +38,11 @@ Fecha de esta versión: 2026-12-19.
 - **Sin local ni visitante.** No hay ventaja de localía. "Ida y vuelta" significa dos partidos con marcador global. Los Shields se juegan en el estadio de la casa, único, y por eso son partido único.
 - **Empate en una eliminatoria:** tras el global se pasa directamente a penales, sin prórroga.
 - **Tanda de penales:** totalmente aleatoria, con la misma probabilidad para ambos equipos. Cinco tiros por equipo y luego muerte súbita.
-- **Desempates de tabla** (liga y grupos de Shield), en este orden: puntos, diferencia de goles, goles a favor, goles en contra (menos es mejor) y mejor posición en el ranking histórico.
+- **Desempates de tabla** (liga y grupos de Shield), en este orden: puntos, diferencia de goles, goles a favor, goles en contra (menos es mejor) y mejor posición en el ranking histórico. Si todo empata, como en la primera temporada con el ranking en cero, se resuelve por sorteo con la semilla.
 
 ### Ascensos y descensos
 
-- Suben 2 y bajan 2 entre niveles consecutivos.
-- **Pendiente:** el formato exacto de cruce entre niveles y los puntos de ranking por posición (ver sección 8).
+- **Directos:** suben los 2 primeros de cada nivel y bajan los 2 últimos. Sin repesca ni otros cruces.
 
 ## 4. Equipos
 
@@ -65,17 +64,17 @@ El peso relativo es: **Inversión grande, Moral media, Desarrollo pequeño**.
 
 - Onda **senoidal** con ciclo de **6 temporadas** para todos los equipos.
 - Mueve la **Potencia**: `100 × (1 + 8 % × onda)`, es decir entre 92 y 108.
-- Cada par tiene su propia **fase**, así no suben y bajan todos a la vez. **Supuesto:** las fases se reparten de forma pareja, con las 4 parejas de cada casa en fases distintas. Los dos equipos de un par comparten fase.
+- Cada par tiene su propia **fase**, así no suben y bajan todos a la vez. Las fases se reparten de forma pareja entre los 16 pares, con las 4 parejas de cada casa en fases distintas. Los dos equipos de un par comparten fase.
 - Los ciclos son iguales para todos, así que ningún ciclo favorece a nadie. En simulación, mezclar ciclos de 3, 4, 5 y 6 temporadas daba un sesgo hacia los ciclos largos en títulos.
 
 ### 5.2 Moral (factor deportivo)
 
 - Actúa **solo dentro de los partidos**, no sobre la Potencia.
 - Las habilidades efectivas se multiplican por `1 + 5 % × moral`, con la moral entre −1 y 1.
-- Depende de los **resultados de la temporada anterior**: los puntos de ranking que el equipo ganó en todas las competencias, como hace el Excel (`Moral = ranking / 100`).
-- Se normaliza entre los 32 equipos: el que más puntos sumó queda en +1 y el que menos, en −1. El campeón de la temporada anterior parte con la moral más alta.
+- Depende de los **resultados de la temporada anterior**: los puntos de temporada de todas las competencias (sección 8).
+- **Propuesta:** se ordenan los 32 equipos por esos puntos y la moral se reparte de forma uniforme: el mejor queda en +1, el peor en −1 y los demás en proporción. Los empatados comparten el promedio. El campeón de la temporada anterior parte con la moral más alta.
 - Se mantiene **fija durante toda la temporada**. No hay ajuste por racha ni cambios dentro del partido en la primera versión. La racha reciente queda como extensión posible, con un efecto pequeño añadido a la moral base.
-- **Pendiente:** el mapeo exacto de puntos a moral, que depende de los puntos de ranking por posición (sección 8), y su calibración por simulación.
+- **Primera temporada:** moral neutra (0) para todos.
 
 ### 5.3 Desarrollo (factor aleatorio)
 
@@ -109,7 +108,7 @@ Se conserva la estructura del Excel: 90 minutos y una cadena de duelos en cada m
 | **Penal** | 1 de cada 5 partidos | Se convierte el 76 % de las veces, sin depender de las habilidades |
 | **Amarillas** | Cosméticas | Solo se muestran |
 
-En el Excel las rojas y los penales eran etiquetas sin efecto. Las frecuencias se pueden ajustar.
+En el Excel las rojas y los penales eran etiquetas sin efecto. Las frecuencias están confirmadas; los efectos son propuestas.
 
 ## 7. Costo de simulación
 
@@ -119,17 +118,42 @@ En el Excel las rojas y los penales eran etiquetas sin efecto. Las frecuencias s
 
 El costo de simular no condiciona ninguna decisión del modelo.
 
-## 8. Ranking histórico
+## 8. Puntos y ranking
 
-- Puntos por posición en cada competencia, con más peso a las temporadas recientes.
-- Alimenta los desempates, la moral y las clasificaciones.
-- **Pendiente:** definir los puntos por posición de cada competencia y los pesos por temporada. El punto de partida son las tablas `Setup` y `Ranking` de los dos libros.
+**Propuesta**, por confirmar. Cada temporada, cada equipo gana **puntos de temporada** en las cuatro competencias. Una temporada perfecta, ganándolo todo, suma 100.
+
+| Competencia | Máximo | Reparto |
+|---|---|---|
+| Universal League | 50 | Nivel más posición dentro del nivel (ver tabla) |
+| Universal Cup | 25 | Campeón 25, finalista 18, semifinalista 12, cuartos 7, octavos 3, primera ronda 0 |
+| Shield | 15 | Campeón 15, finalista 10, 2.º de grupo 6, 3.º de grupo 3, 4.º de grupo 0 |
+| 4 Seasons Trophy | 10 | Campeón 10, finalista 7, semifinalista 4, sin clasificar 0 |
+
+**Universal League** (puntos por nivel y posición):
+
+| Posición | Nivel 1 | Nivel 2 | Nivel 3 | Nivel 4 |
+|---|---|---|---|---|
+| 1.º | 50 | 36 | 26 | 20 |
+| 2.º | 46 | 32 | 22 | 16 |
+| 3.º | 42 | 28 | 18 | 12 |
+| 4.º | 39 | 25 | 15 | 9 |
+| 5.º | 36 | 22 | 12 | 6 |
+| 6.º | 34 | 20 | 10 | 4 |
+| 7.º | 32 | 18 | 8 | 2 |
+| 8.º | 30 | 16 | 6 | 0 |
+
+**Usos de los puntos:**
+
+- **Moral:** los puntos de la temporada anterior, ordenados entre los 32 equipos (sección 5.2).
+- **Ranking histórico:** suma de las últimas 10 temporadas, donde cada temporada pesa `0,8` veces la siguiente más reciente. Sirve de desempate y de clasificación general.
+- **Primera temporada:** todos los puntos y el ranking parten de cero.
 
 ## 9. Datos semilla
 
-- Los 32 equipos, sus casas y los niveles iniciales vienen del libro Fed.
-- El Excel sortea las habilidades de cero cada temporada, así que no hay un perfil inicial por equipo. Se sortea **una sola vez** al crear el universo, con suma 100 y cada habilidad entre 10 y 60.
-- El historial de temporadas de los libros se puede importar como contexto.
+- Se toman del Excel solo los 32 equipos, sus casas y sus pares. Todo lo demás empieza de cero.
+- **Habilidades iniciales:** se sortean una sola vez al crear el universo, con suma 100 y cada habilidad entre 10 y 60.
+- **Moral y ranking iniciales:** neutros y en cero.
+- **Niveles iniciales de la pirámide (Propuesta):** cada casa reparte sus 4 pares entre los 4 niveles al azar, de modo que cada nivel tenga 4 pares y 2 equipos de cada casa. Los dos equipos de un par empiezan en el mismo nivel.
 
 ## 10. Plan de trabajo
 
@@ -141,11 +165,12 @@ El costo de simular no condiciona ninguna decisión del modelo.
 5. **Interfaz de espectador:** panel, tablas, partido con relato, fichas de equipo, historia, rankings y controles de simulación.
 6. **Calidad y publicación** como PWA.
 
-## 11. Pendientes y supuestos por confirmar
+## 11. Pendientes por confirmar
 
-| Tema | Supuesto actual |
+| Tema | Estado |
 |---|---|
-| Fases del ciclo | Repartidas de forma pareja entre los pares |
-| Nombres de las casas | Primavera, Verano, Otoño e Invierno en el modelo; Spring, Summer, Autumn y Winter en los nombres de las competencias. Falta decidir si se traducen también en la interfaz |
-| Puntos de ranking y ascensos | A definir al migrar las tablas del Excel |
-| Eventos raros | Roja en 1 de cada 10 partidos y penal en 1 de cada 5, confirmados. Los efectos (−12 % y 76 % de conversión) siguen siendo propuestas |
+| Puntos de temporada y ranking histórico (sección 8) | Propuesta |
+| Reparto de la moral por orden entre los 32 equipos (sección 5.2) | Propuesta |
+| Niveles iniciales de la pirámide (sección 9) | Propuesta |
+| Efectos de roja (−12 %) y penal (76 %) | Propuesta |
+| Interfaz: pantallas, estilo e idioma del resto de los textos | Sin hablar. Las casas van en inglés |
