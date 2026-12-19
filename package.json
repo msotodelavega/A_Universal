@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "calibrate": "tsx scripts/calibrate.ts",
     "bench": "tsx scripts/bench.ts",
-    "season": "tsx scripts/season.ts"
+    "season": "tsx scripts/season.ts",
+    "evolve": "tsx scripts/evolve.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

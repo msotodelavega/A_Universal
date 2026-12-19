@@ -8,3 +8,6 @@ export * from "./competitions/shield";
 export * from "./competitions/cup";
 export * from "./competitions/trophy";
 export * from "./data/teams";
+export * from "./evolution/inversion";
+export * from "./evolution/development";
+export * from "./evolution/universe";
