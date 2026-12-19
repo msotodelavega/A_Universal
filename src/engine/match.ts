@@ -88,21 +88,18 @@ export function simulateMatch(
   const reds: [number, number] = [0, 0];
   const events: MatchEvent[] = [];
 
-  const penaltyMinute = rng.chance(p.penaltyChance) ? rng.int(1, p.minutes) : 0;
-  let redMinute = 0;
-  let redSide: Side = 0;
-  if (rng.chance(p.redCardChance)) {
-    redMinute = rng.int(1, p.minutes);
-    redSide = rng.int(0, 1) as Side;
-  }
+  const penaltyPerMinute = p.penaltyChance / p.minutes;
+  const redPerMinute = p.redCardChance / p.minutes;
   const yellowChance = p.yellowsPerMatch / p.minutes;
 
   for (let minute = 1; minute <= p.minutes; minute++) {
-    if (minute === redMinute) {
+    if (rng.next() < redPerMinute) {
+      const redSide = rng.int(0, 1) as Side;
       strength[redSide] *= 1 - p.redCardPenalty;
       reds[redSide]++;
       if (detail) events.push({ minute, team: redSide, type: "red" });
     }
+    const isPenalty = rng.next() < penaltyPerMinute;
 
     const pre0 = base[0].pre * strength[0];
     const pre1 = base[1].pre * strength[1];
@@ -110,7 +107,7 @@ export function simulateMatch(
     const defender: Side = attacker === 0 ? 1 : 0;
     possession[attacker]++;
 
-    if (minute === penaltyMinute) {
+    if (isPenalty) {
       penalties[attacker]++;
       if (rng.chance(p.penaltyConversion)) {
         goals[attacker]++;
