@@ -39,7 +39,7 @@ Fecha de esta versión: 2026-12-19.
 
 - **Todos los partidos son a ida y vuelta, salvo el 4 Seasons Trophy**, que es de partido único. En las eliminatorias a ida y vuelta se suman los goles de los dos partidos.
 - **Factor de localidad: +3 %.** El local multiplica sus 5 habilidades por 1,03 en ese partido. Con equipos iguales el local gana un 41,5 % y el visitante un 33,5 %. En liga y grupos cada equipo es local una vez contra cada rival; en eliminatorias el sorteo decide quién es local en la ida. La tanda de penales no tiene localidad. (Confirmado.)
-- **Campo neutral:** todo el **4 Seasons Trophy** (semifinales y final) se juega en campo neutral, sin factor de localidad, a partido único (confirmado). Si empata, va directo a penales. Los Shields también serían neutrales, porque cada uno se juega en el estadio único de la casa (Pendiente de confirmar). Liga y Universal Cup llevan localidad.
+- **Campo neutral:** todo el **4 Seasons Trophy** (semifinales y final) se juega en campo neutral, sin factor de localidad, a partido único (confirmado). Si empata, va directo a penales. Los Shields son a ida y vuelta, con localidad como la liga y la Universal Cup (confirmado).
 - **Empate en una eliminatoria:** tras el global se pasa directamente a penales, sin prórroga.
 - **Tanda de penales:** totalmente aleatoria, con la misma probabilidad para ambos equipos. Cinco tiros por equipo y luego muerte súbita.
 - **Desempates de tabla** (liga y grupos de Shield), en este orden: puntos, diferencia de goles, goles a favor, goles en contra (menos es mejor) y mejor posición en el ranking histórico. Si todo empata, como en la primera temporada con el ranking en cero, se resuelve por sorteo con la semilla.
@@ -182,5 +182,5 @@ La diferencia entre puestos es mayor en los niveles altos: entre los primeros ha
 | Reparto de la moral por orden entre los 32 equipos (sección 5.2) | Confirmado. En la temporada 2 queda apretada porque la temporada 1 solo da 15 puntos |
 | Clasificación inicial de la pirámide (sección 9) | Confirmado: la temporada 1 (Shields y Trophy) |
 | Efectos de roja (−12 %) y penal (76 %) | Confirmado |
-| Shields en campo neutral | Pendiente de confirmar. Propuesta: sí |
+| Shields a ida y vuelta, con localidad | Confirmado
 | Interfaz: pantallas y estilo | Sin hablar. El idioma de los textos es español, salvo los nombres en inglés ya acordados (casas y competencias) |
