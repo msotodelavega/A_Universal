@@ -38,11 +38,12 @@ export const EVEN_SHARES: SkillShares = { por: 0.2, mar: 0.2, pre: 0.2, cre: 0.2
 
 /**
  * Habilidades iniciales de un equipo, sorteadas una sola vez.
- * Cada habilidad queda entre 10 y 60 y la suma es 100: `10 + 50 · u / Σu`.
+ * Cada habilidad queda entre `min` y `100 − 4·min` y la suma es 100: `min + (100 − 5·min) · u / Σu`.
  */
-export function drawInitialSkills(rng: { next(): number }): Skills {
+export function drawInitialSkills(rng: { next(): number }, min = 10): Skills {
   const u = SKILL_KEYS.map(() => rng.next() + 1e-9);
   const sum = u.reduce((a, b) => a + b, 0);
-  const [por, mar, pre, cre, def] = u.map((x) => 10 + (50 * x) / sum) as [number, number, number, number, number];
+  const free = 100 - 5 * min;
+  const [por, mar, pre, cre, def] = u.map((x) => min + (free * x) / sum) as [number, number, number, number, number];
   return { por, mar, pre, cre, def };
 }
