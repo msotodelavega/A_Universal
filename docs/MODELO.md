@@ -101,8 +101,17 @@ Se conserva la estructura del Excel: 90 minutos y una cadena de duelos en cada m
 
 - **Corrección de un error.** En el Excel, 89 de los 90 minutos usan la Creación del defensor en lugar de su Marcación. Se corrige: la Creación se enfrenta siempre a la Marcación.
 - **Sin multiplicadores ocultos.** Los exponentes de Moral e Inversión (raíz cúbica, raíz cuadrada y cuadrado) desaparecen. Los efectos son los de la sección 5.
-- **Constante de calibración visible.** Un único valor del motor fija el nivel de goles. Calibrado con equipos iguales y todos los sucesos raros: **4,84**.
+- **Constante de calibración visible.** Un único valor del motor fija el nivel de goles. Calibrado con equipos iguales y todos los sucesos raros: **4,75**.
 - **Objetivo:** unos **2,8 goles por partido**, alrededor de un 24 % de empates y menos del 3 % de partidos con 7 goles o más. El Excel de Fed tiene 3,18 goles, 22 % de empates y 6,3 % de partidos con 7 goles o más.
+
+### Freno a las goleadas (confirmado)
+
+Con solo la constante de calibración, el 5,2 % de los partidos se ganaba por 4 goles o más y el 2,8 % tenía 7 goles o más. Bajar la constante recortaba goles, pero no las goleadas. Se añaden dos efectos que actúan solo en los extremos:
+
+- **`leadEase` = 0,4: el que gana por mucho baja el ritmo.** Desde 2 goles de ventaja, la Presión del que va ganando se multiplica por `1 − 0,4 × (ventaja − 1)`, con un mínimo de 0,4. Ataca los 7-0 y los 6-1.
+- **`openEase` = 0,2: el partido abierto se cierra.** Desde el cuarto gol total, la constante de defensa de ambos se multiplica por `1 + 0,2 × (goles totales − 3)`. Ataca los 6-5 y los 7-2.
+
+Resultado medido en 4 universos de 40 temporadas (61.736 partidos): 2,83 goles por partido, 24,9 % de empates, 7 goles o más **1,1 %** (antes 2,8 %), diferencia de 4 o más **2,1 %** (antes 5,2 %), diferencia de 5 o más 0,33 % (antes 1,6 %); el mayor marcador total baja de 13 a 10 goles. Se mide con `npx tsx scripts/goals.ts [constante] [leadEase] [openEase]`.
 
 ### Eventos raros
 

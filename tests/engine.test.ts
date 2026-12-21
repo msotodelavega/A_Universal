@@ -22,7 +22,7 @@ describe("motor", () => {
     const t3 = { ...even("b"), skills: { por: 20, mar: 20, pre: 20, cre: 5, def: 20 } };
     const avg = (rival: typeof t2) => {
       const rng = createRng(3); let c = 0;
-      for (let i = 0; i < 4000; i++) c += simulateMatch(t1, rival, rng).chances[0];
+      for (let i = 0; i < 4000; i++) c += simulateMatch(t1, rival, rng, { params: { ...DEFAULT_PARAMS, leadEase: 0, openEase: 0 } }).chances[0];
       return c / 4000;
     };
     expect(Math.abs(avg(t2) - avg(t3))).toBeLessThan(0.25);

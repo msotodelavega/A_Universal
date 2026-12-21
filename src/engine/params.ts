@@ -39,7 +39,7 @@ export interface EngineParams {
 
 export const DEFAULT_PARAMS: EngineParams = {
   minutes: 90,
-  defenseConstant: 4.84,
+  defenseConstant: 4.75,
   moraleEffect: 0.05,
   redCardChance: 0.1,
   redCardRepeatFactor: 0.3,
@@ -49,8 +49,8 @@ export const DEFAULT_PARAMS: EngineParams = {
   penaltyConversion: 0.76,
   yellowsPerMatch: 3,
   shootoutConversion: 0.75,
-  leadEase: 0,
-  openEase: 0,
+  leadEase: 0.4,
+  openEase: 0.2,
 };
 
 /** Objetivos de calibración acordados para el nivel de goles. */
