@@ -1,3 +1,4 @@
+import { applyEngine, CURRENT_ENGINE } from "../engine/versions";
 import { createRng, drawInitialSkills, seedFrom, type Skills } from "../engine/index";
 import { moraleFromPoints, historicalRanking } from "../competitions/points";
 import { playSeason, type SeasonResult } from "../competitions/season";
@@ -43,12 +44,13 @@ export class UniverseSim {
   private previousPoints: Record<string, number> | null = null;
   private history: Record<string, number[]> = {};
 
-  constructor(readonly seed: string, private readonly development: DevelopmentParams = DEFAULT_DEVELOPMENT) {
+  constructor(readonly seed: string, private readonly development: DevelopmentParams = DEFAULT_DEVELOPMENT, readonly engine: number = CURRENT_ENGINE) {
     for (const t of UNIVERSE_TEAMS) this.base[t.id] = drawInitialSkills(createRng(seedFrom(seed, "skills", t.id)));
   }
 
   /** Juega la temporada siguiente y deja el universo listo para la que sigue. */
   next(): UniverseSnapshot {
+    applyEngine(this.engine);
     const season = ++this.season;
     const power: Record<string, number> = {};
     for (const t of UNIVERSE_TEAMS) power[t.id] = powerAt(season, t.phase);

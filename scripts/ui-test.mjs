@@ -1,0 +1,153 @@
+// Pruebas de interfaz: abren la app empaquetada (dist/universal.html) en un navegador real.
+// Requisito: Playwright instalado en el sistema. Uso: npm run test:ui
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+const FILE = resolve("dist/universal.html");
+if (!existsSync(FILE)) { console.error("Falta dist/universal.html: corre `npm run build:app`."); process.exit(1); }
+const URL_APP = pathToFileURL(FILE).href;
+
+const browser = await chromium.launch();
+let failed = 0, total = 0;
+const results = [];
+
+async function test(name, fn, { init } = {}) {
+  total++;
+  const ctx = await browser.newContext({ viewport: { width: 430, height: 900 }, acceptDownloads: true });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+  page.on("console", (m) => { if (m.type() === "error") errors.push(`console: ${m.text()}`); });
+  if (init) await page.addInitScript(init);
+  try {
+    await page.goto(URL_APP);
+    await fn(page);
+    if (errors.length) throw new Error("Errores en la consola: " + errors.join(" | "));
+    results.push(`  ✓ ${name}`);
+  } catch (e) {
+    failed++;
+    results.push(`  ✗ ${name}\n      ${String(e.message).split("\n")[0]}`);
+  } finally { await ctx.close(); }
+}
+
+const ready = (p) => p.waitForSelector("button:has-text('Siguiente'), .card", { timeout: 20000 });
+const nav = (p, t) => p.click(`nav button:has-text("${t}")`);
+const body = (p) => p.textContent("body");
+const idle = (p) => p.waitForSelector(".busy", { state: "detached", timeout: 90000 });
+const assert = (c, msg) => { if (!c) throw new Error(msg); };
+const simulate = async (p, n) => { await nav(p, "Ajustes"); await p.fill("input[type=number]", String(n)); await p.click(`button:has-text("${n} temporadas")`); await idle(p); };
+
+await test("abre y muestra el primer paso de la temporada", async (p) => {
+  await ready(p);
+  assert((await body(p)).includes("pasos"), "no muestra el avance en pasos");
+});
+
+await test("avanzar y retroceder pasos no cambia el resultado", async (p) => {
+  await ready(p);
+  const step = async () => (await body(p)).match(/(\d+) de (\d+) pasos/)?.[1];
+  for (let i = 0; i < 3; i++) { await p.click("button:has-text('Siguiente')"); await p.waitForTimeout(80); }
+  assert((await step()) === "3", "no avanzó a 3 pasos");
+  const snap = await p.textContent("main, section, .app");
+  await p.click(".back-btn"); await p.waitForTimeout(80);
+  await p.click("button:has-text('Siguiente')"); await p.waitForTimeout(80);
+  assert((await p.textContent("main, section, .app")) === snap, "volver y avanzar cambió lo que se ve");
+});
+
+await test("la partida se guarda y sigue tras recargar", async (p) => {
+  await ready(p);
+  for (let i = 0; i < 4; i++) { await p.click("button:has-text('Siguiente')"); await p.waitForTimeout(80); }
+  await nav(p, "Ajustes");
+  const seed = (await body(p)).match(/Semilla (\w+) ·/)?.[1];
+  await p.waitForTimeout(400);
+  await p.reload(); await ready(p); await nav(p, "Ajustes");
+  assert((await body(p)).includes(`Semilla ${seed} ·`), "la semilla no se conservó");
+  await nav(p, "Inicio");
+  assert((await body(p)).includes("4 de"), "el avance no se conservó");
+});
+
+await test("simular temporadas muestra el progreso y habilita el selector de temporada", async (p) => {
+  await ready(p);
+  await nav(p, "Ajustes"); await p.fill("input[type=number]", "4"); await p.click('button:has-text("4 temporadas")');
+  assert(await p.locator(".busy").count() === 1, "no aparece la franja de simulación");
+  await idle(p);
+  await nav(p, "Liga");
+  assert(await p.locator("select").count() === 1, "no hay selector de temporada en Liga");
+  await p.selectOption("select", { index: 2 });
+  assert((await body(p)).includes("14 de 14 jornadas"), "una temporada pasada no se ve completa");
+});
+
+await test("todas las pestañas de Datos abren sin errores", async (p) => {
+  await ready(p); await simulate(p, 3); await nav(p, "Datos");
+  for (const tab of ["Ranking", "Títulos", "Récord", "Casas", "Historia", "Finales", "Temporada", "Marcas", "Cara a cara"]) {
+    await p.click(`.tab:has-text("${tab}")`); await p.waitForTimeout(120);
+    assert((await body(p)).length > 200, `la pestaña ${tab} salió vacía`);
+  }
+});
+
+await test("Finales lista las finales de cada temporada y abre el partido", async (p) => {
+  await ready(p); await simulate(p, 3); await nav(p, "Datos"); await p.click('.tab:has-text("Finales")');
+  const t = await body(p);
+  assert(t.includes("4 Seasons Trophy") && t.includes("Universal Cup") && t.includes("Shield de Primavera"), "faltan finales");
+  await p.click(".match >> nth=0"); await p.waitForTimeout(200);
+  assert((await body(p)).includes("Volver"), "no abrió el detalle del partido");
+});
+
+await test("Marcas muestra rachas y goleadas", async (p) => {
+  await ready(p); await simulate(p, 3); await nav(p, "Datos"); await p.click('.tab:has-text("Marcas")');
+  const t = await body(p);
+  assert(t.includes("Mayores goleadas") && t.includes("Más títulos seguidos"), "faltan secciones de Marcas");
+});
+
+await test("la ficha de un equipo abre y tiene el selector de temporada", async (p) => {
+  await ready(p); await simulate(p, 3); await nav(p, "Equipos");
+  await p.click(".row.click >> nth=0"); await p.waitForTimeout(250);
+  assert((await body(p)).includes("Habilidades"), "no abrió la ficha");
+  assert(await p.locator("select").count() >= 1, "falta el selector de temporada");
+});
+
+await test("guardar la partida como archivo y volver a abrirla", async (p) => {
+  await ready(p); await simulate(p, 2);
+  await nav(p, "Ajustes");
+  const seed = (await body(p)).match(/Semilla (\w+) ·/)?.[1];
+  const [dl] = await Promise.all([p.waitForEvent("download"), p.click('button:has-text("Guardar archivo")')]);
+  const path = join(mkdtempSync(join(tmpdir(), "uni-")), "partida.json");
+  await dl.saveAs(path);
+  const saved = JSON.parse(readFileSync(path, "utf8"));
+  assert(saved.seed === seed && saved.seasons === 3 && saved.engine === 2, `archivo inesperado: ${JSON.stringify(saved)}`);
+  await p.click('button:has-text("Empezar de cero")'); await p.waitForTimeout(600);
+  await p.setInputFiles("input[type=file]", path); await p.waitForTimeout(1500);
+  assert((await body(p)).includes(`Semilla ${seed} ·`), "no se restauró la partida del archivo");
+});
+
+await test("una partida nueva con el motor anterior queda marcada como v1 y se conserva", async (p) => {
+  await ready(p); await nav(p, "Ajustes");
+  await p.selectOption('select[aria-label="Versión del motor"]', "1");
+  await p.click('button:has-text("Empezar de cero")'); await p.waitForTimeout(800);
+  assert((await body(p)).includes("motor v1"), "no quedó en motor v1");
+  await p.reload(); await ready(p); await nav(p, "Ajustes");
+  assert((await body(p)).includes("motor v1"), "tras recargar perdió la versión del motor");
+});
+
+await test("una partida guardada antes de las versiones se abre con el motor v1", async (p) => {
+  await ready(p); await nav(p, "Ajustes");
+  assert((await body(p)).includes("motor v1"), "la partida antigua no se abrió como v1");
+}, { init: `try { if (!localStorage.getItem("universal-save-v1")) localStorage.setItem("universal-save-v1", JSON.stringify({ seed: "viejo1", seasons: 2, done: 0 })); } catch {}` });
+
+await test("sin desbordes horizontales en las pantallas principales", async (p) => {
+  await ready(p); await simulate(p, 2);
+  for (const t of ["Inicio", "Liga", "Copas", "Equipos", "Datos", "Ajustes"]) {
+    await nav(p, t); await p.waitForTimeout(150);
+    const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    assert(over <= 1, `${t}: desborda ${over}px a lo ancho`);
+  }
+});
+
+await browser.close();
+console.log(`Pruebas de interfaz: ${total - failed}/${total}`);
+console.log(results.join("\n"));
+process.exit(failed ? 1 : 0);

@@ -61,3 +61,9 @@ export const TARGETS = {
   /** Menos del 3 % de partidos con 7 goles o más. */
   sevenPlusMax: 0.03,
 } as const;
+
+/** Reglas de competición que cambian entre versiones del motor (ver `versions.ts`). */
+export const RULES = {
+  /** Grupos de los Shields por parejas de ranking (versión 2). Si es falso, sorteo puro (versión 1). */
+  seededShields: true,
+};

@@ -25,7 +25,7 @@ Fecha de esta versión: 2026-12-21.
 | Competencia | Qué es | Formato | Partidos por temporada |
 |---|---|---|---|
 | **Universal League** | Pirámide de 4 niveles de 8 equipos | Todos contra todos, dos vueltas | 224 |
-| **Spring / Summer / Autumn / Winter Shield** | Un torneo por casa | 2 grupos de 4, sorteados al azar cada temporada, todos contra todos a ida y vuelta (12 partidos por grupo). Pasa el primero de cada grupo y los dos juegan la final de casa a ida y vuelta | 26 por casa, 104 en total |
+| **Spring / Summer / Autumn / Winter Shield** | Un torneo por casa | 2 grupos de 4, sorteados por parejas de ranking cada temporada (ver abajo), todos contra todos a ida y vuelta (12 partidos por grupo). Pasa el primero de cada grupo y los dos juegan la final de casa a ida y vuelta | 26 por casa, 104 en total |
 | **Universal Cup** | Eliminatoria de los 32 equipos | Todos entran en la primera ronda, sorteo puro, ida y vuelta | 62 |
 | **4 Seasons Trophy** | Los 4 campeones de Shield | Semifinales y final, cruces sorteados. Partido único en campo neutral | 3 |
 
@@ -44,9 +44,13 @@ Fecha de esta versión: 2026-12-21.
 - **Tanda de penales:** totalmente aleatoria, con la misma probabilidad para ambos equipos. Cinco tiros por equipo y luego muerte súbita.
 - **Desempates de tabla** (liga y grupos de Shield), en este orden: puntos, diferencia de goles, goles a favor, goles en contra (menos es mejor) y mejor posición en el ranking histórico. Si todo empata, como en la primera temporada con el ranking en cero, se resuelve por sorteo con la semilla.
 
+### Sorteo de los grupos de los Shields (confirmado, motor v2)
+
+Los 8 equipos de la casa se ordenan por ranking histórico y se forman 4 parejas: 1.º y 2.º, 3.º y 4.º, 5.º y 6.º, 7.º y 8.º. En cada pareja se sortea qué equipo va al grupo 1 y cuál al grupo 2. Así cada grupo recibe un equipo de cada pareja y quedan equilibrados. Si hay empate de ranking (la temporada 1, con el ranking en cero), el orden se decide por sorteo con la semilla. La final de casa sigue sorteando quién es local en la ida. El motor v1 sorteaba los grupos sin cabezas de serie.
+
 ### Ascensos y descensos
 
-- **Directos:** suben los 2 primeros de cada nivel y bajan los 2 últimos. Sin repesca ni otros cruces.
+- **Directos:** suben los 2 primeros de cada nivel y bajan los 2 últimos. Sin repesca ni otros cruces (confirmado: no habrá partidos de promoción).
 
 ## 4. Equipos
 
@@ -196,9 +200,14 @@ Menú inferior: **Inicio, Liga, Copas, Equipos, Datos y Ajustes**. Al abrir un p
 - **Ficha de equipo:** nivel, casa, estadísticas acumuladas (títulos por competición, finales perdidas, mejor puesto, temporadas por nivel, ascensos y descensos, récord, penales, puntos), habilidades, Potencia, Moral, curva de Inversión y la evolución temporada a temporada.
 - **Gráficas de evolución:** ranking histórico (puesto entre los 32), puesto general en la liga (los 8 del nivel 1 ocupan del 1.º al 8.º, y así), ronda alcanzada en la Universal Cup, resultado en el Shield de su casa y ronda alcanzada en el Trophy. Los puntos de campeón se pintan en dorado y, en la liga, los ascensos en verde y los descensos en rojo.
 - **Enfrentamientos directos en la ficha:** selector de rival, rivales más frecuentes, marcador acumulado, victorias y empates, y la lista de todos los partidos.
-- **Datos:** pestañas **Ranking, Títulos, Récord, Casas, Historia, Temporada y Cara a cara**. Todas las tablas se ordenan tocando el encabezado de una columna (otro toque invierte el orden). Los filtros van en una sola línea: Todas y las casas (abreviadas Pri, Ver, Oto, Inv), más **Sin Shields** en Títulos, Récord y Cara a cara, que quita los Shields del cálculo. El filtro Sin Shields se comparte entre esas pestañas.
+- **Datos:** pestañas **Ranking, Títulos, Récord, Casas, Historia, Finales, Temporada, Marcas y Cara a cara**. **Finales** lista, temporada por temporada, las finales del 4 Seasons Trophy, la Universal Cup y los 4 Shields (global, ida y vuelta, penales y ganador en negrita; se puede filtrar por competencia y abrir cada partido). Todas las tablas se ordenan tocando el encabezado de una columna (otro toque invierte el orden). Los filtros van en una sola línea: Todas y las casas (abreviadas Pri, Ver, Oto, Inv), más **Sin Shields** en Títulos, Récord y Cara a cara, que quita los Shields del cálculo. El filtro Sin Shields se comparte entre esas pestañas.
 - **Casas:** comparación de las cuatro casas (títulos, ranking histórico medio, puntos por equipo y temporada, victorias, goles, temporadas por nivel, ascensos y descensos) y la página de cada casa con sus 8 equipos y los campeones de su Shield.
 - **Cara a cara:** se eligen dos equipos y se ven todos sus partidos de todas las temporadas y competiciones, con el marcador acumulado y los cruces eliminatorios ganados. Sin selección muestra los duelos más repetidos. Cuenta cada partido de 90 minutos, también los de ida y vuelta; los penales no suman como victoria.
+
+### 10.4 Versiones del motor y pruebas
+
+- **Versiones del motor (`src/engine/versions.ts`).** Cada partida guarda la versión con la que se creó, y también lo hacen los archivos exportados. Así un cambio de reglas no altera la historia de las partidas ya jugadas. **v1:** defensa 4,84, sin frenos a las goleadas y Shields sorteados sin cabezas de serie. **v2 (actual):** frenos a las goleadas, defensa 4,75 y Shields por parejas de ranking. Una partida sin versión guardada se abre como v1. En Ajustes › Nueva partida se elige la versión. Una prueba automática comprueba que la v1 sigue dando exactamente los mismos resultados que el motor original.
+- **Pruebas.** `npm test` prueba el motor, las competencias, la evolución y las versiones. `npm run test:ui` abre la app empaquetada en un navegador real (necesita Playwright) y revisa carga, pasos hacia delante y atrás, guardado y recarga, simulación en segundo plano, selector de temporada, las pestañas de Datos, guardar y abrir archivo, versiones del motor y que no haya desbordes a lo ancho.
 
 ## 11. Plan de trabajo
 
@@ -222,4 +231,5 @@ Menú inferior: **Inicio, Liga, Copas, Equipos, Datos y Ajustes**. Al abrir un p
 | Interfaz: pantallas y estilo (sección 10) | Confirmado. Texto en español, casas en español en pantalla y competencias en inglés |
 | Colores de los equipos (sección 4) | Confirmado |
 | Instalación como PWA, persistencia en IndexedDB y simulación en Web Worker | Hecho. `npm run build:app` genera `dist/universal.html` (archivo único, sin instalación) y `dist/app/` (PWA: manifest, service worker, íconos). La PWA solo se instala servida por http/https. La partida se guarda en IndexedDB (migra desde `localStorage`) y la simulación corre en un Web Worker (con respaldo en el hilo principal) |
+| Shields por parejas de ranking, historia de finales y versiones del motor | Hecho (secciones 3, 10 y 10.4). Sin partidos de promoción (confirmado) |
 | Ver temporadas pasadas en detalle y marcas del universo | Hecho. Selector de temporada en Liga, Copas y ficha del equipo; pestaña Datos › Marcas (goleadas, rachas, mejores campañas) |

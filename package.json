@@ -11,7 +11,8 @@
     "bench": "tsx scripts/bench.ts",
     "season": "tsx scripts/season.ts",
     "evolve": "tsx scripts/evolve.ts",
-    "build:app": "node scripts/build-app.mjs"
+    "build:app": "node scripts/build-app.mjs",
+    "test:ui": "npm run build:app && node scripts/ui-test.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -6,7 +6,7 @@ declare const __WORKER_SRC__: string | undefined;
 /** Quien simula el universo: un Web Worker, o el hilo principal por tandas pequeñas si no hay worker. */
 export interface SimHost {
   /** Empieza un universo nuevo con esa semilla y simula `count` temporadas. */
-  start(seed: string, count: number, onSeason: (s: UniverseSnapshot) => void, onDone: () => void): void;
+  start(seed: string, engine: number, count: number, onSeason: (s: UniverseSnapshot) => void, onDone: () => void): void;
   /** Simula `n` temporadas más del universo actual. */
   more(n: number, onSeason: (s: UniverseSnapshot) => void, onDone: () => void): void;
 }
@@ -25,8 +25,8 @@ class InlineHost implements SimHost {
     };
     setTimeout(step, 0);
   }
-  start(seed: string, count: number, onSeason: (s: UniverseSnapshot) => void, onDone: () => void): void {
-    this.sim = new UniverseSim(seed);
+  start(seed: string, engine: number, count: number, onSeason: (s: UniverseSnapshot) => void, onDone: () => void): void {
+    this.sim = new UniverseSim(seed, undefined, engine);
     this.run(count, onSeason, onDone);
   }
   more(n: number, onSeason: (s: UniverseSnapshot) => void, onDone: () => void): void { this.run(n, onSeason, onDone); }
@@ -50,7 +50,7 @@ class WorkerHost implements SimHost {
     this.onSeason = onSeason; this.onDone = onDone;
     this.worker.postMessage({ type, job: ++this.job, ...extra });
   }
-  start(seed: string, count: number, onSeason: (s: UniverseSnapshot) => void, onDone: () => void): void { this.send("start", { seed, count }, onSeason, onDone); }
+  start(seed: string, engine: number, count: number, onSeason: (s: UniverseSnapshot) => void, onDone: () => void): void { this.send("start", { seed, engine, count }, onSeason, onDone); }
   more(n: number, onSeason: (s: UniverseSnapshot) => void, onDone: () => void): void { this.send("more", { count: n }, onSeason, onDone); }
 }
 

@@ -105,4 +105,21 @@ describe("temporada", () => {
     expect(again.s2.points).toEqual(s2.points);
     expect(again.s2.nextTiers).toEqual(s2.nextTiers);
   });
+
+  it("los grupos de los Shields reparten las parejas de ranking: uno de cada pareja por grupo", () => {
+    // Se reconstruye el sorteo con el ranking de la temporada 2 (puntos de la 1).
+    const s1 = playSeason(input({}));
+    const prev = Object.fromEntries(allIds.map((id) => [id, (s1.points[id] as { total: number }).total]));
+    const hist = Object.fromEntries(allIds.map((id) => [id, [prev[id] as number]]));
+    const r2 = playSeason(input({ season: 2, tiers: s1.nextTiers, previousPoints: prev, pointsHistory: hist }));
+    const rk = (id: string): number => historicalRanking(hist[id] as number[]);
+    for (const sh of r2.shields) {
+      const sorted = [...sh.groups[0]!.ids, ...sh.groups[1]!.ids].sort((a, b) => rk(b) - rk(a));
+      for (let i = 0; i < 8; i += 2) {
+        const a = sorted[i] as string, b = sorted[i + 1] as string;
+        const ga = sh.groups[0]!.ids.includes(a) ? 0 : 1, gb = sh.groups[0]!.ids.includes(b) ? 0 : 1;
+        if (rk(a) !== rk(b)) expect(ga).not.toBe(gb);
+      }
+    }
+  });
 });
