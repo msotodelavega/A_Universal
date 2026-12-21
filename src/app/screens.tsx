@@ -494,8 +494,25 @@ export function Settings({ game }: { game: Game }): ReactNode {
       <div className="btns"><button className="btn" onClick={() => { game.restart(seed.trim() || undefined); setMsg("Partida nueva."); }}>Empezar de cero</button></div>
       <h2>Exportar e importar</h2>
       <div className="btns">
+        <button className="btn ghost" onClick={() => {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([game.export()], { type: "application/json" }));
+          a.download = `universal-${game.seed}-t${game.seasonNumber}.json`;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+          setMsg("Archivo guardado (revisa Descargas).");
+        }}>Guardar archivo</button>
+        <label className="btn ghost" style={{ cursor: "pointer", textAlign: "center" }}>Abrir archivo
+          <input type="file" accept=".json,application/json" style={{ display: "none" }} onChange={(e) => {
+            const f = e.target.files?.[0]; e.target.value = "";
+            if (!f) return;
+            void f.text().then((tx) => { try { game.import(tx); setMsg("Partida cargada desde el archivo."); } catch { setMsg("Archivo no válido."); } });
+          }} />
+        </label>
+      </div>
+      <div className="btns">
         <button className="btn ghost" onClick={() => { void navigator.clipboard?.writeText(game.export()); setMsg("Copiado al portapapeles."); }}>Copiar partida</button>
-        <button className="btn ghost" onClick={() => { const t = prompt("Pega la partida exportada"); if (t) { try { game.import(t); setMsg("Partida importada."); } catch { setMsg("Archivo no válido."); } } }}>Importar</button>
+        <button className="btn ghost" onClick={() => { const t = prompt("Pega la partida exportada"); if (t) { try { game.import(t); setMsg("Partida importada."); } catch { setMsg("Archivo no válido."); } } }}>Pegar partida</button>
       </div>
       {msg && <p className="help">{msg}</p>}
     </section>
