@@ -26,7 +26,7 @@ export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
     <section>
       <Title kicker={`Temporada ${game.seasonNumber}`}
         title={game.finished ? "Temporada terminada" : last ? last.label : "Por comenzar"}
-        sub={game.finished ? "Se jugaron todas las competiciones" : `${last ? `${last.group} · ` : ""}${game.done} de ${v.steps.length} pasos · siguiente: ${step.label}`} />
+        sub={game.finished ? "Se jugaron todas las competiciones" : `${last ? `${last.group} · ` : ""}${game.done} de ${v.steps.length} pasos`} />
       <div className="bar"><i style={{ width: `${game.progress * 100}%` }} /></div>
       <div className="btns">
         {game.finished ? (
