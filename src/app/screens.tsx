@@ -478,6 +478,10 @@ function TeamCharts({ s }: { s: TeamStats }): ReactNode {
   const seasons = s.history.map((h) => h.season);
   const lvl = (pts: number | null, map: number[]) => (pts === null ? null : Math.max(0, map.indexOf(pts)));
   return (<>
+    <Trajectory title="Ranking histórico · puesto entre los 32" seasons={seasons} min={1} max={32} better="low"
+      values={s.history.map((h) => h.rank)}
+      ticks={[{ v: 1, label: "1.º" }, { v: 8, label: "8.º" }, { v: 16, label: "16.º" }, { v: 24, label: "24.º" }, { v: 32, label: "32.º" }]}
+      note="Posición al cierre de cada temporada, según los puntos de las últimas 12 temporadas (cada una pesa 0,8 veces la siguiente más reciente)." />
     <Trajectory title="Liga · puesto entre los 32" seasons={seasons} min={1} max={32} better="low"
       values={s.history.map((h) => (h.tier && h.pos ? (h.tier - 1) * 8 + h.pos : null))}
       ticks={[{ v: 1, label: "1.º" }, { v: 8, label: "8.º · N1" }, { v: 16, label: "16.º · N2" }, { v: 24, label: "24.º · N3" }, { v: 32, label: "32.º · N4" }]}
