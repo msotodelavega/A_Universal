@@ -248,20 +248,16 @@ export function Teams({ game, onOpen, onTeam, selected }: P & { selected: string
 }
 
 /* ---------------- Datos: ranking, títulos, récord, casas, historia ---------------- */
-function CompFilter({ on, setOn }: { on: Record<CompKey, boolean>; setOn: (v: Record<CompKey, boolean>) => void }): ReactNode {
-  const L: Array<[CompKey, string]> = [["league", "Liga"], ["cup", "Copa"], ["shield", "Shields"], ["trophy", "Trophy"]];
-  const flip = (k: CompKey): void => { const n = { ...on, [k]: !on[k] }; if (Object.values(n).some(Boolean)) setOn(n); };
-  return (<div className="chips">{L.map(([k, l]) => <button key={k} className={`chip ${on[k] ? "on" : ""}`} onClick={() => flip(k)}>{on[k] ? "✓ " : ""}{l}</button>)}</div>);
-}
 
-function HouseFilter({ value, onChange }: { value: string; onChange: (h: string) => void }): ReactNode {
+function HouseFilter({ value, onChange, noShield, setNoShield }: { value: string; onChange: (h: string) => void; noShield?: boolean; setNoShield?: (v: boolean) => void }): ReactNode {
   return (
     <div className="chips">
       {["", ...HOUSES].map((h) => (
-        <button key={h || "all"} className={`chip ${value === h ? "on" : ""}`} onClick={() => onChange(h)}>
-          {h && <i style={{ background: HOUSE_COLOR[h] }} />}{h ? houseName(h) : "Todas"}
+        <button key={h || "all"} className={`chip ${value === h ? "on" : ""}`} title={h ? houseName(h) : "Todas las casas"} onClick={() => onChange(h)}>
+          {h && <i style={{ background: HOUSE_COLOR[h] }} />}{h ? houseName(h).slice(0, 3) : "Todas"}
         </button>
       ))}
+      {setNoShield && <button className={`chip x ${noShield ? "on" : ""}`} onClick={() => setNoShield(!noShield)}>{noShield ? "✓ " : ""}Sin Shields</button>}
     </div>
   );
 }
@@ -273,7 +269,8 @@ export function Data({ game, onTeam }: P): ReactNode {
   const [tab, setTab] = useState("ranking");
   const [house, setHouse] = useState("");
   const [open, setOpen] = useState<string | null>(null);
-  const [on, setOn] = useState<Record<CompKey, boolean>>({ league: true, cup: true, shield: true, trophy: true });
+  const [noShield, setNoShield] = useState(false);
+  const on: Record<CompKey, boolean> = { league: true, cup: true, shield: !noShield, trophy: true };
   const [sorts, setSorts] = useState<Record<string, { k: string; asc: boolean }>>({});
   const sortOf = (tb: string, def: string): { k: string; asc: boolean } => sorts[tb] ?? { k: def, asc: false };
   const SH = ({ tb, def, k, l }: { tb: string; def: string; k: string; l: string }): ReactNode => {
@@ -298,7 +295,7 @@ export function Data({ game, onTeam }: P): ReactNode {
     <section>
       <Title kicker="Datos" title={tab === "ranking" ? "Ranking histórico" : tab === "season" ? "Puntos de la temporada" : title} sub={`${closed.length} temporada${closed.length === 1 ? "" : "s"} terminada${closed.length === 1 ? "" : "s"}`} />
       <div className="tabs">{TABS.map(([k, l]) => <button key={k} className={`tab ${tab === k ? "on" : ""}`} onClick={() => setTab(k)}>{l}</button>)}</div>
-      {needsHouse && <HouseFilter value={house} onChange={setHouse} />}
+      {needsHouse && <HouseFilter value={house} onChange={setHouse} {...(tab === "titles" || tab === "record" ? { noShield, setNoShield } : {})} />}
 
       {tab === "ranking" && (closed.length === 0 ? <p className="help">Aparece al terminar la primera temporada.</p> : (<>
         <table><thead><tr><th /><th>EQUIPO</th><SH tb="ranking" def="ranking" k="tier" l="NIVEL" /><SH tb="ranking" def="ranking" k="last" l="ÚLT." /><SH tb="ranking" def="ranking" k="ranking" l="RANKING" /></tr></thead><tbody>
@@ -307,7 +304,6 @@ export function Data({ game, onTeam }: P): ReactNode {
         <p className="help">Suma de las últimas 12 temporadas; cada una pesa 0,8 veces la siguiente más reciente.</p></>))}
 
       {tab === "titles" && (<>
-        <CompFilter on={on} setOn={setOn} />
         {(() => {
           const fin = (s: TeamStats): number => (on.cup ? s.finals.cup : 0) + (on.shield ? s.finals.shield : 0) + (on.trophy ? s.finals.trophy : 0);
           const tot = (s: TeamStats): number => (["league", "cup", "shield", "trophy"] as CompKey[]).reduce((n, k) => n + (on[k] ? s.titles[k] : 0), 0);
@@ -327,7 +323,6 @@ export function Data({ game, onTeam }: P): ReactNode {
         <p className="help">Toca el encabezado de una columna para ordenar por ella. LIGA: títulos del nivel 1. SHLD: Shields de casa. FIN.: finales perdidas en copa, Shield y Trophy.</p></>)}
 
       {tab === "record" && (<>
-        <CompFilter on={on} setOn={setOn} />
         {(() => {
           const rec = (s: TeamStats): Record5 => { const r = { pj: 0, g: 0, e: 0, p: 0, gf: 0, gc: 0 }; for (const k of ["league", "cup", "shield", "trophy"] as CompKey[]) if (on[k]) for (const f of Object.keys(r) as Array<keyof Record5>) r[f] += s.recBy[k][f]; return r; };
           const rows = list.map((s) => ({ s, r: rec(s) }));
