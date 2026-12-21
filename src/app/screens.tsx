@@ -423,7 +423,9 @@ export function CupDetail({ game, onOpen }: D): ReactNode {
     const list = revealedTies(game, r.cup!.ties.filter((t) => t.stage === round));
     return list.length ? (<div key={round}><h2>{{ R32: "Primera ronda", R16: "Octavos", QF: "Cuartos", SF: "Semifinales", Final: "Final" }[round]}</h2>{list.map((t, i) => <MatchRow key={i} item={t} onOpen={onOpen} />)}</div>) : null;
   });
-  return rounds.some(Boolean) ? <>{[...rounds].reverse()}</> : <p className="help">La copa se juega después de las 14 jornadas de liga.</p>;
+  const fin = r.cup.ties.find((t) => t.stage === "Final");
+  const champ = fin && game.revealed(v, fin) ? <div className="row" style={{ marginTop: 10 }}><b className="grow">Campeón de la Universal Cup</b><TeamName id={fin.winner} /></div> : null;
+  return rounds.some(Boolean) ? <>{champ}{[...rounds].reverse()}</> : <p className="help">La copa se juega después de las 14 jornadas de liga.</p>;
 }
 
 export function ShieldDetail({ game, onOpen, onTeam, house, setHouse }: D & { onTeam: OpenTeam; house: string; setHouse: (h: string) => void }): ReactNode {

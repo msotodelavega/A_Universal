@@ -72,7 +72,7 @@ export class Game {
   version = 0;
   /** Reproducción automática: avanza un paso cada cierto tiempo. */
   auto = false;
-  private timer: ReturnType<typeof setInterval> | null = null;
+  private timer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(readonly seed: string, seasonsPlayed = 1, done = 0) {
     this.sim = new UniverseSim(seed);
@@ -100,15 +100,27 @@ export class Game {
   get finished(): boolean { return this.done >= this.current.steps.length; }
   get progress(): number { return this.done / this.current.steps.length; }
 
+  /** Espera antes del siguiente paso: más larga en las rondas decisivas y al cerrar cada competición. */
+  private dwell(): number {
+    const steps = this.current.steps;
+    const cur = steps[this.done - 1];
+    const next = steps[this.done];
+    if (!cur) return 2600;
+    if (!next || next.group !== cur.group) return 7000;
+    if (cur.group === "Universal Cup" && ["Cuartos de final", "Semifinales", "Final"].includes(cur.label)) return 4500;
+    return 2600;
+  }
   setAuto(on: boolean): void {
-    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    if (this.timer) { clearTimeout(this.timer); this.timer = null; }
     this.auto = on && !this.finished;
     if (this.auto) {
-      this.timer = setInterval(() => {
+      const tick = (): void => {
         if (this.finished) { this.setAuto(false); return; }
         this.advance();
-        if (this.finished) this.setAuto(false);
-      }, 2600);
+        if (this.finished) { this.setAuto(false); return; }
+        this.timer = setTimeout(tick, this.dwell());
+      };
+      this.timer = setTimeout(tick, this.done === 0 ? 1200 : this.dwell());
     }
     this.commit();
   }
