@@ -181,64 +181,73 @@ export function houseTotals(stats: Map<string, TeamStats>, house: string): TeamS
 }
 
 /* ---------- Tarjetas de campeón ---------- */
+export interface Rec { pj: number; g: number; e: number; p: number; gf: number; gc: number }
 export interface ChampionCard {
   heading: string;
   team: string;
-  /** Títulos de ese torneo, contando el de esta temporada. */
+  /** Títulos del equipo en ese torneo, contando el de esta temporada. */
   titles: number;
-  /** Temporadas desde el título anterior (1 = consecutivo); null si es el primero. */
+  /** Finales perdidas (en la liga, segundos puestos) en ese torneo. */
+  runnerUps: number;
+  /** Temporadas desde su título anterior (1 = consecutivo); null si es el primero. */
   since: number | null;
   streak: number;
-  previous: string | null;
-  best: { team: string; titles: number };
+  /** Récord del equipo en ese torneo esta temporada y en toda la historia. */
+  season: Rec;
+  history: Rec;
   row?: TableRow;
   final?: MatchRecord | TieRecord;
-  runnerUp?: string;
 }
 
-function winners(game: Game, pick: (r: SeasonView["snap"]["result"]) => string | null): Array<{ season: number; team: string }> {
-  const out: Array<{ season: number; team: string }> = [];
-  for (const v of game.seasons) { const t = pick(v.snap.result); if (t) out.push({ season: v.snap.result.season, team: t }); }
-  return out;
-}
+const zero = (): Rec => ({ pj: 0, g: 0, e: 0, p: 0, gf: 0, gc: 0 });
+function addGame(r: Rec, f: number, c: number): void { r.pj++; r.gf += f; r.gc += c; if (f > c) r.g++; else if (f < c) r.p++; else r.e++; }
 
-function cardFrom(heading: string, list: Array<{ season: number; team: string }>, extra: Partial<ChampionCard>): ChampionCard | null {
-  const cur = list[list.length - 1];
-  if (!cur) return null;
-  const mine = list.filter((w) => w.team === cur.team);
-  const prevTitle = mine.length > 1 ? (mine[mine.length - 2] as { season: number }).season : null;
-  let streak = 0;
-  for (let i = list.length - 1; i >= 0 && (list[i] as { team: string }).team === cur.team; i--) streak++;
-  const counts = new Map<string, number>();
-  for (const w of list) counts.set(w.team, (counts.get(w.team) ?? 0) + 1);
-  const best = [...counts.entries()].sort((a, b) => b[1] - a[1])[0] as [string, number];
-  return {
-    heading, team: cur.team, titles: mine.length, since: prevTitle === null ? null : cur.season - prevTitle, streak,
-    previous: list.length > 1 ? (list[list.length - 2] as { team: string }).team : null,
-    best: { team: best[0], titles: best[1] }, ...extra,
+/** Partidos de 90 minutos de un equipo en un torneo de una temporada. */
+function recordIn(res: SeasonView["snap"]["result"], kind: CardKind, house: string, team: string, into: Rec): void {
+  const m = (x: MatchRecord): void => { if (x.home === team) addGame(into, x.goals[0], x.goals[1]); else if (x.away === team) addGame(into, x.goals[1], x.goals[0]); };
+  const t = (x: TieRecord): void => {
+    if (x.a !== team && x.b !== team) return;
+    for (const l of x.legs) { if (x.a === team) addGame(into, l[0], l[1]); else addGame(into, l[1], l[0]); }
   };
+  if (kind === "league") res.league?.matches.forEach(m);
+  else if (kind === "cup") res.cup?.ties.forEach(t);
+  else if (kind === "shield") { const s = res.shields.find((y) => y.house === house); s?.matches.forEach(m); if (s) t(s.final); }
+  else res.trophy.ties.forEach(t);
 }
 
-/** Tarjetas de los campeones de la temporada actual para una competición. */
+/** Tarjetas de los campeones de la temporada actual: detalle de cada campeón en ese torneo. */
 export function championCards(game: Game, kind: CardKind): ChampionCard[] {
-  const r = game.current.snap.result;
-  const out: Array<ChampionCard | null> = [];
-  if (kind === "league" && r.league) {
-    for (let t = 0; t < 4; t++) {
-      const rows = r.league.tables[t] as TableRow[];
-      out.push(cardFrom(`Universal League · Nivel ${t + 1}`, winners(game, (x) => x.league?.tables[t]?.[0]?.team ?? null), { row: rows[0], runnerUp: rows[1]?.team }));
+  const cur = game.current.snap.result;
+  const out: ChampionCard[] = [];
+  const build = (heading: string, house: string, tier: number): void => {
+    const champ = (r: SeasonView["snap"]["result"]): { champion: string; second: string | null } | null => {
+      if (kind === "league") { const tb = r.league?.tables[tier]; return tb ? { champion: (tb[0] as TableRow).team, second: (tb[1] as TableRow).team } : null; }
+      if (kind === "cup") { const f = r.cup?.ties.find((x) => x.stage === "Final"); return r.cup && f ? { champion: r.cup.champion, second: f.loser } : null; }
+      if (kind === "shield") { const s = r.shields.find((y) => y.house === house); return s ? { champion: s.champion, second: s.finalist } : null; }
+      return { champion: r.trophy.champion, second: r.trophy.ties.find((x) => x.stage === "Final")?.loser ?? null };
+    };
+    const now = champ(cur);
+    if (!now) return;
+    const team = now.champion;
+    const won: number[] = []; let runnerUps = 0; const history = zero();
+    let streak = 0;
+    for (const v of game.seasons) {
+      const r = v.snap.result; const c = champ(r);
+      if (c?.champion === team) { won.push(r.season); streak++; } else streak = 0;
+      if (c?.second === team) runnerUps++;
+      if (kind === "league") { if (r.league?.tables[tier]?.some((x) => x.team === team)) recordIn(r, kind, house, team, history); }
+      else recordIn(r, kind, house, team, history);
     }
-  } else if (kind === "cup" && r.cup) {
-    const fin = r.cup.ties.find((x) => x.stage === "Final");
-    out.push(cardFrom("Universal Cup", winners(game, (x) => x.cup?.champion ?? null), { final: fin, runnerUp: fin?.loser }));
-  } else if (kind === "shield") {
-    for (const h of ["Spring", "Summer", "Autumn", "Winter"]) {
-      const s = r.shields.find((x) => x.house === h);
-      out.push(cardFrom(`Shield de ${houseName(h)}`, winners(game, (x) => x.shields.find((y) => y.house === h)?.champion ?? null), { final: s?.final, runnerUp: s?.finalist }));
-    }
-  } else if (kind === "trophy") {
-    const fin = r.trophy.ties.find((x) => x.stage === "Final");
-    out.push(cardFrom("4 Seasons Trophy", winners(game, (x) => x.trophy.champion), { final: fin, runnerUp: fin?.loser }));
-  }
-  return out.filter((c): c is ChampionCard => c !== null);
+    const season = zero(); recordIn(cur, kind, house, team, season);
+    const prev = won.length > 1 ? (won[won.length - 2] as number) : null;
+    const extra: Partial<ChampionCard> = {};
+    if (kind === "league") extra.row = (cur.league?.tables[tier] as TableRow[]).find((x) => x.team === team);
+    else extra.final = kind === "cup" ? cur.cup?.ties.find((x) => x.stage === "Final") : kind === "shield" ? cur.shields.find((y) => y.house === house)?.final : cur.trophy.ties.find((x) => x.stage === "Final");
+    out.push({ heading, team, titles: won.length, runnerUps, since: prev === null ? null : cur.season - prev, streak, season, history, ...extra });
+  };
+  if (kind === "league") for (let t = 0; t < 4; t++) build(`Universal League · Nivel ${t + 1}`, "", t);
+  else if (kind === "cup") build("Universal Cup", "", 0);
+  else if (kind === "shield") for (const h of ["Spring", "Summer", "Autumn", "Winter"]) build(`Shield de ${houseName(h)}`, h, 0);
+  else build("4 Seasons Trophy", "", 0);
+  return out;
 }

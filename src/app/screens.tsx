@@ -83,6 +83,7 @@ function HomeDetail({ game, onOpen, onTeam }: D & { onTeam: OpenTeam }): ReactNo
   </>);
 }
 
+const recTxt = (r: { pj: number; g: number; e: number; p: number; gf: number; gc: number }): string => `${r.pj} PJ · ${r.g}G ${r.e}E ${r.p}P · ${r.gf}-${r.gc}`;
 function Champions({ game, kind, onOpen, onTeam }: { game: Game; kind: CardKind; onOpen: Open; onTeam: OpenTeam }): ReactNode {
   const cards = championCards(game, kind);
   const word = kind === "league" ? "en este nivel" : kind === "cup" ? "de la copa" : kind === "shield" ? "de su Shield" : "del Trophy";
@@ -93,12 +94,12 @@ function Champions({ game, kind, onOpen, onTeam }: { game: Game; kind: CardKind;
         <div className="mute" style={{ fontSize: 12, letterSpacing: ".06em", textTransform: "uppercase" }}>{c.heading}</div>
         <div className="big" style={{ margin: "6px 0 8px", fontSize: 22 }}><TeamName id={c.team} onTeam={onTeam} /></div>
         <div className="kv"><span>Títulos {word}</span><b className="num">{c.titles}</b></div>
+        <div className="kv"><span>{kind === "league" ? "Segundos puestos" : "Finales perdidas"}</span><b className="num">{c.runnerUps}</b></div>
         <div className="kv"><span>Título anterior</span><b>{c.since === null ? "Primer título" : c.since === 1 ? "La temporada pasada" : `Hace ${c.since} temporadas`}</b></div>
         {c.streak > 1 && <div className="kv"><span>Racha</span><b className="num">{c.streak} títulos seguidos</b></div>}
-        {c.row && <div className="kv"><span>Campaña</span><b className="num">{c.row.pts} pts · {c.row.g}G {c.row.e}E {c.row.p}P · DG {c.row.dg > 0 ? "+" : ""}{c.row.dg}</b></div>}
-        {c.runnerUp && <div className="kv"><span>Subcampeón</span><span className="team" style={{ fontWeight: 600 }}><Badge id={c.runnerUp} />{c.runnerUp}</span></div>}
-        {c.previous && c.previous !== c.team && <div className="kv"><span>Campeón anterior</span><b>{c.previous}</b></div>}
-        <div className="kv"><span>Máximo campeón</span><b>{c.best.team} ({c.best.titles})</b></div>
+        {c.row ? <div className="kv"><span>Campaña</span><b className="num">{c.row.pts} pts · {c.row.g}G {c.row.e}E {c.row.p}P · DG {c.row.dg > 0 ? "+" : ""}{c.row.dg}</b></div>
+          : <div className="kv"><span>Esta temporada</span><b className="num">{recTxt(c.season)}</b></div>}
+        <div className="kv"><span>Historial en el torneo</span><b className="num">{recTxt(c.history)}</b></div>
         {c.final && <MatchRow item={c.final} onOpen={onOpen} />}
       </div>
     ))}
