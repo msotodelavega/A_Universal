@@ -114,10 +114,10 @@ export class Game {
     const cur = steps[this.done - 1];
     const next = steps[this.done];
     if (!cur) return 2600;
-    if (cur.card) return 7000;
-    if (!next || next.group !== cur.group) return 7000;
-    if (cur.group === "Universal Cup" && ["Cuartos de final", "Semifinales", "Final"].includes(cur.label)) return 4500;
-    if (cur.group === "4 Seasons Trophy" || cur.label === "Finales de casa") return 4500;
+    if (cur.card) return 6000;
+    if (cur.label === "Jornada 14" || cur.label === "Finales de casa") return 6000;
+    if (cur.group === "Universal Cup") return cur.label === "Final" ? 6000 : ["Cuartos de final", "Semifinales"].includes(cur.label) ? 4000 : 2600;
+    if (cur.group === "4 Seasons Trophy") return cur.label === "Final" ? 6000 : 4500;
     return 2600;
   }
   setAuto(on: boolean): void {
