@@ -104,9 +104,14 @@ export function simulateMatch(
       if (detail) events.push({ minute, team: redSide, type: "red" });
     }
     const isPenalty = rng.next() < penaltyPerMinute;
+    const kNow = k * (1 + p.openEase * Math.max(0, goals[0] + goals[1] - 3));
 
-    const pre0 = base[0].pre * strength[0];
-    const pre1 = base[1].pre * strength[1];
+    // El que va ganando por mucho baja el ritmo (solo afecta a su ataque y su control).
+    const lead = goals[0] - goals[1];
+    const ease: [number, number] = [1, 1];
+    if (p.leadEase > 0 && Math.abs(lead) >= 2) ease[lead > 0 ? 0 : 1] = Math.max(0.4, 1 - p.leadEase * (Math.abs(lead) - 1));
+    const pre0 = base[0].pre * strength[0] * ease[0];
+    const pre1 = base[1].pre * strength[1] * ease[1];
     const attacker: Side = rng.next() < possessionProbability(pre0, pre1) ? 0 : 1;
     const defender: Side = attacker === 0 ? 1 : 0;
     possession[attacker]++;
@@ -122,12 +127,12 @@ export function simulateMatch(
     } else {
       const creation = base[attacker].cre * strength[attacker];
       const marking = base[defender].mar * strength[defender];
-      if (rng.next() < chanceProbability(creation, marking, k)) {
+      if (rng.next() < chanceProbability(creation, marking, kNow)) {
         chances[attacker]++;
         if (detail) events.push({ minute, team: attacker, type: "chance" });
         const finishing = base[attacker].def * strength[attacker];
         const goalkeeping = base[defender].por * strength[defender];
-        if (rng.next() < goalProbability(finishing, goalkeeping, k)) {
+        if (rng.next() < goalProbability(finishing, goalkeeping, kNow)) {
           goals[attacker]++;
           if (detail) events.push({ minute, team: attacker, type: "goal" });
         }

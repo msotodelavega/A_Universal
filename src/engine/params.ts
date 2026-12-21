@@ -23,6 +23,16 @@ export interface EngineParams {
   penaltyConversion: number;
   /** Amarillas por partido en promedio. Solo se muestran, no afectan el juego. */
   yellowsPerMatch: number;
+  /**
+   * Ritmo del que va ganando: por cada gol de ventaja a partir del segundo, sus habilidades
+   * se multiplican por (1 - este valor). Evita las goleadas descontroladas. 0 = sin efecto.
+   */
+  leadEase: number;
+  /**
+   * Partido abierto: por cada gol total a partir del cuarto, las defensas de ambos se endurecen
+   * en este porcentaje (multiplican por 1 + este valor por gol). Recorta los 7-2 y 6-5. 0 = sin efecto.
+   */
+  openEase: number;
   /** Probabilidad de convertir un tiro en la tanda de penales. Igual para todos. */
   shootoutConversion: number;
 }
@@ -39,6 +49,8 @@ export const DEFAULT_PARAMS: EngineParams = {
   penaltyConversion: 0.76,
   yellowsPerMatch: 3,
   shootoutConversion: 0.75,
+  leadEase: 0,
+  openEase: 0,
 };
 
 /** Objetivos de calibración acordados para el nivel de goles. */

@@ -1,7 +1,9 @@
 import { UniverseSim } from "../src/evolution/universe";
 import { DEFAULT_PARAMS } from "../src/engine/params";
 if (process.argv[2]) DEFAULT_PARAMS.defenseConstant = Number(process.argv[2]);
-console.log("defenseConstant", DEFAULT_PARAMS.defenseConstant);
+if (process.argv[4]) DEFAULT_PARAMS.openEase = Number(process.argv[4]);
+if (process.argv[3]) DEFAULT_PARAMS.leadEase = Number(process.argv[3]);
+console.log("defenseConstant", DEFAULT_PARAMS.defenseConstant, "leadEase", DEFAULT_PARAMS.leadEase, "openEase", DEFAULT_PARAMS.openEase);
 
 const seeds = ["a1", "b2", "c3", "d4"];
 const N = 40;
