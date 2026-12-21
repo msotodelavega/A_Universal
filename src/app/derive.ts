@@ -257,3 +257,33 @@ export function championCards(game: Game, kind: CardKind): ChampionCard[] {
   else build("4 Seasons Trophy", "", 0);
   return out;
 }
+
+/* ---------- Enfrentamientos directos ---------- */
+export interface Meeting { season: number; item: MatchRecord | TieRecord; stepIndex: number; games: Array<[number, number]> }
+export const pairKey = (a: string, b: string): string => (a < b ? `${a}|${b}` : `${b}|${a}`);
+
+/** Todos los enfrentamientos jugados entre cada pareja de equipos. Los goles van en el orden alfabético de la pareja. */
+export function meetings(game: Game): Map<string, Meeting[]> {
+  const out = new Map<string, Meeting[]>();
+  const add = (view: SeasonView, item: MatchRecord | TieRecord): void => {
+    if (!game.revealed(view, item)) return;
+    const tie = "legs" in item;
+    const a = tie ? item.a : item.home, b = tie ? item.b : item.away;
+    const raw: Array<[number, number]> = tie ? item.legs.map((l) => [l[0], l[1]] as [number, number]) : [[item.goals[0], item.goals[1]]];
+    // En un partido, goals es [local, visitante]; en un cruce, cada partido va como [goles de a, goles de b].
+    const games = a < b ? raw : raw.map(([x, y]) => [y, x] as [number, number]);
+    const k = pairKey(a, b);
+    const list = out.get(k) ?? [];
+    list.push({ season: view.snap.result.season, item, stepIndex: view.stepOf.get(item) ?? 0, games });
+    out.set(k, list);
+  };
+  for (const view of game.seasons) {
+    const r = view.snap.result;
+    r.league?.matches.forEach((m) => add(view, m));
+    r.cup?.ties.forEach((t) => add(view, t));
+    for (const s of r.shields) { s.matches.forEach((m) => add(view, m)); add(view, s.final); }
+    r.trophy.ties.forEach((t) => add(view, t));
+  }
+  for (const list of out.values()) list.sort((x, y) => x.season - y.season || x.stepIndex - y.stepIndex);
+  return out;
+}

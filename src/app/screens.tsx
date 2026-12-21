@@ -6,7 +6,7 @@ import { TEAMS } from "../data/teams";
 import { UNIVERSE_TEAMS } from "../evolution/universe";
 import { powerAt } from "../evolution/inversion";
 import { Badge, HouseLegend, HouseMark, MatchRow, TeamName, Title, itemLabel, type Open, type OpenTeam } from "./components";
-import { HOUSES, houseName, championCards, HOUSE_COLOR, isTie, TEAM_BY_ID, allStats, groupTable, houseOf, houseTotals, leagueTable, standings, teamMatches, totalTitles, type TeamStats, type CompKey, type Record5 } from "./derive";
+import { HOUSES, houseName, championCards, HOUSE_COLOR, isTie, TEAM_BY_ID, allStats, meetings, pairKey, groupTable, houseOf, houseTotals, leagueTable, standings, teamMatches, totalTitles, type TeamStats, type CompKey, type Record5 } from "./derive";
 import type { CardKind, Game, SeasonView, Step } from "./game";
 
 const SKILL_NAME = { por: "Portería", mar: "Marcación", pre: "Presión", cre: "Creación", def: "Definición" } as const;
@@ -249,6 +249,48 @@ export function Teams({ game, onOpen, onTeam, selected }: P & { selected: string
 
 /* ---------------- Datos: ranking, títulos, récord, casas, historia ---------------- */
 
+function HeadToHead({ game, duel, setDuel, onOpen }: { game: Game; duel: [string, string]; setDuel: (d: [string, string]) => void; onOpen: Open }): ReactNode {
+  const all = meetings(game);
+  const names = TEAMS.map((t) => t.name).sort();
+  const [a, b] = duel;
+  const sel = (i: 0 | 1): ReactNode => (
+    <select value={duel[i]} onChange={(e) => setDuel(i === 0 ? [e.target.value, b] : [a, e.target.value])}>
+      <option value="">{i === 0 ? "Equipo 1" : "Equipo 2"}</option>
+      {names.filter((n) => n !== duel[1 - i]).map((n) => <option key={n} value={n}>{n}</option>)}
+    </select>
+  );
+  const list = a && b ? all.get(pairKey(a, b)) ?? [] : [];
+  const gamesOf = (m: { games: Array<[number, number]> }): Array<[number, number]> => (a < b ? m.games : m.games.map(([x, y]) => [y, x] as [number, number]));
+  const tot = { w: 0, e: 0, l: 0, ga: 0, gb: 0, n: 0, tieA: 0, tieB: 0 };
+  for (const m of list) {
+    for (const [x, y] of gamesOf(m)) { tot.n++; tot.ga += x; tot.gb += y; if (x > y) tot.w++; else if (x < y) tot.l++; else tot.e++; }
+    if ("winner" in m.item) { if (m.item.winner === a) tot.tieA++; else tot.tieB++; }
+  }
+  const top = [...all.entries()].map(([k, v]) => ({ k, n: v.reduce((acc, m) => acc + m.games.length, 0), v })).sort((x, y) => y.n - x.n).slice(0, 10);
+  return (<>
+    <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 8, alignItems: "center", margin: "8px 0" }}>{sel(0)}<span className="mute">vs</span>{sel(1)}</div>
+    {a && b ? (list.length === 0 ? <p className="help">Todavía no se enfrentaron.</p> : (<>
+      <div className="match" style={{ cursor: "default", marginTop: 6 }}>
+        <div className="t"><Badge id={a} /><span>{a}</span></div>
+        <div className="score num" style={{ fontSize: 18 }}>{tot.ga} – {tot.gb}</div>
+        <div className="t r"><span>{b}</span><Badge id={b} /></div>
+      </div>
+      <div className="kv"><span>Partidos jugados</span><b className="num">{tot.n}</b></div>
+      <div className="kv"><span>Victorias de {a}</span><b className="num">{tot.w}</b></div>
+      <div className="kv"><span>Empates</span><b className="num">{tot.e}</b></div>
+      <div className="kv"><span>Victorias de {b}</span><b className="num">{tot.l}</b></div>
+      {tot.tieA + tot.tieB > 0 && <div className="kv"><span>Cruces eliminatorios ganados</span><b className="num">{tot.tieA} – {tot.tieB}</b></div>}
+      <h2>Todos los partidos</h2>
+      {[...list].reverse().map((m, i) => (<div key={i}><div className="mute" style={{ fontSize: 12, marginTop: 6 }}>Temporada {m.season} · {itemLabel(m.item)}</div><MatchRow item={m.item} onOpen={onOpen} /></div>))}
+    </>)) : (<>
+      <h2>Duelos más repetidos</h2>
+      {top.map(({ k, n, v }) => { const [x, y] = k.split("|") as [string, string]; return (
+        <div className="row click" key={k} onClick={() => setDuel([x, y])}><TeamName id={x} /><span className="mute">vs</span><TeamName id={y} /><span className="grow" /><b className="num">{n}</b></div>); })}
+      <p className="help">Elige dos equipos para ver todos sus partidos, o toca un duelo. Cuenta cada partido de 90 minutos, también los de ida y vuelta.</p>
+    </>)}
+  </>);
+}
+
 function HouseFilter({ value, onChange, noShield, setNoShield }: { value: string; onChange: (h: string) => void; noShield?: boolean; setNoShield?: (v: boolean) => void }): ReactNode {
   return (
     <div className="chips">
@@ -265,11 +307,12 @@ function HouseFilter({ value, onChange, noShield, setNoShield }: { value: string
 const winPct = (s: { g: number; pj: number }): string => (s.pj ? `${Math.round((s.g / s.pj) * 100)}%` : "–");
 const dash = (n: number): string => (n ? String(n) : "·");
 
-export function Data({ game, onTeam }: P): ReactNode {
+export function Data({ game, onOpen, onTeam }: P): ReactNode {
   const [tab, setTab] = useState("ranking");
   const [house, setHouse] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const [noShield, setNoShield] = useState(false);
+  const [duel, setDuel] = useState<[string, string]>(["", ""]);
   const on: Record<CompKey, boolean> = { league: true, cup: true, shield: !noShield, trophy: true };
   const [sorts, setSorts] = useState<Record<string, { k: string; asc: boolean }>>({});
   const sortOf = (tb: string, def: string): { k: string; asc: boolean } => sorts[tb] ?? { k: def, asc: false };
@@ -288,12 +331,12 @@ export function Data({ game, onTeam }: P): ReactNode {
   const pts = game.current.snap.result.points;
   const tierNow = (id: string): number => game.current.snap.result.tiers.findIndex((t) => t.includes(id)) + 1;
   const list = [...stats.values()].filter((s) => !house || houseOf(s.id) === house);
-  const TABS: Array<[string, string]> = [["ranking", "Ranking"], ["titles", "Títulos"], ["record", "Récord"], ["houses", "Casas"], ["history", "Historia"], ["season", "Temporada"]];
+  const TABS: Array<[string, string]> = [["ranking", "Ranking"], ["titles", "Títulos"], ["record", "Récord"], ["houses", "Casas"], ["history", "Historia"], ["season", "Temporada"], ["h2h", "Cara a cara"]];
   const title = TABS.find(([k]) => k === tab)?.[1] ?? "";
-  const needsHouse = tab !== "houses" && tab !== "history";
+  const needsHouse = tab !== "houses" && tab !== "history" && tab !== "h2h";
   return (
     <section>
-      <Title kicker="Datos" title={tab === "ranking" ? "Ranking histórico" : tab === "season" ? "Puntos de la temporada" : title} sub={`${closed.length} temporada${closed.length === 1 ? "" : "s"} terminada${closed.length === 1 ? "" : "s"}`} />
+      <Title kicker="Datos" title={tab === "ranking" ? "Ranking histórico" : tab === "season" ? "Puntos de la temporada" : tab === "h2h" ? "Enfrentamientos directos" : title} sub={`${closed.length} temporada${closed.length === 1 ? "" : "s"} terminada${closed.length === 1 ? "" : "s"}`} />
       <div className="tabs">{TABS.map(([k, l]) => <button key={k} className={`tab ${tab === k ? "on" : ""}`} onClick={() => setTab(k)}>{l}</button>)}</div>
       {needsHouse && <HouseFilter value={house} onChange={setHouse} {...(tab === "titles" || tab === "record" ? { noShield, setNoShield } : {})} />}
 
@@ -373,6 +416,8 @@ export function Data({ game, onTeam }: P): ReactNode {
           {v.snap.result.shields.map((s) => (<div className="row" key={s.house}><span className="grow mute">Shield de {houseName(s.house)}</span><TeamName id={s.champion} onTeam={onTeam} /></div>))}
           <div className="row"><span className="grow mute">4 Seasons Trophy</span><TeamName id={v.snap.result.trophy.champion} onTeam={onTeam} /></div>
         </div>)))}
+
+      {tab === "h2h" && <HeadToHead game={game} duel={duel} setDuel={setDuel} onOpen={onOpen} />}
 
       {tab === "season" && (<table><thead><tr><th /><th>EQUIPO</th><SH tb="season" def="total" k="league" l="LIGA" /><SH tb="season" def="total" k="cup" l="COPA" /><SH tb="season" def="total" k="shield" l="SHLD" /><SH tb="season" def="total" k="trophy" l="TRPH" /><SH tb="season" def="total" k="total" l="TOTAL" /></tr></thead><tbody>
         {by(Object.entries(pts).filter(([id]) => !house || houseOf(id) === house), "season", "total", (e, k) => e[1][k as "total"]).map(([id, p], i) => (<tr key={id} className="click" onClick={() => onTeam(id)}><td className="num">{i + 1}</td><td><TeamName id={id} /></td><td className="num">{p.league}</td><td className="num">{p.cup}</td><td className="num">{p.shield}</td><td className="num">{p.trophy}</td><td className="num pts">{p.total}</td></tr>))}
