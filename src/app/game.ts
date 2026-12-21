@@ -6,7 +6,7 @@ import { CURRENT_ENGINE, LEGACY_ENGINE, isEngineVersion } from "../engine/versio
 import { loadSave, writeSave, type Save } from "./storage";
 
 /** Un paso de la temporada: una jornada, una ronda o una fase. */
-export type CardKind = "league" | "cup" | "shield" | "trophy";
+export type CardKind = "league" | "cup" | "shield" | "trophy" | "supercup";
 export interface Step {
   label: string;
   group: string;
@@ -28,15 +28,17 @@ const CUP_LABEL: Record<string, string> = {
 const CUP_ORDER = ["R32", "R16", "QF", "SF", "Final"];
 
 /** Calendario: primero la liga, después la copa, luego las casas y el Trophy. */
-type Ev = { k: "L" | "C" | "S" | "SF" | "T" | "LC" | "CC" | "SC" | "TC" | "X"; i: number };
+type Ev = { k: "L" | "C" | "S" | "SF" | "T" | "LC" | "CC" | "SC" | "TC" | "SP" | "X"; i: number };
 const CALENDAR: Ev[] = [
   ...Array.from({ length: 14 }, (_, i) => ({ k: "L", i: i + 1 }) as Ev), { k: "LC", i: 0 },
   ...[0, 1, 2, 3, 4].map((i) => ({ k: "C", i }) as Ev), { k: "CC", i: 0 },
   ...[1, 2, 3, 4, 5, 6].map((i) => ({ k: "S", i }) as Ev), { k: "SF", i: 0 }, { k: "SC", i: 0 },
-  { k: "T", i: 0 }, { k: "T", i: 1 }, { k: "TC", i: 0 }, { k: "X", i: 0 },
+  { k: "T", i: 0 }, { k: "T", i: 1 }, { k: "TC", i: 0 }, { k: "SP", i: 0 }, { k: "X", i: 0 },
 ];
 /** Calendario de la temporada 1: solo Shields y Trophy. */
 const CALENDAR_1: Ev[] = CALENDAR.filter((e) => ["S", "SF", "SC", "T", "TC", "X"].includes(e.k));
+/** Calendario sin Supercopa (partidas con el motor v1). */
+const CALENDAR_NO_SUPER: Ev[] = CALENDAR.filter((e) => e.k !== "SP");
 
 function evLabel(e: Ev): Step {
   switch (e.k) {
@@ -48,6 +50,7 @@ function evLabel(e: Ev): Step {
     case "LC": return { label: "Campeones de la liga", group: "Universal League", card: "league" };
     case "CC": return { label: "Campeón de la copa", group: "Universal Cup", card: "cup" };
     case "SC": return { label: "Campeones de las casas", group: "Shields", card: "shield" };
+    case "SP": return { label: "Supercopa", group: "Supercopa", card: "supercup" };
     case "TC": return { label: "Campeón del Trophy", group: "4 Seasons Trophy", card: "trophy" };
     default: return { label: e.i === 0 ? "Semifinales" : "Final", group: "4 Seasons Trophy" };
   }
@@ -56,7 +59,7 @@ function evLabel(e: Ev): Step {
 function buildView(snap: UniverseSnapshot): SeasonView {
   const r = snap.result;
   const hasLeague = r.league !== null;
-  const cal = hasLeague ? CALENDAR : CALENDAR_1;
+  const cal = !hasLeague ? CALENDAR_1 : r.supercup ? CALENDAR : CALENDAR_NO_SUPER;
   const steps: Step[] = cal.map(evLabel);
   const at = (k: Ev["k"], i: number): number => cal.findIndex((e) => e.k === k && e.i === i);
   const stepOf = new Map<MatchRecord | TieRecord, number>();
@@ -68,6 +71,7 @@ function buildView(snap: UniverseSnapshot): SeasonView {
     stepOf.set(s.final, at("SF", 0));
   }
   for (const t of r.trophy.ties) stepOf.set(t, at("T", t.stage === "Final" ? 1 : 0));
+  if (r.supercup) stepOf.set(r.supercup.tie, at("SP", 0));
   return { snap, steps, stepOf, hasLeague };
 }
 

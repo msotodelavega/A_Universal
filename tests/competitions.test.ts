@@ -82,8 +82,8 @@ describe("temporada", () => {
     }
     expect(new Set(s1.tiers.flat()).size).toBe(32);
   });
-  it("una temporada completa tiene 393 partidos", () => {
-    expect(s2.matchCount).toBe(393);
+  it("una temporada completa tiene 394 partidos (393 más la Supercopa)", () => {
+    expect(s2.matchCount).toBe(394);
     expect(s2.league?.matches).toHaveLength(224);
     expect(s2.cup?.ties).toHaveLength(31);
   });
@@ -121,5 +121,23 @@ describe("temporada", () => {
         if (rk(a) !== rk(b)) expect(ga).not.toBe(gb);
       }
     }
+  });
+
+  it("la Supercopa enfrenta al campeón de liga con el de copa, a partido único y sin puntos", () => {
+    const sc = s2.supercup;
+    expect(sc).toBeDefined();
+    const top = (s2.league as { tables: { team: string }[][] }).tables[0] as { team: string }[];
+    const champ = top[0]?.team as string;
+    expect(sc?.leagueChampion).toBe(champ);
+    const cupChamp = (s2.cup as { champion: string }).champion;
+    expect(sc?.opponent).toBe(cupChamp === champ ? top[1]?.team : cupChamp);
+    expect(sc?.tie.legs.length).toBe(1);
+    expect(sc?.tie.neutral).toBe(true);
+    expect([sc?.tie.a, sc?.tie.b]).toContain(sc?.champion);
+    expect(sc?.opponent).not.toBe(sc?.leagueChampion);
+  });
+
+  it("la temporada 1 no tiene Supercopa", () => {
+    expect(s1.supercup).toBeUndefined();
   });
 });

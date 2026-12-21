@@ -50,6 +50,7 @@ export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
         {r.cup && <div className="row"><span className="grow">Universal Cup</span><TeamName id={r.cup.champion} onTeam={onTeam} /></div>}
         {r.shields.map((s) => (<div className="row" key={s.house}><span className="grow">Shield de {houseName(s.house)}</span><TeamName id={s.champion} onTeam={onTeam} /></div>))}
         <div className="row"><span className="grow">4 Seasons Trophy</span><TeamName id={r.trophy.champion} onTeam={onTeam} /></div>
+        {r.supercup && <div className="row"><span className="grow">Supercopa</span><TeamName id={r.supercup.champion} onTeam={onTeam} /></div>}
       </>)}
 
       {!game.finished && last?.card && <Champions game={game} kind={last.card} onOpen={onOpen} onTeam={onTeam} />}
@@ -94,7 +95,7 @@ function HomeDetail({ game, onOpen, onTeam }: D & { onTeam: OpenTeam }): ReactNo
 const recTxt = (r: { pj: number; g: number; e: number; p: number; gf: number; gc: number }): string => `${r.pj} PJ · ${r.g}G ${r.e}E ${r.p}P · ${r.gf}-${r.gc}`;
 function Champions({ game, kind, onOpen, onTeam }: { game: Game; kind: CardKind; onOpen: Open; onTeam: OpenTeam }): ReactNode {
   const cards = championCards(game, kind);
-  const word = kind === "league" ? "en este nivel" : kind === "cup" ? "de la copa" : kind === "shield" ? "de su Shield" : "del Trophy";
+  const word = kind === "league" ? "en este nivel" : kind === "cup" ? "de la copa" : kind === "shield" ? "de su Shield" : kind === "supercup" ? "de la Supercopa" : "del Trophy";
   return (<>
     <h2>{cards.length > 1 ? "Campeones" : "Campeón"}</h2>
     {cards.map((c, i) => {
@@ -311,9 +312,9 @@ function TeamDuel({ game, team, onOpen }: { game: Game; team: string; onOpen: Op
 }
 
 function FinalsView({ closed, onOpen }: { closed: SeasonView[]; onOpen: Open }): ReactNode {
-  const [f, setF] = useState<"all" | "trophy" | "cup" | "shield">("all");
+  const [f, setF] = useState<"all" | "trophy" | "cup" | "shield" | "supercup">("all");
   if (closed.length === 0) return <p className="help">Aparece al terminar la primera temporada.</p>;
-  const FILTERS: Array<["all" | "trophy" | "cup" | "shield", string]> = [["all", "Todas"], ["trophy", "Trophy"], ["cup", "Copa"], ["shield", "Shields"]];
+  const FILTERS: Array<["all" | "trophy" | "cup" | "shield" | "supercup", string]> = [["all", "Todas"], ["trophy", "Trophy"], ["cup", "Copa"], ["shield", "Shields"], ["supercup", "Súper"]];
   const detail = (x: TieRecord): string => {
     const parts: string[] = [];
     if (x.legs.length > 1) parts.push(`Ida ${x.legs[0]![0]}–${x.legs[0]![1]} · Vuelta ${x.legs[1]![0]}–${x.legs[1]![1]}`);
@@ -339,6 +340,7 @@ function FinalsView({ closed, onOpen }: { closed: SeasonView[]; onOpen: Open }):
         if ((f === "all" || f === "trophy")) { const x = v.trophy.ties.find((t) => t.stage === "Final"); if (x) out.push(row("4 Seasons Trophy", x)); }
         if ((f === "all" || f === "cup") && v.cup) { const x = v.cup.ties.find((t) => t.stage === "Final"); if (x) out.push(row("Universal Cup", x)); }
         if ((f === "all" || f === "shield")) for (const s of v.shields) out.push(row(`Shield de ${houseName(s.house)}`, s.final));
+        if ((f === "all" || f === "supercup") && v.supercup) out.push(row("Supercopa", v.supercup.tie));
         return out;
       };
       const list = finals(r);
@@ -401,7 +403,7 @@ export function Data({ game, onOpen, onTeam }: P): ReactNode {
   const [open, setOpen] = useState<string | null>(null);
   const [noShield, setNoShield] = useState(false);
   const [duel, setDuel] = useState<[string, string]>(["", ""]);
-  const on: Record<CompKey, boolean> = { league: true, cup: true, shield: !noShield, trophy: true };
+  const on: Record<CompKey, boolean> = { league: true, cup: true, shield: !noShield, trophy: true, supercup: true };
   const [sorts, setSorts] = useState<Record<string, { k: string; asc: boolean }>>({});
   const sortOf = (tb: string, def: string): { k: string; asc: boolean } => sorts[tb] ?? { k: def, asc: false };
   const SH = ({ tb, def, k, l }: { tb: string; def: string; k: string; l: string }): ReactNode => {
@@ -412,7 +414,7 @@ export function Data({ game, onOpen, onTeam }: P): ReactNode {
     const { k, asc } = sortOf(tb, def);
     return [...rows].sort((a, b) => (asc ? 1 : -1) * (get(a, k) - get(b, k)));
   };
-  const [tsort, setTsort] = useState<"total" | "league" | "cup" | "shield" | "trophy" | "fin">("total");
+  const [tsort, setTsort] = useState<"total" | "league" | "cup" | "shield" | "trophy" | "supercup" | "fin">("total");
   const stats = allStats(game);
   const st = standings(game).filter((s) => !house || houseOf(s.id) === house);
   const closed = game.seasons.filter((v) => v !== game.current || game.finished);
@@ -436,18 +438,18 @@ export function Data({ game, onOpen, onTeam }: P): ReactNode {
 
       {tab === "titles" && (<>
         {(() => {
-          const fin = (s: TeamStats): number => (on.cup ? s.finals.cup : 0) + (on.shield ? s.finals.shield : 0) + (on.trophy ? s.finals.trophy : 0);
-          const tot = (s: TeamStats): number => (["league", "cup", "shield", "trophy"] as CompKey[]).reduce((n, k) => n + (on[k] ? s.titles[k] : 0), 0);
+          const fin = (s: TeamStats): number => (on.cup ? s.finals.cup : 0) + (on.shield ? s.finals.shield : 0) + (on.trophy ? s.finals.trophy : 0) + (on.supercup ? s.finals.supercup : 0);
+          const tot = (s: TeamStats): number => (["league", "cup", "shield", "trophy", "supercup"] as CompKey[]).reduce((n, k) => n + (on[k] ? s.titles[k] : 0), 0);
           const key = tsort !== "total" && tsort !== "fin" && !on[tsort] ? "total" : tsort;
           const val = (s: TeamStats): number => key === "total" ? tot(s) : key === "fin" ? fin(s) : s.titles[key];
           const rows = [...list].sort((a, b) => val(b) - val(a) || tot(b) - tot(a) || fin(b) - fin(a) || b.pts - a.pts);
           const H = ({ k, l }: { k: typeof tsort; l: string }): ReactNode => (
             <th onClick={() => setTsort(k)} style={{ cursor: "pointer", color: key === k ? "var(--ink)" : undefined, fontWeight: key === k ? 700 : undefined }}>{l}{key === k ? "▾" : ""}</th>);
           const C = (k: CompKey, l: string, s: TeamStats): ReactNode => (on[k] ? <td className="num">{dash(s.titles[k])}</td> : null);
-          return (<table><thead><tr><th /><th>EQUIPO</th>{on.league && <H k="league" l="LIGA" />}{on.cup && <H k="cup" l="COPA" />}{on.shield && <H k="shield" l="SHLD" />}{on.trophy && <H k="trophy" l="TRPH" />}<H k="total" l="TOTAL" /><H k="fin" l="FIN." /></tr></thead><tbody>
+          return (<table><thead><tr><th /><th>EQUIPO</th>{on.league && <H k="league" l="LIGA" />}{on.cup && <H k="cup" l="COPA" />}{on.shield && <H k="shield" l="SHLD" />}{on.trophy && <H k="trophy" l="TRPH" />}{on.supercup && <H k="supercup" l="SUPC" />}<H k="total" l="TOTAL" /><H k="fin" l="FIN." /></tr></thead><tbody>
             {rows.map((s, i) => (
               <tr key={s.id} className="click" onClick={() => onTeam(s.id)}><td className="num">{i + 1}</td><td><TeamName id={s.id} /></td>
-                {C("league", "", s)}{C("cup", "", s)}{C("shield", "", s)}{C("trophy", "", s)}
+                {C("league", "", s)}{C("cup", "", s)}{C("shield", "", s)}{C("trophy", "", s)}{C("supercup", "", s)}
                 <td className="num pts">{dash(tot(s))}</td><td className="num mute">{dash(fin(s))}</td></tr>))}
           </tbody></table>);
         })()}
@@ -455,7 +457,7 @@ export function Data({ game, onOpen, onTeam }: P): ReactNode {
 
       {tab === "record" && (<>
         {(() => {
-          const rec = (s: TeamStats): Record5 => { const r = { pj: 0, g: 0, e: 0, p: 0, gf: 0, gc: 0 }; for (const k of ["league", "cup", "shield", "trophy"] as CompKey[]) if (on[k]) for (const f of Object.keys(r) as Array<keyof Record5>) r[f] += s.recBy[k][f]; return r; };
+          const rec = (s: TeamStats): Record5 => { const r = { pj: 0, g: 0, e: 0, p: 0, gf: 0, gc: 0 }; for (const k of ["league", "cup", "shield", "trophy", "supercup"] as CompKey[]) if (on[k]) for (const f of Object.keys(r) as Array<keyof Record5>) r[f] += s.recBy[k][f]; return r; };
           const rows = list.map((s) => ({ s, r: rec(s) }));
           return (<table><thead><tr><th /><th>EQUIPO</th>{([["pj", "PJ"], ["g", "G"], ["e", "E"], ["p", "P"], ["gf", "GF"], ["gc", "GC"], ["pv", "%V"]] as const).map(([k, l]) => <SH key={k} tb="record" def="pv" k={k} l={l} />)}</tr></thead><tbody>
             {by(rows, "record", "pv", (x, k) => k === "pv" ? x.r.g / Math.max(1, x.r.pj) : x.r[k as keyof Record5]).map(({ s, r }, i) => (
@@ -469,8 +471,8 @@ export function Data({ game, onOpen, onTeam }: P): ReactNode {
         const T = HOUSES.map((h) => ({ h, t: houseTotals(stats, h) }));
         const seasons = Math.max(1, closed.length);
         const rows: Array<[string, (t: TeamStats) => string]> = [
-          ["Títulos de liga", (t) => String(t.titles.league)], ["Universal Cup", (t) => String(t.titles.cup)], ["Shields", (t) => String(t.titles.shield)], ["Trophy", (t) => String(t.titles.trophy)],
-          ["Total de títulos", (t) => String(t.titles.league + t.titles.cup + t.titles.shield + t.titles.trophy)],
+          ["Títulos de liga", (t) => String(t.titles.league)], ["Universal Cup", (t) => String(t.titles.cup)], ["Shields", (t) => String(t.titles.shield)], ["Trophy", (t) => String(t.titles.trophy)], ["Supercopa", (t) => String(t.titles.supercup)],
+          ["Total de títulos", (t) => String(t.titles.league + t.titles.cup + t.titles.shield + t.titles.trophy + t.titles.supercup)],
           ["Puntos por equipo y temporada", (t) => (t.pts / (8 * seasons)).toFixed(1)],
           ["Victorias", (t) => winPct(t.rec)], ["Goles a favor por partido", (t) => (t.rec.pj ? (t.rec.gf / t.rec.pj).toFixed(2) : "–")],
           ["Goles en contra por partido", (t) => (t.rec.pj ? (t.rec.gc / t.rec.pj).toFixed(2) : "–")],
@@ -503,6 +505,7 @@ export function Data({ game, onOpen, onTeam }: P): ReactNode {
           {v.snap.result.cup && <div className="row"><span className="grow mute">Universal Cup</span><TeamName id={v.snap.result.cup.champion} onTeam={onTeam} /></div>}
           {v.snap.result.shields.map((s) => (<div className="row" key={s.house}><span className="grow mute">Shield de {houseName(s.house)}</span><TeamName id={s.champion} onTeam={onTeam} /></div>))}
           <div className="row"><span className="grow mute">4 Seasons Trophy</span><TeamName id={v.snap.result.trophy.champion} onTeam={onTeam} /></div>
+          {v.snap.result.supercup && <div className="row"><span className="grow mute">Supercopa</span><TeamName id={v.snap.result.supercup.champion} onTeam={onTeam} /></div>}
         </div>)))}
 
       {tab === "finals" && <FinalsView closed={closed} onOpen={onOpen} />}
@@ -610,7 +613,7 @@ export function MatchScreen({ game, item, onTeam, onClose }: { game: Game; item:
 }
 
 function TeamStatsBlock({ s, rankPos }: { s: TeamStats; rankPos: number }): ReactNode {
-  const fin = s.finals.cup + s.finals.shield + s.finals.trophy;
+  const fin = s.finals.cup + s.finals.shield + s.finals.trophy + s.finals.supercup;
   const rows: Array<[string, string]> = [
     ["Ranking histórico", `${rankPos}.º`],
     ["Títulos de liga (nivel 1)", String(s.titles.league)],
@@ -618,6 +621,7 @@ function TeamStatsBlock({ s, rankPos }: { s: TeamStats; rankPos: number }): Reac
     ["Universal Cup", String(s.titles.cup)],
     ["Shield de su casa", String(s.titles.shield)],
     ["4 Seasons Trophy", String(s.titles.trophy)],
+    ["Supercopa", String(s.titles.supercup)],
     ["Finales perdidas", String(fin)],
     ["Mejor puesto en liga", s.bestLeague ? `${s.bestLeague.pos}.º del nivel ${s.bestLeague.tier}` : "–"],
     ["Temporadas por nivel (1 · 2 · 3 · 4)", s.tierSeasons.join(" · ")],

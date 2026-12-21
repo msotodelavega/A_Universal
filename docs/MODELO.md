@@ -28,12 +28,13 @@ Fecha de esta versión: 2026-12-21.
 | **Spring / Summer / Autumn / Winter Shield** | Un torneo por casa | 2 grupos de 4, sorteados por parejas de ranking cada temporada (ver abajo), todos contra todos a ida y vuelta (12 partidos por grupo). Pasa el primero de cada grupo y los dos juegan la final de casa a ida y vuelta | 26 por casa, 104 en total |
 | **Universal Cup** | Eliminatoria de los 32 equipos | Todos entran en la primera ronda, sorteo puro, ida y vuelta | 62 |
 | **4 Seasons Trophy** | Los 4 campeones de Shield | Semifinales y final, cruces sorteados. Partido único en campo neutral | 3 |
+| **Supercopa** (motor v2, desde la temporada 2) | Campeón de la liga contra campeón de la Universal Cup | Partido único en campo neutral, al final de la temporada. Si el mismo equipo gana liga y copa, juega contra el subcampeón de la liga. Título de honor: no da puntos de ranking ni de temporada | 1 |
 
-**Total: 393 partidos por temporada** (liga 224, Shields 104, Universal Cup 62 y Trophy 3). El Excel de Fed jugaba unos 390.
+**Total: 394 partidos por temporada** (liga 224, Shields 104, Universal Cup 62, Trophy 3 y Supercopa 1; con el motor v1 son 393, sin Supercopa). El Excel de Fed jugaba unos 390.
 
 **Temporada 1 (fundacional):** solo se juegan los 4 Shields y el 4 Seasons Trophy, 107 partidos. La liga y la copa empiezan en la temporada 2. Los resultados de la temporada 1 definen la pirámide inicial y **sí cuentan** para el ranking y la moral de la temporada 2.
 
-**Orden:** no importa para la simulación. La única regla es que los 4 Shields terminen antes del 4 Seasons Trophy.
+**Orden:** no importa para la simulación. La única regla es que los 4 Shields terminen antes del 4 Seasons Trophy, y que la Supercopa se juegue después de la liga y de la copa. En pantalla va al final, después del Trophy.
 
 ### Reglas comunes
 
@@ -189,7 +190,7 @@ Menú inferior: **Inicio, Liga, Copas, Equipos, Datos y Ajustes**. Al abrir un p
 
 ### 10.2 Simulación paso a paso
 
-- Una temporada tiene **33 pasos** (12 en la temporada 1), en este orden: 14 jornadas de liga, tarjetas de campeones de la liga, 5 rondas de copa, tarjeta de la copa, 6 fechas de grupos de los Shields, finales de casa, tarjetas de los campeones de casa, semifinales y final del Trophy, tarjeta del Trophy y resumen de la temporada.
+- Una temporada tiene **34 pasos** (33 con el motor v1, 12 en la temporada 1), en este orden: 14 jornadas de liga, tarjetas de campeones de la liga, 5 rondas de copa, tarjeta de la copa, 6 fechas de grupos de los Shields, finales de casa, tarjetas de los campeones de casa, semifinales y final del Trophy, tarjeta del Trophy, **tarjeta de la Supercopa** y resumen de la temporada.
 - **Controles:** `‹` retroceder un paso, **Siguiente**, **▶ Automático / ⏸ Pausar** y **Terminar** (va directo al final). Retroceder no cambia ningún resultado: solo oculta lo último, porque todo está calculado desde la semilla.
 - **Tiempos del modo automático:** 2,6 s por paso normal; 4 s en cuartos y semifinales de la copa; 4,5 s en las semifinales del Trophy; 6 s en la jornada 14, la final de la copa, las finales de casa, la final del Trophy y cada tarjeta de campeón.
 - **Inicio** muestra el último paso jugado y, debajo, el detalle de la competición en curso (Liga con sus 4 niveles y los partidos del nivel elegido, Copa, Shields o Trophy). Se puede consultar cualquiera con el selector. Al terminar la temporada solo queda la lista de campeones.
@@ -200,13 +201,13 @@ Menú inferior: **Inicio, Liga, Copas, Equipos, Datos y Ajustes**. Al abrir un p
 - **Ficha de equipo:** nivel, casa, estadísticas acumuladas (títulos por competición, finales perdidas, mejor puesto, temporadas por nivel, ascensos y descensos, récord, penales, puntos), habilidades, Potencia, Moral, curva de Inversión y la evolución temporada a temporada.
 - **Gráficas de evolución:** ranking histórico (puesto entre los 32), puesto general en la liga (los 8 del nivel 1 ocupan del 1.º al 8.º, y así), ronda alcanzada en la Universal Cup, resultado en el Shield de su casa y ronda alcanzada en el Trophy. Los puntos de campeón se pintan en dorado y, en la liga, los ascensos en verde y los descensos en rojo.
 - **Enfrentamientos directos en la ficha:** selector de rival, rivales más frecuentes, marcador acumulado, victorias y empates, y la lista de todos los partidos.
-- **Datos:** pestañas **Ranking, Títulos, Récord, Casas, Historia, Finales, Temporada, Marcas y Cara a cara**. **Finales** lista, temporada por temporada, las finales del 4 Seasons Trophy, la Universal Cup y los 4 Shields (global, ida y vuelta, penales y ganador en negrita; se puede filtrar por competencia y abrir cada partido). Todas las tablas se ordenan tocando el encabezado de una columna (otro toque invierte el orden). Los filtros van en una sola línea: Todas y las casas (abreviadas Pri, Ver, Oto, Inv), más **Sin Shields** en Títulos, Récord y Cara a cara, que quita los Shields del cálculo. El filtro Sin Shields se comparte entre esas pestañas.
+- **Datos:** pestañas **Ranking, Títulos, Récord, Casas, Historia, Finales, Temporada, Marcas y Cara a cara**. **Finales** lista, temporada por temporada, las finales del 4 Seasons Trophy, la Universal Cup, los 4 Shields y la Supercopa (global, ida y vuelta, penales y ganador en negrita; se puede filtrar por competencia y abrir cada partido). Todas las tablas se ordenan tocando el encabezado de una columna (otro toque invierte el orden). Los filtros van en una sola línea: Todas y las casas (abreviadas Pri, Ver, Oto, Inv), más **Sin Shields** en Títulos, Récord y Cara a cara, que quita los Shields del cálculo. El filtro Sin Shields se comparte entre esas pestañas.
 - **Casas:** comparación de las cuatro casas (títulos, ranking histórico medio, puntos por equipo y temporada, victorias, goles, temporadas por nivel, ascensos y descensos) y la página de cada casa con sus 8 equipos y los campeones de su Shield.
 - **Cara a cara:** se eligen dos equipos y se ven todos sus partidos de todas las temporadas y competiciones, con el marcador acumulado y los cruces eliminatorios ganados. Sin selección muestra los duelos más repetidos. Cuenta cada partido de 90 minutos, también los de ida y vuelta; los penales no suman como victoria.
 
 ### 10.4 Versiones del motor y pruebas
 
-- **Versiones del motor (`src/engine/versions.ts`).** Cada partida guarda la versión con la que se creó, y también lo hacen los archivos exportados. Así un cambio de reglas no altera la historia de las partidas ya jugadas. **v1:** defensa 4,84, sin frenos a las goleadas y Shields sorteados sin cabezas de serie. **v2 (actual):** frenos a las goleadas, defensa 4,75 y Shields por parejas de ranking. Una partida sin versión guardada se abre como v1. En Ajustes › Nueva partida se elige la versión. Una prueba automática comprueba que la v1 sigue dando exactamente los mismos resultados que el motor original.
+- **Versiones del motor (`src/engine/versions.ts`).** Cada partida guarda la versión con la que se creó, y también lo hacen los archivos exportados. Así un cambio de reglas no altera la historia de las partidas ya jugadas. **v1:** defensa 4,84, sin frenos a las goleadas y Shields sorteados sin cabezas de serie. **v2 (actual):** frenos a las goleadas, defensa 4,75, Shields por parejas de ranking y Supercopa. Una partida sin versión guardada se abre como v1. En Ajustes › Nueva partida se elige la versión. Una prueba automática comprueba que la v1 sigue dando exactamente los mismos resultados que el motor original.
 - **Pruebas.** `npm test` prueba el motor, las competencias, la evolución y las versiones. `npm run test:ui` abre la app empaquetada en un navegador real (necesita Playwright) y revisa carga, pasos hacia delante y atrás, guardado y recarga, simulación en segundo plano, selector de temporada, las pestañas de Datos, guardar y abrir archivo, versiones del motor y que no haya desbordes a lo ancho.
 
 ## 11. Plan de trabajo
@@ -232,4 +233,5 @@ Menú inferior: **Inicio, Liga, Copas, Equipos, Datos y Ajustes**. Al abrir un p
 | Colores de los equipos (sección 4) | Confirmado |
 | Instalación como PWA, persistencia en IndexedDB y simulación en Web Worker | Hecho. `npm run build:app` genera `dist/universal.html` (archivo único, sin instalación) y `dist/app/` (PWA: manifest, service worker, íconos). La PWA solo se instala servida por http/https. La partida se guarda en IndexedDB (migra desde `localStorage`) y la simulación corre en un Web Worker (con respaldo en el hilo principal) |
 | Shields por parejas de ranking, historia de finales y versiones del motor | Hecho (secciones 3, 10 y 10.4). Sin partidos de promoción (confirmado) |
+| Supercopa al final de la temporada | Hecho (sección 3). Sin puntos de ranking; sumada en Títulos (columna SUPC), ficha, Casas, Finales, Historia, Marcas y Cara a cara |
 | Ver temporadas pasadas en detalle y marcas del universo | Hecho. Selector de temporada en Liga, Copas y ficha del equipo; pestaña Datos › Marcas (goleadas, rachas, mejores campañas) |

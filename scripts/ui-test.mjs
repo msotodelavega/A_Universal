@@ -97,6 +97,18 @@ await test("Finales lista las finales de cada temporada y abre el partido", asyn
   assert((await body(p)).includes("Volver"), "no abrió el detalle del partido");
 });
 
+await test("la Supercopa cierra la temporada: 34 pasos, tarjeta propia y aparece en Finales", async (p) => {
+  await ready(p); await simulate(p, 1); await nav(p, "Inicio");
+  assert((await body(p)).includes("0 de 34 pasos"), "la temporada 2 no tiene 34 pasos");
+  await p.click("button:has-text('Terminar')"); await p.waitForTimeout(300);
+  assert((await body(p)).includes("Supercopa"), "la lista de campeones no incluye la Supercopa");
+  await nav(p, "Datos"); await p.click('.tab:has-text("Finales")');
+  assert((await body(p)).includes("Supercopa"), "Finales no incluye la Supercopa");
+  await p.click('.chip:has-text("Súper")'); await p.waitForTimeout(150);
+  assert(await p.locator(".match").count() >= 1, "el filtro de Supercopa no muestra el partido");
+  await p.click('.tab:has-text("Títulos")'); assert((await body(p)).includes("SUPC"), "Títulos no tiene columna de Supercopa");
+});
+
 await test("Marcas muestra rachas y goleadas", async (p) => {
   await ready(p); await simulate(p, 3); await nav(p, "Datos"); await p.click('.tab:has-text("Marcas")');
   const t = await body(p);
@@ -129,6 +141,8 @@ await test("una partida nueva con el motor anterior queda marcada como v1 y se c
   await p.selectOption('select[aria-label="Versión del motor"]', "1");
   await p.click('button:has-text("Empezar de cero")'); await p.waitForTimeout(800);
   assert((await body(p)).includes("motor v1"), "no quedó en motor v1");
+  await simulate(p, 1); await nav(p, "Inicio");
+  assert((await body(p)).includes("0 de 33 pasos"), "con el motor v1 la temporada debería tener 33 pasos (sin Supercopa)");
   await p.reload(); await ready(p); await nav(p, "Ajustes");
   assert((await body(p)).includes("motor v1"), "tras recargar perdió la versión del motor");
 });

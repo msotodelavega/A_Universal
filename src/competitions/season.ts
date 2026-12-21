@@ -1,4 +1,6 @@
 import type { EngineParams, MatchTeam, Skills } from "../engine/index";
+import { RULES } from "../engine/params";
+import { playSupercup, type SupercupResult } from "./supercup";
 import { CUP_CHAMPION_POINTS, CUP_POINTS, SHIELD_POINTS, TROPHY_POINTS, historicalRanking, leaguePoints, moraleFromPoints } from "./points";
 import { playCup, type CupResult } from "./cup";
 import { playLeague, type LeagueResult } from "./league";
@@ -37,6 +39,8 @@ export interface SeasonResult {
   trophy: TrophyResult;
   league: LeagueResult | null;
   cup: CupResult | null;
+  /** Supercopa del final de la temporada (desde el motor v2, y solo desde la temporada 2). */
+  supercup?: SupercupResult;
   /** Pirámide con la que se jugó la liga (o la que define la temporada 1). */
   tiers: string[][];
   /** Pirámide para la temporada siguiente. */
@@ -86,6 +90,7 @@ export function playSeason(input: SeasonInput): SeasonResult {
 
   let league: LeagueResult | null = null;
   let cup: CupResult | null = null;
+  let supercup: SupercupResult | undefined;
   let tiers: string[][];
   let nextTiers: string[][];
   let matchCount = shields.reduce((n, s) => n + s.matches.length + s.final.legs.length, 0) + trophy.ties.length;
@@ -104,11 +109,18 @@ export function playSeason(input: SeasonInput): SeasonResult {
     at(cup.champion).cup = CUP_CHAMPION_POINTS;
     nextTiers = applyPromotions(league.tables);
     matchCount += league.matches.length + cup.ties.reduce((n, t) => n + t.legs.length, 0);
+    if (RULES.supercup) {
+      const top = league.tables[0] as { team: string }[];
+      supercup = playSupercup(ctx, (top[0] as { team: string }).team, cup.champion, (top[1] as { team: string }).team);
+      matchCount += 1;
+    }
   }
 
   for (const id of allIds) {
     const p = at(id);
     p.total = p.league + p.cup + p.shield + p.trophy;
   }
-  return { season: input.season, shields, trophy, league, cup, tiers, nextTiers, points, matchCount };
+  const result: SeasonResult = { season: input.season, shields, trophy, league, cup, tiers, nextTiers, points, matchCount };
+  if (supercup) result.supercup = supercup;
+  return result;
 }
