@@ -5,8 +5,8 @@ import type { MatchRecord, TableRow, TieRecord } from "../competitions/types";
 import { TEAMS } from "../data/teams";
 import { UNIVERSE_TEAMS } from "../evolution/universe";
 import { powerAt } from "../evolution/inversion";
-import { Badge, HouseLegend, MatchRow, TeamName, Title, itemLabel, type Open, type OpenTeam } from "./components";
-import { HOUSES, houseName, HOUSE_COLOR, isTie, TEAM_BY_ID, allStats, groupTable, houseOf, houseStyle, houseTotals, leagueTable, standings, teamMatches, totalTitles, type TeamStats } from "./derive";
+import { Badge, HouseLegend, HouseMark, MatchRow, TeamName, Title, itemLabel, type Open, type OpenTeam } from "./components";
+import { HOUSES, houseName, HOUSE_COLOR, isTie, TEAM_BY_ID, allStats, groupTable, houseOf, houseTotals, leagueTable, standings, teamMatches, totalTitles, type TeamStats } from "./derive";
 import type { Game, SeasonView, Step } from "./game";
 
 const SKILL_NAME = { por: "Portería", mar: "Marcación", pre: "Presión", cre: "Creación", def: "Definición" } as const;
@@ -91,7 +91,7 @@ function TableView({ rows, tier, onTeam, onStarts }: { rows: TableRow[]; tier: n
           const zone = onStarts && ((tier > 0 && i === 1) || (tier < 3 && i === 5));
           return (
             <tr key={r.team} className={`click ${zone ? "zone" : ""}`} onClick={() => onTeam(r.team)}>
-              <td className="num">{i + 1}</td><td><span className="team" style={houseStyle(r.team)}><Badge id={r.team} />{r.team}</span></td>
+              <td className="num">{i + 1}</td><td><span className="team"><Badge id={r.team} />{r.team}<HouseMark id={r.team} /></span></td>
               <td className="num">{r.pj}</td><td className="num">{r.g}</td><td className="num">{r.e}</td><td className="num">{r.p}</td>
               <td className="num">{r.dg > 0 ? "+" : ""}{r.dg}</td><td className="num pts">{r.pts}</td>
             </tr>);
@@ -151,7 +151,7 @@ export function Cups({ game, onOpen, onTeam }: P): ReactNode {
 }
 function GroupTable({ rows, onTeam }: { rows: TableRow[]; onTeam: OpenTeam }): ReactNode {
   return (<table><thead><tr><th /><th>EQUIPO</th><th>PJ</th><th>DG</th><th>PTS</th></tr></thead><tbody>
-    {rows.map((r, i) => (<tr key={r.team} className="click" onClick={() => onTeam(r.team)}><td className="num">{i + 1}</td><td><span className="team" style={houseStyle(r.team)}><Badge id={r.team} />{r.team}</span></td><td className="num">{r.pj}</td><td className="num">{r.dg > 0 ? "+" : ""}{r.dg}</td><td className="num pts">{r.pts}</td></tr>))}
+    {rows.map((r, i) => (<tr key={r.team} className="click" onClick={() => onTeam(r.team)}><td className="num">{i + 1}</td><td><span className="team"><Badge id={r.team} />{r.team}<HouseMark id={r.team} /></span></td><td className="num">{r.pj}</td><td className="num">{r.dg > 0 ? "+" : ""}{r.dg}</td><td className="num pts">{r.pts}</td></tr>))}
   </tbody></table>);
 }
 
@@ -182,7 +182,7 @@ export function Teams({ game, onOpen, onTeam, selected }: P & { selected: string
     <section>
       <button className="back" onClick={() => onTeam("")}>← Equipos</button>
       <h1>Nivel {tier || "—"}</h1>
-      <div className="big" style={{ display: "flex", alignItems: "center", gap: 10, ...houseStyle(selected) }}><Badge id={selected} />{selected}</div>
+      <div className="big" style={{ display: "flex", alignItems: "center", gap: 10 }}><Badge id={selected} />{selected}</div>
       <div className="sub">Casa <b style={{ color: HOUSE_COLOR[seed.house] }}>{houseName(seed.house)}</b> · Rival: <span style={{ cursor: "pointer", textDecoration: "underline" }} onClick={() => onTeam(rival.name)}>{rival.name}</span></div>
       <h2>Estadísticas</h2>
       <TeamStatsBlock s={allStats(game).get(selected) as TeamStats} rankPos={pos} />
@@ -197,6 +197,7 @@ export function Teams({ game, onOpen, onTeam, selected }: P & { selected: string
         {cur >= 0 && <circle cx={(cur / 11) * W} cy={H - ((powerAt(game.seasonNumber, ut.phase) - 92) / 16) * H} r="4" fill="#1A1A1A" />}
       </svg>
       <div className="help">Temporadas {from} a {from + 11}. El punto es la actual.</div>
+      <TeamCharts s={allStats(game).get(selected) as TeamStats} />
       <TeamSeasons s={allStats(game).get(selected) as TeamStats} />
       <h2>Partidos de la temporada</h2>
       {mine.length ? mine.map((m, i) => (<div key={i}><div className="mute" style={{ fontSize: 12, marginTop: 6 }}>{itemLabel(m)}</div><MatchRow item={m} onOpen={onOpen} /></div>)) : <p className="help">Todavía no jugó.</p>}
@@ -445,5 +446,50 @@ export function TrophyDetail({ game, onOpen }: D): ReactNode {
     <h2>Semifinales</h2>{semis.map((t, i) => <MatchRow key={i} item={t} onOpen={onOpen} />)}
     {fin.length > 0 && <><h2>Final</h2>{fin.map((t, i) => <MatchRow key={i} item={t} onOpen={onOpen} />)}</>}
     <p className="help">Partido único en campo neutral. Si empata, se define por penales.</p>
+  </>);
+}
+
+/* ---------------- Evolución del equipo temporada a temporada ---------------- */
+interface Tick { v: number; label: string }
+function Trajectory({ title, seasons, values, min, max, better, ticks, note }: {
+  title: string; seasons: number[]; values: Array<number | null>; min: number; max: number; better: "low" | "high"; ticks: Tick[]; note?: string;
+}): ReactNode {
+  const L = 62, W = 340, H = 118, R = 8;
+  const n = seasons.length;
+  const x = (i: number) => L + (n <= 1 ? (W - L - R) / 2 : (i / (n - 1)) * (W - L - R));
+  const y = (v: number) => 8 + (better === "low" ? (v - min) / (max - min) : (max - v) / (max - min)) * (H - 16);
+  const segs: Array<Array<[number, number, number]>> = [[]];
+  values.forEach((v, i) => { if (v === null) { if (segs[segs.length - 1]!.length) segs.push([]); } else segs[segs.length - 1]!.push([x(i), y(v), v]); });
+  const step = Math.max(1, Math.ceil(n / 8));
+  return (<>
+    <h2>{title}</h2>
+    <svg viewBox={`0 0 ${W} ${H + 18}`} width="100%" style={{ display: "block" }}>
+      {ticks.map((t) => (<g key={t.v}><line x1={L} x2={W - R} y1={y(t.v)} y2={y(t.v)} stroke="#E6E4DF" /><text x={L - 6} y={y(t.v) + 3.5} textAnchor="end" fontSize="9.5" fill="#8A8A85">{t.label}</text></g>))}
+      {seasons.map((s, i) => (i % step === 0 || i === n - 1) && <text key={s} x={x(i)} y={H + 12} textAnchor="middle" fontSize="9.5" fill="#8A8A85">{s}</text>)}
+      {segs.map((sg, k) => sg.length > 1 && <polyline key={k} points={sg.map((p) => `${p[0]},${p[1]}`).join(" ")} fill="none" stroke="#1A1A1A" strokeWidth="1.4" />)}
+      {segs.flat().map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="3" fill="#1A1A1A" />)}
+    </svg>
+    {note && <div className="help">{note}</div>}
+  </>);
+}
+
+function TeamCharts({ s }: { s: TeamStats }): ReactNode {
+  if (!s.history.length) return <><h2>Evolución</h2><p className="help">Aparece al terminar la primera temporada.</p></>;
+  const seasons = s.history.map((h) => h.season);
+  const lvl = (pts: number | null, map: number[]) => (pts === null ? null : Math.max(0, map.indexOf(pts)));
+  return (<>
+    <Trajectory title="Liga · puesto entre los 32" seasons={seasons} min={1} max={32} better="low"
+      values={s.history.map((h) => (h.tier && h.pos ? (h.tier - 1) * 8 + h.pos : null))}
+      ticks={[{ v: 1, label: "1.º" }, { v: 8, label: "8.º · N1" }, { v: 16, label: "16.º · N2" }, { v: 24, label: "24.º · N3" }, { v: 32, label: "32.º · N4" }]}
+      note="Puesto general: los 8 del nivel 1 ocupan del 1.º al 8.º, los del nivel 2 del 9.º al 16.º, y así. La temporada 1 no tiene liga." />
+    <Trajectory title="Universal Cup · ronda alcanzada" seasons={seasons} min={0} max={5} better="high"
+      values={s.history.map((h) => lvl(h.cup, [0, 4, 10, 16, 22, 30]))}
+      ticks={[{ v: 5, label: "Campeón" }, { v: 4, label: "Final" }, { v: 3, label: "Semis" }, { v: 2, label: "Cuartos" }, { v: 1, label: "Octavos" }, { v: 0, label: "1.ª ronda" }]} />
+    <Trajectory title="Shield de su casa · resultado" seasons={seasons} min={0} max={4} better="high"
+      values={s.history.map((h) => lvl(h.shield, [0, 2, 4, 7, 10]))}
+      ticks={[{ v: 4, label: "Campeón" }, { v: 3, label: "Finalista" }, { v: 2, label: "2.º grupo" }, { v: 1, label: "3.º grupo" }, { v: 0, label: "4.º grupo" }]} />
+    <Trajectory title="4 Seasons Trophy · ronda alcanzada" seasons={seasons} min={0} max={3} better="high"
+      values={s.history.map((h) => lvl(h.trophy, [0, 2, 3, 5]))}
+      ticks={[{ v: 3, label: "Campeón" }, { v: 2, label: "Final" }, { v: 1, label: "Semis" }, { v: 0, label: "No jugó" }]} />
   </>);
 }

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { MatchRecord, TieRecord } from "../competitions/types";
-import { HOUSE_COLOR, houseName, TEAM_BY_ID, houseStyle, isTie, stageName, competitionName } from "./derive";
+import { HOUSE_COLOR, houseName, TEAM_BY_ID, houseOf, isTie, stageName, competitionName } from "./derive";
 
 export type Open = (item: MatchRecord | TieRecord) => void;
 export type OpenTeam = (id: string) => void;
@@ -11,10 +11,16 @@ export function Badge({ id }: { id: string }): ReactNode {
   return <span className="dot" style={{ background: bg }} />;
 }
 
+/** Inicial de la casa, pequeña y con el color de la casa. */
+export function HouseMark({ id }: { id: string }): ReactNode {
+  const h = houseOf(id);
+  return <b className="hm" style={{ color: HOUSE_COLOR[h] }} title={houseName(h)}>{houseName(h).charAt(0)}</b>;
+}
+
 export function TeamName({ id, onTeam }: { id: string; onTeam?: OpenTeam }): ReactNode {
   return (
-    <span className="team" style={houseStyle(id)} onClick={onTeam ? (e) => { e.stopPropagation(); onTeam(id); } : undefined}>
-      <Badge id={id} />{id}
+    <span className="team" onClick={onTeam ? (e) => { e.stopPropagation(); onTeam(id); } : undefined}>
+      <Badge id={id} />{id}<HouseMark id={id} />
     </span>
   );
 }
@@ -28,9 +34,9 @@ export function MatchRow({ item, onOpen }: { item: MatchRecord | TieRecord; onOp
   const note = tie && item.decidedBy === "penalties" && item.shootout ? ` (${item.shootout[0]}-${item.shootout[1]} pen.)` : "";
   return (
     <div className="match" onClick={() => onOpen(item)}>
-      <div className="t" style={houseStyle(left)}><Badge id={left} /><span>{left}</span></div>
+      <div className="t"><Badge id={left} /><span>{left}</span><HouseMark id={left} /></div>
       <div className="score num">{score[0]} – {score[1]}<div className="mute" style={{ fontSize: 11, fontWeight: 400 }}>{note.trim()}</div></div>
-      <div className="t r" style={{ borderRight: houseStyle(right).borderLeft, paddingRight: 7 }}><span>{right}</span><Badge id={right} /></div>
+      <div className="t r"><HouseMark id={right} /><span>{right}</span><Badge id={right} /></div>
     </div>
   );
 }
@@ -47,7 +53,7 @@ export function itemLabel(item: MatchRecord | TieRecord): string {
 export function HouseLegend(): ReactNode {
   return (
     <div className="legend" style={{ display: "flex", gap: 14, flexWrap: "wrap", margin: "10px 0" }}>
-      {Object.entries(HOUSE_COLOR).map(([h, c]) => (<span key={h}><i style={{ borderTop: `3px solid ${c}` }} />{houseName(h)}</span>))}
+      {Object.entries(HOUSE_COLOR).map(([h, c]) => (<span key={h}><b className="hm" style={{ color: c }}>{houseName(h).charAt(0)}</b> {houseName(h)}</span>))}
     </div>
   );
 }
