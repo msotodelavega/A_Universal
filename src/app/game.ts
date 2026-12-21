@@ -108,7 +108,7 @@ export class Game {
         if (this.finished) { this.setAuto(false); return; }
         this.advance();
         if (this.finished) this.setAuto(false);
-      }, 1400);
+      }, 2600);
     }
     this.commit();
   }
