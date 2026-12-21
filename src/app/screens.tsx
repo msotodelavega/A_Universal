@@ -50,7 +50,7 @@ export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
 
       <HomeDetail game={game} onOpen={onOpen} onTeam={onTeam} />
 
-      {!game.finished && last && lastItems.length > 0 && (<>
+      {!game.finished && last && lastItems.length > 0 && last.group !== "Universal Cup" && last.group !== "4 Seasons Trophy" && last.label !== "Finales de casa" && (<>
         <h2>{last.group} · {last.label}</h2>
         {lastItems.map((m, i) => <MatchRow key={i} item={m} onOpen={onOpen} />)}
         {[...v.stepOf.values()].filter((s) => s === game.done - 1).length > 8 && <button className="back" onClick={() => go(last.group === "Universal League" ? "liga" : "copas")}>Ver todos →</button>}
@@ -429,24 +429,35 @@ export function CupDetail({ game, onOpen }: D): ReactNode {
 }
 
 export function ShieldDetail({ game, onOpen, onTeam, house, setHouse }: D & { onTeam: OpenTeam; house: string; setHouse: (h: string) => void }): ReactNode {
-  const v = game.current; const shield = v.snap.result.shields.find((s) => s.house === house);
-  if (!shield) return null;
+  const v = game.current; const shields = v.snap.result.shields;
   const started = v.steps.findIndex((x) => x.group === "Shields") < game.done;
+  const finals = shields.filter((s) => game.revealed(v, s.final));
   return (<>
+    {finals.length > 0 && (<>
+      <h2>Finales de casa</h2>
+      {finals.map((s) => (<div key={s.house}>
+        <div className="mute" style={{ fontSize: 12, marginTop: 6 }}>Shield de {houseName(s.house)}</div>
+        <MatchRow item={s.final} onOpen={onOpen} />
+        <div className="row"><span className="grow">Campeón</span><TeamName id={s.champion} onTeam={onTeam} /></div>
+      </div>))}
+    </>)}
+    <h2>Fase de grupos</h2>
     <div className="tabs">{HOUSES.map((h) => <button key={h} className={`tab ${h === house ? "on" : ""}`} onClick={() => setHouse(h)}>{houseName(h)}</button>)}</div>
-    {started ? [0, 1].map((gi) => (<div key={gi}><h2>Grupo {gi + 1}</h2><GroupTable rows={groupTable(game, v, house, gi)} onTeam={onTeam} /></div>)) : <p className="help">Los Shields se juegan después de la copa.</p>}
-    {game.revealed(v, shield.final) && (<><h2>Final</h2><MatchRow item={shield.final} onOpen={onOpen} /></>)}
+    {started ? [0, 1].map((gi) => (<div key={gi}><div className="mute" style={{ fontSize: 12, marginTop: 8 }}>Grupo {gi + 1}</div><GroupTable rows={groupTable(game, v, house, gi)} onTeam={onTeam} /></div>)) : <p className="help">Los Shields se juegan después de la copa.</p>}
   </>);
 }
 
 export function TrophyDetail({ game, onOpen }: D): ReactNode {
-  const ties = game.current.snap.result.trophy.ties;
-  const semis = revealedTies(game, ties.filter((t) => t.stage !== "Final"));
-  const fin = revealedTies(game, ties.filter((t) => t.stage === "Final"));
+  const tr = game.current.snap.result.trophy;
+  const semis = revealedTies(game, tr.ties.filter((t) => t.stage !== "Final"));
+  const fin = revealedTies(game, tr.ties.filter((t) => t.stage === "Final"));
   if (!semis.length) return <p className="help">El Trophy se juega cuando terminan los 4 Shields.</p>;
   return (<>
+    {fin.length > 0 && (<>
+      <h2>Final</h2>{fin.map((t, i) => <MatchRow key={i} item={t} onOpen={onOpen} />)}
+      <div className="row"><b className="grow">Campeón del 4 Seasons Trophy</b><TeamName id={fin[0]!.winner} /></div>
+    </>)}
     <h2>Semifinales</h2>{semis.map((t, i) => <MatchRow key={i} item={t} onOpen={onOpen} />)}
-    {fin.length > 0 && <><h2>Final</h2>{fin.map((t, i) => <MatchRow key={i} item={t} onOpen={onOpen} />)}</>}
     <p className="help">Partido único en campo neutral. Si empata, se define por penales.</p>
   </>);
 }

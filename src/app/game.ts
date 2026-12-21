@@ -22,15 +22,15 @@ const CUP_LABEL: Record<string, string> = {
 const CUP_ORDER = ["R32", "R16", "QF", "SF", "Final"];
 
 /** Calendario: primero la liga, después la copa, luego las casas y el Trophy. */
-type Ev = { k: "L" | "C" | "S" | "SF" | "T"; i: number };
+type Ev = { k: "L" | "C" | "S" | "SF" | "T" | "X"; i: number };
 const CALENDAR: Ev[] = [
   ...Array.from({ length: 14 }, (_, i) => ({ k: "L", i: i + 1 }) as Ev),
   ...[0, 1, 2, 3, 4].map((i) => ({ k: "C", i }) as Ev),
   ...[1, 2, 3, 4, 5, 6].map((i) => ({ k: "S", i }) as Ev),
-  { k: "SF", i: 0 }, { k: "T", i: 0 }, { k: "T", i: 1 },
+  { k: "SF", i: 0 }, { k: "T", i: 0 }, { k: "T", i: 1 }, { k: "X", i: 0 },
 ];
 /** Calendario de la temporada 1: solo Shields y Trophy. */
-const CALENDAR_1: Ev[] = [1, 2, 3, 4, 5, 6].map((i) => ({ k: "S", i }) as Ev).concat([{ k: "SF", i: 0 }, { k: "T", i: 0 }, { k: "T", i: 1 }]);
+const CALENDAR_1: Ev[] = [1, 2, 3, 4, 5, 6].map((i) => ({ k: "S", i }) as Ev).concat([{ k: "SF", i: 0 }, { k: "T", i: 0 }, { k: "T", i: 1 }, { k: "X", i: 0 }]);
 
 function evLabel(e: Ev): Step {
   switch (e.k) {
@@ -38,6 +38,7 @@ function evLabel(e: Ev): Step {
     case "C": return { label: CUP_LABEL[CUP_ORDER[e.i] as string] as string, group: "Universal Cup" };
     case "S": return { label: `Fecha ${e.i} de grupos`, group: "Shields" };
     case "SF": return { label: "Finales de casa", group: "Shields" };
+    case "X": return { label: "Cierre de temporada", group: "4 Seasons Trophy" };
     default: return { label: e.i === 0 ? "Semifinales" : "Final", group: "4 Seasons Trophy" };
   }
 }
@@ -108,6 +109,7 @@ export class Game {
     if (!cur) return 2600;
     if (!next || next.group !== cur.group) return 7000;
     if (cur.group === "Universal Cup" && ["Cuartos de final", "Semifinales", "Final"].includes(cur.label)) return 4500;
+    if (cur.label === "Final" && cur.group === "4 Seasons Trophy") return 8000;
     if (cur.group === "4 Seasons Trophy" || cur.label === "Finales de casa") return 5000;
     return 2600;
   }
