@@ -52,7 +52,7 @@ export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
       {!game.finished && last?.card && <Champions game={game} kind={last.card} onOpen={onOpen} onTeam={onTeam} />}
       {!game.finished && !last?.card && <HomeDetail game={game} onOpen={onOpen} onTeam={onTeam} />}
 
-      {!game.finished && last && lastItems.length > 0 && last.group !== "Universal Cup" && last.group !== "4 Seasons Trophy" && last.label !== "Finales de casa" && !last.card && (<>
+      {!game.finished && last && lastItems.length > 0 && last.group !== "Universal League" && last.group !== "Universal Cup" && last.group !== "4 Seasons Trophy" && last.label !== "Finales de casa" && !last.card && (<>
         <h2>{last.group} · {last.label}</h2>
         {lastItems.map((m, i) => <MatchRow key={i} item={m} onOpen={onOpen} />)}
         {[...v.stepOf.values()].filter((s) => s === game.done - 1).length > 8 && <button className="back" onClick={() => go(last.group === "Universal League" ? "liga" : "copas")}>Ver todos →</button>}
@@ -69,6 +69,7 @@ function HomeDetail({ game, onOpen, onTeam }: D & { onTeam: OpenTeam }): ReactNo
   const [tier, setTier] = useState(0);
   const [house, setHouse] = useState("Spring");
   const cur = pick ?? key;
+  const jornada = v.steps.slice(0, game.done).filter((x) => x.label.startsWith("Jornada")).length;
   const opts: Array<[string, string]> = [...(v.hasLeague ? [["league", "Liga"], ["cup", "Copa"]] : []), ["shield", "Shields"], ["trophy", "Trophy"]] as Array<[string, string]>;
   return (<>
     <h2>Detalle · {opts.find(([k]) => k === cur)?.[1]}</h2>
@@ -76,6 +77,10 @@ function HomeDetail({ game, onOpen, onTeam }: D & { onTeam: OpenTeam }): ReactNo
     {cur === "league" && (<>
       <div className="tabs">{[0, 1, 2, 3].map((t) => <button key={t} className={`tab ${t === tier ? "on" : ""}`} onClick={() => setTier(t)}>Nivel {t + 1}</button>)}</div>
       <TableView rows={leagueTable(game, v, tier)} tier={tier} onTeam={onTeam} onStarts />
+      {jornada > 0 && (<>
+        <h2>Partidos · nivel {tier + 1} · jornada {jornada}</h2>
+        {(v.snap.result.league?.matches ?? []).filter((m) => m.stage === `N${tier + 1}-J${jornada}`).map((m, i) => <MatchRow key={i} item={m} onOpen={onOpen} />)}
+      </>)}
     </>)}
     {cur === "cup" && <CupDetail game={game} onOpen={onOpen} />}
     {cur === "shield" && <ShieldDetail game={game} onOpen={onOpen} onTeam={onTeam} house={house} setHouse={setHouse} />}
