@@ -21,13 +21,12 @@ const CUP_LABEL: Record<string, string> = {
 };
 const CUP_ORDER = ["R32", "R16", "QF", "SF", "Final"];
 
-/** Calendario intercalado: las competiciones avanzan en paralelo, no una detrás de otra. */
+/** Calendario: primero la liga, después la copa, luego las casas y el Trophy. */
 type Ev = { k: "L" | "C" | "S" | "SF" | "T"; i: number };
 const CALENDAR: Ev[] = [
-  { k: "L", i: 1 }, { k: "L", i: 2 }, { k: "L", i: 3 }, { k: "C", i: 0 }, { k: "L", i: 4 }, { k: "L", i: 5 }, { k: "S", i: 1 },
-  { k: "L", i: 6 }, { k: "C", i: 1 }, { k: "S", i: 2 }, { k: "L", i: 7 }, { k: "L", i: 8 }, { k: "S", i: 3 }, { k: "C", i: 2 },
-  { k: "L", i: 9 }, { k: "L", i: 10 }, { k: "S", i: 4 }, { k: "L", i: 11 }, { k: "C", i: 3 }, { k: "S", i: 5 },
-  { k: "L", i: 12 }, { k: "L", i: 13 }, { k: "S", i: 6 }, { k: "C", i: 4 }, { k: "L", i: 14 },
+  ...Array.from({ length: 14 }, (_, i) => ({ k: "L", i: i + 1 }) as Ev),
+  ...[0, 1, 2, 3, 4].map((i) => ({ k: "C", i }) as Ev),
+  ...[1, 2, 3, 4, 5, 6].map((i) => ({ k: "S", i }) as Ev),
   { k: "SF", i: 0 }, { k: "T", i: 0 }, { k: "T", i: 1 },
 ];
 /** Calendario de la temporada 1: solo Shields y Trophy. */

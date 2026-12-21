@@ -7,7 +7,7 @@ import { UNIVERSE_TEAMS } from "../evolution/universe";
 import { powerAt } from "../evolution/inversion";
 import { Badge, HouseLegend, MatchRow, TeamName, Title, itemLabel, type Open, type OpenTeam } from "./components";
 import { HOUSES, houseName, HOUSE_COLOR, isTie, TEAM_BY_ID, allStats, groupTable, houseOf, houseStyle, houseTotals, leagueTable, standings, teamMatches, totalTitles, type TeamStats } from "./derive";
-import type { Game, SeasonView } from "./game";
+import type { Game, SeasonView, Step } from "./game";
 
 const SKILL_NAME = { por: "Portería", mar: "Marcación", pre: "Presión", cre: "Creación", def: "Definición" } as const;
 const pct = (x: number) => `${Math.round(x)}%`;
@@ -48,11 +48,7 @@ export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
         <div className="row"><span className="grow">4 Seasons Trophy</span><TeamName id={r.trophy.champion} onTeam={onTeam} /></div>
       </>)}
 
-      {v.hasLeague && !game.finished && (<>
-        <h2>Líderes de la liga</h2>
-        {[0, 1, 2, 3].map((t) => { const row = table(t)[0]; return row && row.pj > 0 ? (
-          <div className="row" key={t}><TeamName id={row.team} onTeam={onTeam} /><span className="grow" /><span className="mute">Nivel {t + 1}</span><b className="num">{row.pts}</b></div>) : null; })}
-      </>)}
+      {!game.finished && <HomeDetail game={game} onOpen={onOpen} onTeam={onTeam} />}
 
       {last && lastItems.length > 0 && (<>
         <h2>{last.group} · {last.label}</h2>
@@ -61,6 +57,28 @@ export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
       </>)}
     </section>
   );
+}
+
+function HomeDetail({ game, onOpen, onTeam }: D & { onTeam: OpenTeam }): ReactNode {
+  const v = game.current;
+  const phase = (v.steps[Math.min(game.done, v.steps.length - 1)] as Step).group;
+  const key = phase === "Universal League" ? "league" : phase === "Universal Cup" ? "cup" : phase === "Shields" ? "shield" : "trophy";
+  const [pick, setPick] = useState<string | null>(null);
+  const [tier, setTier] = useState(0);
+  const [house, setHouse] = useState("Spring");
+  const cur = pick ?? key;
+  const opts: Array<[string, string]> = [...(v.hasLeague ? [["league", "Liga"], ["cup", "Copa"]] : []), ["shield", "Shields"], ["trophy", "Trophy"]] as Array<[string, string]>;
+  return (<>
+    <h2>Detalle · {opts.find(([k]) => k === cur)?.[1]}</h2>
+    <div className="tabs">{opts.map(([k, l]) => <button key={k} className={`tab ${k === cur ? "on" : ""}`} onClick={() => setPick(k === key ? null : k)}>{l}{k === key ? " •" : ""}</button>)}</div>
+    {cur === "league" && (<>
+      <div className="tabs">{[0, 1, 2, 3].map((t) => <button key={t} className={`tab ${t === tier ? "on" : ""}`} onClick={() => setTier(t)}>Nivel {t + 1}</button>)}</div>
+      <TableView rows={leagueTable(game, v, tier)} tier={tier} onTeam={onTeam} onStarts />
+    </>)}
+    {cur === "cup" && <CupDetail game={game} onOpen={onOpen} />}
+    {cur === "shield" && <ShieldDetail game={game} onOpen={onOpen} onTeam={onTeam} house={house} setHouse={setHouse} />}
+    {cur === "trophy" && <TrophyDetail game={game} onOpen={onOpen} />}
+  </>);
 }
 
 /* ---------------- Liga ---------------- */
@@ -111,7 +129,7 @@ export function League({ game, onOpen, onTeam }: P): ReactNode {
 
 /* ---------------- Copas ---------------- */
 export function Cups({ game, onOpen, onTeam }: P): ReactNode {
-  const [tab, setTab] = useState(game.current.hasLeague ? "cup" : "shield");
+  const [tab, setTab] = useState(() => { const g = game.current.steps[Math.min(game.done, game.current.steps.length - 1)]?.group; return g === "4 Seasons Trophy" ? "trophy" : g === "Shields" || !game.current.hasLeague ? "shield" : "cup"; });
   const [house, setHouse] = useState<string>("Spring");
   const v = game.current;
   const r = v.snap.result;
@@ -125,24 +143,9 @@ export function Cups({ game, onOpen, onTeam }: P): ReactNode {
         <button className={`tab ${tab === "shield" ? "on" : ""}`} onClick={() => setTab("shield")}>Shields</button>
         <button className={`tab ${tab === "trophy" ? "on" : ""}`} onClick={() => setTab("trophy")}>Trophy</button>
       </div>
-      {tab === "cup" && (v.hasLeague && r.cup
-        ? ["R32", "R16", "QF", "SF", "Final"].map((round) => {
-          const list = ties(r.cup!.ties.filter((t) => t.stage === round));
-          return list.length ? (<div key={round}><h2>{{ R32: "Primera ronda", R16: "Octavos", QF: "Cuartos", SF: "Semifinales", Final: "Final" }[round]}</h2>{list.map((t, i) => <MatchRow key={i} item={t} onOpen={onOpen} />)}</div>) : null;
-        })
-        : <p className="help">La copa empieza en la temporada 2.</p>)}
-      {tab === "shield" && shield && (<>
-        <div className="tabs">{HOUSES.map((h) => <button key={h} className={`tab ${h === house ? "on" : ""}`} onClick={() => setHouse(h)}>{houseName(h)}</button>)}</div>
-        {[0, 1].map((gi) => (<div key={gi}><h2>Grupo {gi + 1}</h2><GroupTable rows={groupTable(game, v, house, gi)} onTeam={onTeam} /></div>))}
-        {game.revealed(v, shield.final) && (<><h2>Final</h2><MatchRow item={shield.final} onOpen={onOpen} /></>)}
-      </>)}
-      {tab === "trophy" && (ties(r.trophy.ties).length ? (<>
-        {ties(r.trophy.ties.filter((t) => t.stage !== "Final")).length > 0 && <h2>Semifinales</h2>}
-        {ties(r.trophy.ties.filter((t) => t.stage !== "Final")).map((t, i) => <MatchRow key={i} item={t} onOpen={onOpen} />)}
-        {ties(r.trophy.ties.filter((t) => t.stage === "Final")).length > 0 && <h2>Final</h2>}
-        {ties(r.trophy.ties.filter((t) => t.stage === "Final")).map((t, i) => <MatchRow key={i} item={t} onOpen={onOpen} />)}
-        <p className="help">Partido único en campo neutral. Si empata, se define por penales.</p>
-      </>) : <p className="help">El Trophy se juega cuando terminan los 4 Shields.</p>)}
+      {tab === "cup" && <CupDetail game={game} onOpen={onOpen} />}
+      {tab === "shield" && <ShieldDetail game={game} onOpen={onOpen} onTeam={onTeam} house={house} setHouse={setHouse} />}
+      {tab === "trophy" && <TrophyDetail game={game} onOpen={onOpen} />}
     </section>
   );
 }
@@ -405,5 +408,42 @@ function TeamSeasons({ s }: { s: TeamStats }): ReactNode {
     <table><thead><tr><th>TEMP.</th><th>NIVEL</th><th>PUESTO</th><th>PUNTOS</th></tr></thead><tbody>
       {[...s.history].reverse().slice(0, 20).map((h) => (<tr key={h.season}><td className="num" style={{ color: "inherit", textAlign: "left" }}>{h.season}</td><td className="num">{h.tier ?? "–"}</td><td className="num">{h.pos ? `${h.pos}.º` : "–"}</td><td className="num pts">{h.points}</td></tr>))}
     </tbody></table>
+  </>);
+}
+
+/* ---------------- Detalle de cada competición (se usa en Copas e Inicio) ---------------- */
+type D = { game: Game; onOpen: Open };
+const revealedTies = (game: Game, list: TieRecord[]) => list.filter((t) => game.revealed(game.current, t));
+
+export function CupDetail({ game, onOpen }: D): ReactNode {
+  const v = game.current; const r = v.snap.result;
+  if (!v.hasLeague || !r.cup) return <p className="help">La copa empieza en la temporada 2.</p>;
+  const rounds = ["R32", "R16", "QF", "SF", "Final"].map((round) => {
+    const list = revealedTies(game, r.cup!.ties.filter((t) => t.stage === round));
+    return list.length ? (<div key={round}><h2>{{ R32: "Primera ronda", R16: "Octavos", QF: "Cuartos", SF: "Semifinales", Final: "Final" }[round]}</h2>{list.map((t, i) => <MatchRow key={i} item={t} onOpen={onOpen} />)}</div>) : null;
+  });
+  return rounds.some(Boolean) ? <>{[...rounds].reverse()}</> : <p className="help">La copa se juega después de las 14 jornadas de liga.</p>;
+}
+
+export function ShieldDetail({ game, onOpen, onTeam, house, setHouse }: D & { onTeam: OpenTeam; house: string; setHouse: (h: string) => void }): ReactNode {
+  const v = game.current; const shield = v.snap.result.shields.find((s) => s.house === house);
+  if (!shield) return null;
+  const started = v.steps.findIndex((x) => x.group === "Shields") < game.done;
+  return (<>
+    <div className="tabs">{HOUSES.map((h) => <button key={h} className={`tab ${h === house ? "on" : ""}`} onClick={() => setHouse(h)}>{houseName(h)}</button>)}</div>
+    {started ? [0, 1].map((gi) => (<div key={gi}><h2>Grupo {gi + 1}</h2><GroupTable rows={groupTable(game, v, house, gi)} onTeam={onTeam} /></div>)) : <p className="help">Los Shields se juegan después de la copa.</p>}
+    {game.revealed(v, shield.final) && (<><h2>Final</h2><MatchRow item={shield.final} onOpen={onOpen} /></>)}
+  </>);
+}
+
+export function TrophyDetail({ game, onOpen }: D): ReactNode {
+  const ties = game.current.snap.result.trophy.ties;
+  const semis = revealedTies(game, ties.filter((t) => t.stage !== "Final"));
+  const fin = revealedTies(game, ties.filter((t) => t.stage === "Final"));
+  if (!semis.length) return <p className="help">El Trophy se juega cuando terminan los 4 Shields.</p>;
+  return (<>
+    <h2>Semifinales</h2>{semis.map((t, i) => <MatchRow key={i} item={t} onOpen={onOpen} />)}
+    {fin.length > 0 && <><h2>Final</h2>{fin.map((t, i) => <MatchRow key={i} item={t} onOpen={onOpen} />)}</>}
+    <p className="help">Partido único en campo neutral. Si empata, se define por penales.</p>
   </>);
 }
