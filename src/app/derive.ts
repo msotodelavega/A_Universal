@@ -92,7 +92,7 @@ export interface TeamStats {
   bestLeague: { tier: number; pos: number } | null;
   rec: Record5;
   pens: { w: number; l: number };
-  history: Array<{ season: number; tier: number | null; pos: number | null; points: number; cup: number | null; shield: number; trophy: number; rank: number }>;
+  history: Array<{ season: number; tier: number | null; pos: number | null; points: number; cup: number | null; shield: number; trophy: number; rank: number; next: number | null }>;
 }
 
 const blank = (id: string): TeamStats => ({
@@ -149,7 +149,7 @@ export function allStats(game: Game): Map<string, TeamStats> {
         if (before !== undefined) { if (tier < before) st.promotions++; else if (tier > before) st.relegations++; }
       }
       const tp = r.points[t.name];
-      st.history.push({ season: r.season, tier: r.league ? (tierNow[t.name] as number) : null, pos, points: pts, cup: r.cup ? (tp?.cup ?? 0) : null, shield: tp?.shield ?? 0, trophy: tp?.trophy ?? 0, rank: 0 });
+      st.history.push({ season: r.season, tier: r.league ? (tierNow[t.name] as number) : null, pos, points: pts, cup: r.cup ? (tp?.cup ?? 0) : null, shield: tp?.shield ?? 0, trophy: tp?.trophy ?? 0, rank: 0, next: r.league ? r.nextTiers.findIndex((ids) => ids.includes(t.name)) + 1 : null });
     }
     prevTier = tierNow;
   }

@@ -506,7 +506,8 @@ export function TrophyDetail({ game, onOpen }: D): ReactNode {
 
 /* ---------------- Evolución del equipo temporada a temporada ---------------- */
 interface Tick { v: number; label: string }
-function Trajectory({ title, seasons, values, min, max, better, ticks, note }: {
+function Trajectory({ title, seasons, values, min, max, better, ticks, note, colors, legend }: {
+  colors?: Array<string | null>; legend?: Array<[string, string]>;
   title: string; seasons: number[]; values: Array<number | null>; min: number; max: number; better: "low" | "high"; ticks: Tick[]; note?: string;
 }): ReactNode {
   const L = 62, W = 340, H = 118, R = 8;
@@ -522,8 +523,9 @@ function Trajectory({ title, seasons, values, min, max, better, ticks, note }: {
       {ticks.map((t) => (<g key={t.v}><line x1={L} x2={W - R} y1={y(t.v)} y2={y(t.v)} stroke="#E6E4DF" /><text x={L - 6} y={y(t.v) + 3.5} textAnchor="end" fontSize="9.5" fill="#8A8A85">{t.label}</text></g>))}
       {seasons.map((s, i) => (i % step === 0 || i === n - 1) && <text key={s} x={x(i)} y={H + 12} textAnchor="middle" fontSize="9.5" fill="#8A8A85">{s}</text>)}
       {segs.map((sg, k) => sg.length > 1 && <polyline key={k} points={sg.map((p) => `${p[0]},${p[1]}`).join(" ")} fill="none" stroke="#1A1A1A" strokeWidth="1.4" />)}
-      {segs.flat().map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="3" fill="#1A1A1A" />)}
+      {values.map((v, i) => v === null ? null : <circle key={i} cx={x(i)} cy={y(v)} r={colors?.[i] ? 4.5 : 3} fill={colors?.[i] ?? "#1A1A1A"} stroke={colors?.[i] ? "#fff" : "none"} strokeWidth="1" />)}
     </svg>
+    {legend && <div className="help" style={{ display: "flex", gap: 14, flexWrap: "wrap", margin: "2px 0" }}>{legend.map(([c, l]) => <span key={l}><b style={{ color: c }}>●</b> {l}</span>)}</div>}
     {note && <div className="help">{note}</div>}
   </>);
 }
@@ -531,6 +533,7 @@ function Trajectory({ title, seasons, values, min, max, better, ticks, note }: {
 function TeamCharts({ s }: { s: TeamStats }): ReactNode {
   if (!s.history.length) return <><h2>Evolución</h2><p className="help">Aparece al terminar la primera temporada.</p></>;
   const seasons = s.history.map((h) => h.season);
+  const GOLD = "#D9A400", UP = "#2E9E5B", DOWN = "#D64545";
   const lvl = (pts: number | null, map: number[]) => (pts === null ? null : Math.max(0, map.indexOf(pts)));
   return (<>
     <Trajectory title="Ranking histórico · puesto entre los 32" seasons={seasons} min={1} max={32} better="low"
@@ -539,16 +542,21 @@ function TeamCharts({ s }: { s: TeamStats }): ReactNode {
       note="Posición al cierre de cada temporada, según los puntos de las últimas 12 temporadas (cada una pesa 0,8 veces la siguiente más reciente)." />
     <Trajectory title="Liga · puesto entre los 32" seasons={seasons} min={1} max={32} better="low"
       values={s.history.map((h) => (h.tier && h.pos ? (h.tier - 1) * 8 + h.pos : null))}
+      colors={s.history.map((h) => (!h.tier || !h.pos ? null : h.pos === 1 ? GOLD : h.next && h.next < h.tier ? UP : h.next && h.next > h.tier ? DOWN : null))}
+      legend={[[GOLD, "Campeón de su nivel"], [UP, "Ascenso"], [DOWN, "Descenso"]]}
       ticks={[{ v: 1, label: "1.º" }, { v: 8, label: "8.º · N1" }, { v: 16, label: "16.º · N2" }, { v: 24, label: "24.º · N3" }, { v: 32, label: "32.º · N4" }]}
       note="Puesto general: los 8 del nivel 1 ocupan del 1.º al 8.º, los del nivel 2 del 9.º al 16.º, y así. La temporada 1 no tiene liga." />
     <Trajectory title="Universal Cup · ronda alcanzada" seasons={seasons} min={0} max={5} better="high"
       values={s.history.map((h) => lvl(h.cup, [0, 4, 10, 16, 22, 30]))}
+      colors={s.history.map((h) => (h.cup === 30 ? GOLD : null))}
       ticks={[{ v: 5, label: "Campeón" }, { v: 4, label: "Final" }, { v: 3, label: "Semis" }, { v: 2, label: "Cuartos" }, { v: 1, label: "Octavos" }, { v: 0, label: "1.ª ronda" }]} />
     <Trajectory title="Shield de su casa · resultado" seasons={seasons} min={0} max={4} better="high"
       values={s.history.map((h) => lvl(h.shield, [0, 2, 4, 7, 10]))}
+      colors={s.history.map((h) => (h.shield === 10 ? GOLD : null))}
       ticks={[{ v: 4, label: "Campeón" }, { v: 3, label: "Finalista" }, { v: 2, label: "2.º grupo" }, { v: 1, label: "3.º grupo" }, { v: 0, label: "4.º grupo" }]} />
     <Trajectory title="4 Seasons Trophy · ronda alcanzada" seasons={seasons} min={0} max={3} better="high"
       values={s.history.map((h) => lvl(h.trophy, [0, 2, 3, 5]))}
+      colors={s.history.map((h) => (h.trophy === 5 ? GOLD : null))}
       ticks={[{ v: 3, label: "Campeón" }, { v: 2, label: "Final" }, { v: 1, label: "Semis" }, { v: 0, label: "No jugó" }]} />
   </>);
 }
