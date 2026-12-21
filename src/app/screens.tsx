@@ -61,7 +61,7 @@ export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
 
 function HomeDetail({ game, onOpen, onTeam }: D & { onTeam: OpenTeam }): ReactNode {
   const v = game.current;
-  const phase = (v.steps[Math.min(game.done, v.steps.length - 1)] as Step).group;
+  const phase = (v.steps[Math.max(0, Math.min(game.done - 1, v.steps.length - 1))] as Step).group;
   const key = phase === "Universal League" ? "league" : phase === "Universal Cup" ? "cup" : phase === "Shields" ? "shield" : "trophy";
   const [pick, setPick] = useState<string | null>(null);
   const [tier, setTier] = useState(0);
@@ -129,7 +129,7 @@ export function League({ game, onOpen, onTeam }: P): ReactNode {
 
 /* ---------------- Copas ---------------- */
 export function Cups({ game, onOpen, onTeam }: P): ReactNode {
-  const [tab, setTab] = useState(() => { const g = game.current.steps[Math.min(game.done, game.current.steps.length - 1)]?.group; return g === "4 Seasons Trophy" ? "trophy" : g === "Shields" || !game.current.hasLeague ? "shield" : "cup"; });
+  const [tab, setTab] = useState(() => { const g = game.current.steps[Math.max(0, Math.min(game.done - 1, game.current.steps.length - 1))]?.group; return g === "4 Seasons Trophy" ? "trophy" : g === "Shields" || !game.current.hasLeague ? "shield" : "cup"; });
   const [house, setHouse] = useState<string>("Spring");
   const v = game.current;
   const r = v.snap.result;
