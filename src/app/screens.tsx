@@ -29,9 +29,11 @@ export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
         sub={game.finished ? "Se jugaron todas las competiciones" : `${last ? `${last.group} · ` : ""}${game.done} de ${v.steps.length} pasos`} />
       <div className="bar"><i style={{ width: `${game.progress * 100}%` }} /></div>
       <div className="btns">
-        {game.finished ? (
+        {game.finished ? (<>
+          <button className="btn ghost back-btn" title="Paso anterior" onClick={() => game.back()}>‹</button>
           <button className="btn" onClick={() => game.nextSeason()}>Empezar la temporada {game.seasonNumber + 1}</button>
-        ) : (<>
+        </>) : (<>
+          <button className="btn ghost back-btn" title="Paso anterior" disabled={game.done === 0} onClick={() => game.back()}>‹</button>
           <button className="btn" title="Simular el siguiente paso" disabled={game.auto} onClick={() => game.advance()}>Siguiente</button>
           <button className={`btn ${game.auto ? "" : "ghost"}`} onClick={() => game.setAuto(!game.auto)}>{game.auto ? "⏸ Pausar" : "▶ Automático"}</button>
           <button className="btn ghost" title="Terminar la temporada" onClick={() => game.finishSeason()}>Terminar</button>

@@ -65,3 +65,4 @@ table{table-layout:auto}
 .card{border:1px solid var(--line);border-radius:10px;padding:12px 14px 4px;margin:9px 0;background:#fff}
 .card .match{margin-top:6px}
 .card .big{font-size:20px}
+.back-btn{flex:0 0 38px;font-size:18px;line-height:1;padding:4px 0}

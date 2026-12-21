@@ -136,6 +136,8 @@ export class Game {
   }
   /** Avanza `n` pasos de la temporada. */
   advance(n = 1): void { this.done = Math.min(this.current.steps.length, this.done + n); this.commit(); }
+  /** Retrocede un paso de la temporada actual. */
+  back(): void { this.setAuto(false); this.done = Math.max(0, this.done - 1); this.commit(); }
   finishSeason(): void { this.setAuto(false); this.advance(this.current.steps.length); }
   nextSeason(): void {
     this.setAuto(false);
