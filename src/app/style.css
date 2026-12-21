@@ -66,3 +66,4 @@ table{table-layout:auto}
 .card .match{margin-top:6px}
 .card .big{font-size:20px}
 .back-btn{flex:0 0 38px;font-size:18px;line-height:1;padding:4px 0}
+.card.mini{padding:8px 12px;margin:6px 0}.miniRow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0}
