@@ -24,8 +24,9 @@ export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
   const table = (t: number) => (v.hasLeague ? leagueTable(game, v, t) : []);
   return (
     <section>
-      <Title kicker={`Temporada ${game.seasonNumber}`} title={game.finished ? "Temporada terminada" : step.label}
-        sub={game.finished ? "Se jugaron todas las competiciones" : `${step.group} · paso ${game.done + 1} de ${v.steps.length}`} />
+      <Title kicker={`Temporada ${game.seasonNumber}`}
+        title={game.finished ? "Temporada terminada" : last ? last.label : "Por comenzar"}
+        sub={game.finished ? "Se jugaron todas las competiciones" : `${last ? `${last.group} · ` : ""}${game.done} de ${v.steps.length} pasos · siguiente: ${step.label}`} />
       <div className="bar"><i style={{ width: `${game.progress * 100}%` }} /></div>
       <div className="btns">
         {game.finished ? (
