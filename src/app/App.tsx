@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from "react";
 import type { MatchRecord, TieRecord } from "../competitions/types";
-import { Cups, Home, League, MatchScreen, Ranking, Settings, Teams } from "./screens";
+import { Cups, Data, Home, League, MatchScreen, Settings, Teams } from "./screens";
 import { game as g, useGame } from "./game";
 
-const TABS: Array<[string, string]> = [["inicio", "Inicio"], ["liga", "Liga"], ["copas", "Copas"], ["equipos", "Equipos"], ["ranking", "Ranking"], ["ajustes", "Ajustes"]];
+const TABS: Array<[string, string]> = [["inicio", "Inicio"], ["liga", "Liga"], ["copas", "Copas"], ["equipos", "Equipos"], ["datos", "Datos"], ["ajustes", "Ajustes"]];
 
 export function App(): ReactNode {
   const game = useGame();
@@ -21,7 +21,7 @@ export function App(): ReactNode {
           {tab === "liga" && <League {...p} />}
           {tab === "copas" && <Cups {...p} />}
           {tab === "equipos" && <Teams {...p} selected={team} />}
-          {tab === "ranking" && <Ranking {...p} />}
+          {tab === "datos" && <Data {...p} />}
           {tab === "ajustes" && <Settings game={g} />}
         </>
       )}

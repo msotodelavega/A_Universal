@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { MatchRecord, TieRecord } from "../competitions/types";
-import { TEAM_BY_ID, isTie, stageName, competitionName } from "./derive";
+import { HOUSE_COLOR, TEAM_BY_ID, houseStyle, isTie, stageName, competitionName } from "./derive";
 
 export type Open = (item: MatchRecord | TieRecord) => void;
 export type OpenTeam = (id: string) => void;
@@ -13,7 +13,7 @@ export function Badge({ id }: { id: string }): ReactNode {
 
 export function TeamName({ id, onTeam }: { id: string; onTeam?: OpenTeam }): ReactNode {
   return (
-    <span className="team" onClick={onTeam ? (e) => { e.stopPropagation(); onTeam(id); } : undefined}>
+    <span className="team" style={houseStyle(id)} onClick={onTeam ? (e) => { e.stopPropagation(); onTeam(id); } : undefined}>
       <Badge id={id} />{id}
     </span>
   );
@@ -28,9 +28,9 @@ export function MatchRow({ item, onOpen }: { item: MatchRecord | TieRecord; onOp
   const note = tie && item.decidedBy === "penalties" && item.shootout ? ` (${item.shootout[0]}-${item.shootout[1]} pen.)` : "";
   return (
     <div className="match" onClick={() => onOpen(item)}>
-      <div className="t"><Badge id={left} /><span>{left}</span></div>
+      <div className="t" style={houseStyle(left)}><Badge id={left} /><span>{left}</span></div>
       <div className="score num">{score[0]} – {score[1]}<div className="mute" style={{ fontSize: 11, fontWeight: 400 }}>{note.trim()}</div></div>
-      <div className="t r"><span>{right}</span><Badge id={right} /></div>
+      <div className="t r" style={{ borderRight: houseStyle(right).borderLeft, paddingRight: 7 }}><span>{right}</span><Badge id={right} /></div>
     </div>
   );
 }
@@ -41,4 +41,13 @@ export function Title({ kicker, title, sub }: { kicker: string; title: string; s
 
 export function itemLabel(item: MatchRecord | TieRecord): string {
   return `${competitionName(item.competition)} · ${stageName(item.competition, item.stage)}`;
+}
+
+/** Leyenda de los colores de casa: la barra que acompaña a cada equipo. */
+export function HouseLegend(): ReactNode {
+  return (
+    <div className="legend" style={{ display: "flex", gap: 14, flexWrap: "wrap", margin: "10px 0" }}>
+      {Object.entries(HOUSE_COLOR).map(([h, c]) => (<span key={h}><i style={{ borderTop: `3px solid ${c}` }} />{h}</span>))}
+    </div>
+  );
 }

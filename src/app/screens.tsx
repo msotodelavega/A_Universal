@@ -5,8 +5,8 @@ import type { MatchRecord, TableRow, TieRecord } from "../competitions/types";
 import { TEAMS } from "../data/teams";
 import { UNIVERSE_TEAMS } from "../evolution/universe";
 import { powerAt } from "../evolution/inversion";
-import { Badge, MatchRow, TeamName, Title, itemLabel, type Open, type OpenTeam } from "./components";
-import { HOUSES, TEAM_BY_ID, groupTable, isTie, leagueTable, standings, teamMatches } from "./derive";
+import { Badge, HouseLegend, MatchRow, TeamName, Title, itemLabel, type Open, type OpenTeam } from "./components";
+import { HOUSES, HOUSE_COLOR, isTie, TEAM_BY_ID, allStats, groupTable, houseOf, houseStyle, houseTotals, leagueTable, standings, teamMatches, totalTitles, type TeamStats } from "./derive";
 import type { Game, SeasonView } from "./game";
 
 const SKILL_NAME = { por: "Portería", mar: "Marcación", pre: "Presión", cre: "Creación", def: "Definición" } as const;
@@ -72,7 +72,7 @@ function TableView({ rows, tier, onTeam, onStarts }: { rows: TableRow[]; tier: n
           const zone = onStarts && ((tier > 0 && i === 1) || (tier < 3 && i === 5));
           return (
             <tr key={r.team} className={`click ${zone ? "zone" : ""}`} onClick={() => onTeam(r.team)}>
-              <td className="num">{i + 1}</td><td><span className="team"><Badge id={r.team} />{r.team}</span></td>
+              <td className="num">{i + 1}</td><td><span className="team" style={houseStyle(r.team)}><Badge id={r.team} />{r.team}</span></td>
               <td className="num">{r.pj}</td><td className="num">{r.g}</td><td className="num">{r.e}</td><td className="num">{r.p}</td>
               <td className="num">{r.dg > 0 ? "+" : ""}{r.dg}</td><td className="num pts">{r.pts}</td>
             </tr>);
@@ -147,14 +147,14 @@ export function Cups({ game, onOpen, onTeam }: P): ReactNode {
 }
 function GroupTable({ rows, onTeam }: { rows: TableRow[]; onTeam: OpenTeam }): ReactNode {
   return (<table><thead><tr><th /><th>EQUIPO</th><th>PJ</th><th>DG</th><th>PTS</th></tr></thead><tbody>
-    {rows.map((r, i) => (<tr key={r.team} className="click" onClick={() => onTeam(r.team)}><td className="num">{i + 1}</td><td><span className="team"><Badge id={r.team} />{r.team}</span></td><td className="num">{r.pj}</td><td className="num">{r.dg > 0 ? "+" : ""}{r.dg}</td><td className="num pts">{r.pts}</td></tr>))}
+    {rows.map((r, i) => (<tr key={r.team} className="click" onClick={() => onTeam(r.team)}><td className="num">{i + 1}</td><td><span className="team" style={houseStyle(r.team)}><Badge id={r.team} />{r.team}</span></td><td className="num">{r.pj}</td><td className="num">{r.dg > 0 ? "+" : ""}{r.dg}</td><td className="num pts">{r.pts}</td></tr>))}
   </tbody></table>);
 }
 
 /* ---------------- Equipos ---------------- */
 export function Teams({ game, onOpen, onTeam, selected }: P & { selected: string | null }): ReactNode {
   if (!selected) {
-    return (<section><Title kicker="Equipos" title="Los 32 equipos" />
+    return (<section><Title kicker="Equipos" title="Los 32 equipos" /><HouseLegend />
       {HOUSES.map((h) => (<div key={h}><h2>{h}</h2>{TEAMS.filter((t) => t.house === h).map((t) => (
         <div className="row click" key={t.name} onClick={() => onTeam(t.name)}><TeamName id={t.name} /></div>))}</div>))}</section>);
   }
@@ -177,55 +177,130 @@ export function Teams({ game, onOpen, onTeam, selected }: P & { selected: string
   return (
     <section>
       <button className="back" onClick={() => onTeam("")}>← Equipos</button>
-      <h1>{seed.house} · Nivel {tier || "—"}</h1>
-      <div className="big" style={{ display: "flex", alignItems: "center", gap: 10 }}><Badge id={selected} />{selected}</div>
-      <div className="sub">Rival: <span style={{ cursor: "pointer", textDecoration: "underline" }} onClick={() => onTeam(rival.name)}>{rival.name}</span></div>
+      <h1>Nivel {tier || "—"}</h1>
+      <div className="big" style={{ display: "flex", alignItems: "center", gap: 10, ...houseStyle(selected) }}><Badge id={selected} />{selected}</div>
+      <div className="sub">Casa <b style={{ color: HOUSE_COLOR[seed.house] }}>{seed.house}</b> · Rival: <span style={{ cursor: "pointer", textDecoration: "underline" }} onClick={() => onTeam(rival.name)}>{rival.name}</span></div>
+      <h2>Estadísticas</h2>
+      <TeamStatsBlock s={allStats(game).get(selected) as TeamStats} rankPos={pos} />
       <h2>Habilidades esta temporada</h2>
       {SKILL_KEYS.map((k) => (<div className="skill" key={k}><span>{SKILL_NAME[k]}</span><span className="tr"><i style={{ width: `${(skills[k] / 60) * 100}%` }} /></span><span className="num">{skills[k].toFixed(1)}</span></div>))}
       <div className="kv"><span>Potencia</span><b className="num">{power.toFixed(1)}</b></div>
       <div className="kv"><span>Moral</span><b className="num">{moral > 0 ? "+" : ""}{moral.toFixed(2)}</b></div>
-      <div className="kv"><span>Ranking histórico</span><b className="num">{pos}.º</b></div>
-      <h2>Inversión (Potencia, 92 a 108)</h2>
+            <h2>Inversión (Potencia, 92 a 108)</h2>
       <svg viewBox={`-6 -6 ${W + 12} ${H + 12}`} width="100%" style={{ display: "block" }}>
         <line x1="0" x2={W} y1={H / 2} y2={H / 2} stroke="#E6E4DF" />
         <polyline points={pts} fill="none" stroke="#1A1A1A" strokeWidth="1.5" />
         {cur >= 0 && <circle cx={(cur / 11) * W} cy={H - ((powerAt(game.seasonNumber, ut.phase) - 92) / 16) * H} r="4" fill="#1A1A1A" />}
       </svg>
       <div className="help">Temporadas {from} a {from + 11}. El punto es la actual.</div>
+      <TeamSeasons s={allStats(game).get(selected) as TeamStats} />
       <h2>Partidos de la temporada</h2>
       {mine.length ? mine.map((m, i) => (<div key={i}><div className="mute" style={{ fontSize: 12, marginTop: 6 }}>{itemLabel(m)}</div><MatchRow item={m} onOpen={onOpen} /></div>)) : <p className="help">Todavía no jugó.</p>}
     </section>
   );
 }
 
-/* ---------------- Ranking e historia ---------------- */
-export function Ranking({ game, onTeam }: P): ReactNode {
+/* ---------------- Datos: ranking, títulos, récord, casas, historia ---------------- */
+function HouseFilter({ value, onChange }: { value: string; onChange: (h: string) => void }): ReactNode {
+  return (
+    <div className="chips">
+      {["", ...HOUSES].map((h) => (
+        <button key={h || "all"} className={`chip ${value === h ? "on" : ""}`} onClick={() => onChange(h)}>
+          {h && <i style={{ background: HOUSE_COLOR[h] }} />}{h || "Todas"}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const winPct = (s: { g: number; pj: number }): string => (s.pj ? `${Math.round((s.g / s.pj) * 100)}%` : "–");
+const dash = (n: number): string => (n ? String(n) : "·");
+
+export function Data({ game, onTeam }: P): ReactNode {
   const [tab, setTab] = useState("ranking");
-  const st = standings(game);
+  const [house, setHouse] = useState("");
+  const [open, setOpen] = useState<string | null>(null);
+  const stats = allStats(game);
+  const st = standings(game).filter((s) => !house || houseOf(s.id) === house);
   const closed = game.seasons.filter((v) => v !== game.current || game.finished);
-  const pts = game.seasons.length > 0 ? game.current.snap.result.points : {};
+  const pts = game.current.snap.result.points;
+  const tierNow = (id: string): number => game.current.snap.result.tiers.findIndex((t) => t.includes(id)) + 1;
+  const list = [...stats.values()].filter((s) => !house || houseOf(s.id) === house);
+  const TABS: Array<[string, string]> = [["ranking", "Ranking"], ["titles", "Títulos"], ["record", "Récord"], ["houses", "Casas"], ["history", "Historia"], ["season", "Temporada"]];
+  const title = TABS.find(([k]) => k === tab)?.[1] ?? "";
+  const needsHouse = tab !== "houses" && tab !== "history";
   return (
     <section>
-      <Title kicker="Ranking" title={tab === "ranking" ? "Ranking histórico" : tab === "season" ? "Puntos de la temporada" : "Historia"} />
-      <div className="tabs">
-        <button className={`tab ${tab === "ranking" ? "on" : ""}`} onClick={() => setTab("ranking")}>Histórico</button>
-        <button className={`tab ${tab === "season" ? "on" : ""}`} onClick={() => setTab("season")}>Temporada</button>
-        <button className={`tab ${tab === "history" ? "on" : ""}`} onClick={() => setTab("history")}>Historia</button>
-      </div>
+      <Title kicker="Datos" title={tab === "ranking" ? "Ranking histórico" : tab === "season" ? "Puntos de la temporada" : title} sub={`${closed.length} temporada${closed.length === 1 ? "" : "s"} terminada${closed.length === 1 ? "" : "s"}`} />
+      <div className="tabs">{TABS.map(([k, l]) => <button key={k} className={`tab ${tab === k ? "on" : ""}`} onClick={() => setTab(k)}>{l}</button>)}</div>
+      {needsHouse && <HouseFilter value={house} onChange={setHouse} />}
+
       {tab === "ranking" && (closed.length === 0 ? <p className="help">Aparece al terminar la primera temporada.</p> : (<>
-        <table><thead><tr><th /><th>EQUIPO</th><th>ÚLT.</th><th>RANKING</th></tr></thead><tbody>
-          {st.map((s, i) => (<tr key={s.id} className="click" onClick={() => onTeam(s.id)}><td className="num">{i + 1}</td><td><TeamName id={s.id} /></td><td className="num">{s.last}</td><td className="num pts">{s.ranking.toFixed(1)}</td></tr>))}
+        <table><thead><tr><th /><th>EQUIPO</th><th>NIVEL</th><th>ÚLT.</th><th>RANKING</th></tr></thead><tbody>
+          {st.map((s, i) => (<tr key={s.id} className="click" onClick={() => onTeam(s.id)}><td className="num">{i + 1}</td><td><TeamName id={s.id} /></td><td className="num">{game.current.hasLeague || game.seasonNumber > 1 ? tierNow(s.id) : "–"}</td><td className="num">{s.last}</td><td className="num pts">{s.ranking.toFixed(1)}</td></tr>))}
         </tbody></table>
         <p className="help">Suma de las últimas 12 temporadas; cada una pesa 0,8 veces la siguiente más reciente.</p></>))}
-      {tab === "season" && (<table><thead><tr><th /><th>EQUIPO</th><th>LIGA</th><th>COPA</th><th>SHIELD</th><th>TROPHY</th><th>TOTAL</th></tr></thead><tbody>
-        {Object.entries(pts).sort((a, b) => b[1].total - a[1].total).map(([id, p], i) => (<tr key={id} className="click" onClick={() => onTeam(id)}><td className="num">{i + 1}</td><td><TeamName id={id} /></td><td className="num">{p.league}</td><td className="num">{p.cup}</td><td className="num">{p.shield}</td><td className="num">{p.trophy}</td><td className="num pts">{p.total}</td></tr>))}
-      </tbody></table>)}
+
+      {tab === "titles" && (<>
+        <table><thead><tr><th /><th>EQUIPO</th><th>LIGA</th><th>COPA</th><th>SHLD</th><th>TRPH</th><th>TOTAL</th><th>FIN.</th></tr></thead><tbody>
+          {[...list].sort((a, b) => totalTitles(b) - totalTitles(a) || b.finals.cup + b.finals.shield + b.finals.trophy - (a.finals.cup + a.finals.shield + a.finals.trophy) || b.pts - a.pts).map((s, i) => (
+            <tr key={s.id} className="click" onClick={() => onTeam(s.id)}><td className="num">{i + 1}</td><td><TeamName id={s.id} /></td>
+              <td className="num">{dash(s.titles.league)}</td><td className="num">{dash(s.titles.cup)}</td><td className="num">{dash(s.titles.shield)}</td><td className="num">{dash(s.titles.trophy)}</td>
+              <td className="num pts">{dash(totalTitles(s))}</td><td className="num mute">{dash(s.finals.cup + s.finals.shield + s.finals.trophy)}</td></tr>))}
+        </tbody></table>
+        <p className="help">LIGA: títulos del nivel 1. SHLD: Shields de casa. FIN.: finales perdidas en copa, Shield y Trophy.</p></>)}
+
+      {tab === "record" && (<>
+        <table><thead><tr><th /><th>EQUIPO</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>%V</th></tr></thead><tbody>
+          {[...list].sort((a, b) => b.rec.g / Math.max(1, b.rec.pj) - a.rec.g / Math.max(1, a.rec.pj)).map((s, i) => (
+            <tr key={s.id} className="click" onClick={() => onTeam(s.id)}><td className="num">{i + 1}</td><td><TeamName id={s.id} /></td>
+              <td className="num">{s.rec.pj}</td><td className="num">{s.rec.g}</td><td className="num">{s.rec.e}</td><td className="num">{s.rec.p}</td><td className="num">{s.rec.gf}</td><td className="num">{s.rec.gc}</td><td className="num pts">{winPct(s.rec)}</td></tr>))}
+        </tbody></table>
+        <p className="help">Todos los partidos de 90 minutos jugados hasta ahora, en todas las competiciones. Los penales no cuentan como victoria.</p></>)}
+
+      {tab === "houses" && (() => {
+        const T = HOUSES.map((h) => ({ h, t: houseTotals(stats, h) }));
+        const seasons = Math.max(1, closed.length);
+        const rows: Array<[string, (t: TeamStats) => string]> = [
+          ["Títulos de liga", (t) => String(t.titles.league)], ["Universal Cup", (t) => String(t.titles.cup)], ["Shields", (t) => String(t.titles.shield)], ["Trophy", (t) => String(t.titles.trophy)],
+          ["Total de títulos", (t) => String(t.titles.league + t.titles.cup + t.titles.shield + t.titles.trophy)],
+          ["Puntos por equipo y temporada", (t) => (t.pts / (8 * seasons)).toFixed(1)],
+          ["Victorias", (t) => winPct(t.rec)], ["Goles a favor por partido", (t) => (t.rec.pj ? (t.rec.gf / t.rec.pj).toFixed(2) : "–")],
+          ["Goles en contra por partido", (t) => (t.rec.pj ? (t.rec.gc / t.rec.pj).toFixed(2) : "–")],
+          ["Temporadas en nivel 1", (t) => String(t.tierSeasons[0])], ["Temporadas en nivel 4", (t) => String(t.tierSeasons[3])],
+          ["Ascensos", (t) => String(t.promotions)], ["Descensos", (t) => String(t.relegations)],
+        ];
+        const rank = standings(game);
+        const avgRank = (h: string): string => { const xs = rank.filter((r) => houseOf(r.id) === h); return xs.length && closed.length ? (xs.reduce((a, r) => a + r.ranking, 0) / xs.length).toFixed(1) : "–"; };
+        return (<>
+          <HouseLegend />
+          <table><thead><tr><th /><th /> {T.map(({ h }) => <th key={h} style={{ color: HOUSE_COLOR[h], fontWeight: 700 }}>{h.slice(0, 3).toUpperCase()}</th>)}</tr></thead><tbody>
+            <tr><td /><td className="mute">Ranking histórico medio</td>{T.map(({ h }) => <td key={h} className="num">{avgRank(h)}</td>)}</tr>
+            {rows.map(([l, f]) => (<tr key={l}><td /><td>{l}</td>{T.map(({ h, t }) => <td key={h} className="num">{closed.length || l === "Títulos de liga" ? f(t) : "–"}</td>)}</tr>))}
+          </tbody></table>
+          <h2>Cada casa</h2>
+          {HOUSES.map((h) => (<div key={h}>
+            <div className="row click" onClick={() => setOpen(open === h ? null : h)}><span className="dot" style={{ background: HOUSE_COLOR[h] }} /><b className="grow">{h}</b><span className="mute">{open === h ? "ocultar" : "ver equipos"}</span></div>
+            {open === h && (<div style={{ paddingBottom: 8 }}>
+              {rank.filter((r) => houseOf(r.id) === h).map((r) => { const s = stats.get(r.id) as TeamStats; return (
+                <div className="row click" key={r.id} onClick={() => onTeam(r.id)}><TeamName id={r.id} /><span className="grow" /><span className="mute num">{totalTitles(s)} títulos</span><b className="num" style={{ minWidth: 44, textAlign: "right" }}>{r.ranking.toFixed(1)}</b></div>); })}
+              {closed.length > 0 && <><h2>Campeones del {h} Shield</h2>{[...closed].reverse().map((v) => { const sh = v.snap.result.shields.find((x) => x.house === h); return sh ? (<div className="row" key={v.snap.result.season}><span className="mute" style={{ width: 54 }}>Temp. {v.snap.result.season}</span><TeamName id={sh.champion} onTeam={onTeam} /></div>) : null; })}</>}
+            </div>)}
+          </div>))}
+        </>);
+      })()}
+
       {tab === "history" && (closed.length === 0 ? <p className="help">Aparece al terminar la primera temporada.</p> : [...closed].reverse().map((v) => (
         <div key={v.snap.result.season}><h2>Temporada {v.snap.result.season}</h2>
-          {v.snap.result.league && <div className="row"><span className="grow mute">Liga · Nivel 1</span><TeamName id={v.snap.result.league.tables[0]![0]!.team} onTeam={onTeam} /></div>}
+          {v.snap.result.league && v.snap.result.league.tables.map((t, i) => (<div className="row" key={i}><span className="grow mute">Liga · Nivel {i + 1}</span><TeamName id={(t[0] as TableRow).team} onTeam={onTeam} /></div>))}
           {v.snap.result.cup && <div className="row"><span className="grow mute">Universal Cup</span><TeamName id={v.snap.result.cup.champion} onTeam={onTeam} /></div>}
-          <div className="row"><span className="grow mute">Trophy</span><TeamName id={v.snap.result.trophy.champion} onTeam={onTeam} /></div>
+          {v.snap.result.shields.map((s) => (<div className="row" key={s.house}><span className="grow mute">{s.house} Shield</span><TeamName id={s.champion} onTeam={onTeam} /></div>))}
+          <div className="row"><span className="grow mute">4 Seasons Trophy</span><TeamName id={v.snap.result.trophy.champion} onTeam={onTeam} /></div>
         </div>)))}
+
+      {tab === "season" && (<table><thead><tr><th /><th>EQUIPO</th><th>LIGA</th><th>COPA</th><th>SHLD</th><th>TRPH</th><th>TOTAL</th></tr></thead><tbody>
+        {Object.entries(pts).filter(([id]) => !house || houseOf(id) === house).sort((a, b) => b[1].total - a[1].total).map(([id, p], i) => (<tr key={id} className="click" onClick={() => onTeam(id)}><td className="num">{i + 1}</td><td><TeamName id={id} /></td><td className="num">{p.league}</td><td className="num">{p.cup}</td><td className="num">{p.shield}</td><td className="num">{p.trophy}</td><td className="num pts">{p.total}</td></tr>))}
+      </tbody></table>)}
     </section>
   );
 }
@@ -299,4 +374,35 @@ export function MatchScreen({ game, item, onTeam, onClose }: { game: Game; item:
       </>)}
     </section>
   );
+}
+
+function TeamStatsBlock({ s, rankPos }: { s: TeamStats; rankPos: number }): ReactNode {
+  const fin = s.finals.cup + s.finals.shield + s.finals.trophy;
+  const rows: Array<[string, string]> = [
+    ["Ranking histórico", `${rankPos}.º`],
+    ["Títulos de liga (nivel 1)", String(s.titles.league)],
+    ["Títulos en niveles 2, 3 y 4", `${s.titles.tier2} · ${s.titles.tier3} · ${s.titles.tier4}`],
+    ["Universal Cup", String(s.titles.cup)],
+    ["Shield de su casa", String(s.titles.shield)],
+    ["4 Seasons Trophy", String(s.titles.trophy)],
+    ["Finales perdidas", String(fin)],
+    ["Mejor puesto en liga", s.bestLeague ? `${s.bestLeague.pos}.º del nivel ${s.bestLeague.tier}` : "–"],
+    ["Temporadas por nivel (1 · 2 · 3 · 4)", s.tierSeasons.join(" · ")],
+    ["Ascensos · descensos", `${s.promotions} · ${s.relegations}`],
+    ["Partidos G · E · P", `${s.rec.g} · ${s.rec.e} · ${s.rec.p}  (${winPct(s.rec)})`],
+    ["Goles a favor · en contra", `${s.rec.gf} · ${s.rec.gc}`],
+    ["Tandas de penales ganadas · perdidas", `${s.pens.w} · ${s.pens.l}`],
+    ["Puntos por temporada (media · mejor)", s.seasons ? `${(s.pts / s.seasons).toFixed(1)} · ${s.bestPts}` : "–"],
+  ];
+  return <>{rows.map(([k, v]) => <div className="kv" key={k}><span>{k}</span><b className="num">{v}</b></div>)}</>;
+}
+
+function TeamSeasons({ s }: { s: TeamStats }): ReactNode {
+  if (!s.history.length) return null;
+  return (<>
+    <h2>Temporada por temporada</h2>
+    <table><thead><tr><th>TEMP.</th><th>NIVEL</th><th>PUESTO</th><th>PUNTOS</th></tr></thead><tbody>
+      {[...s.history].reverse().slice(0, 20).map((h) => (<tr key={h.season}><td className="num" style={{ color: "inherit", textAlign: "left" }}>{h.season}</td><td className="num">{h.tier ?? "–"}</td><td className="num">{h.pos ? `${h.pos}.º` : "–"}</td><td className="num pts">{h.points}</td></tr>))}
+    </tbody></table>
+  </>);
 }
