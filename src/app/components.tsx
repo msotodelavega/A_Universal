@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { MatchRecord, TieRecord } from "../competitions/types";
-import { HOUSE_COLOR, TEAM_BY_ID, houseStyle, isTie, stageName, competitionName } from "./derive";
+import { HOUSE_COLOR, houseName, TEAM_BY_ID, houseStyle, isTie, stageName, competitionName } from "./derive";
 
 export type Open = (item: MatchRecord | TieRecord) => void;
 export type OpenTeam = (id: string) => void;
@@ -47,7 +47,7 @@ export function itemLabel(item: MatchRecord | TieRecord): string {
 export function HouseLegend(): ReactNode {
   return (
     <div className="legend" style={{ display: "flex", gap: 14, flexWrap: "wrap", margin: "10px 0" }}>
-      {Object.entries(HOUSE_COLOR).map(([h, c]) => (<span key={h}><i style={{ borderTop: `3px solid ${c}` }} />{h}</span>))}
+      {Object.entries(HOUSE_COLOR).map(([h, c]) => (<span key={h}><i style={{ borderTop: `3px solid ${c}` }} />{houseName(h)}</span>))}
     </div>
   );
 }

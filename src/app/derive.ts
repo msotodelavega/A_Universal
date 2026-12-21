@@ -6,13 +6,15 @@ import { TEAMS, type TeamSeed } from "../data/teams";
 import type { Game, SeasonView } from "./game";
 
 export const TEAM_BY_ID = new Map<string, TeamSeed>(TEAMS.map((t) => [t.name, t]));
+export const HOUSE_ES: Record<string, string> = { Spring: "Primavera", Summer: "Verano", Autumn: "Otoño", Winter: "Invierno" };
+export const houseName = (h: string): string => HOUSE_ES[h] ?? h;
 export const HOUSES = ["Spring", "Summer", "Autumn", "Winter"] as const;
 
 export function competitionName(c: string): string {
   if (c === "league") return "Universal League";
   if (c === "cup") return "Universal Cup";
   if (c === "trophy") return "4 Seasons Trophy";
-  if (c.startsWith("shield:")) return `${c.slice(7)} Shield`;
+  if (c.startsWith("shield:")) return `Shield de ${houseName(c.slice(7))}`;
   return c;
 }
 

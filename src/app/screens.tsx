@@ -6,7 +6,7 @@ import { TEAMS } from "../data/teams";
 import { UNIVERSE_TEAMS } from "../evolution/universe";
 import { powerAt } from "../evolution/inversion";
 import { Badge, HouseLegend, MatchRow, TeamName, Title, itemLabel, type Open, type OpenTeam } from "./components";
-import { HOUSES, HOUSE_COLOR, isTie, TEAM_BY_ID, allStats, groupTable, houseOf, houseStyle, houseTotals, leagueTable, standings, teamMatches, totalTitles, type TeamStats } from "./derive";
+import { HOUSES, houseName, HOUSE_COLOR, isTie, TEAM_BY_ID, allStats, groupTable, houseOf, houseStyle, houseTotals, leagueTable, standings, teamMatches, totalTitles, type TeamStats } from "./derive";
 import type { Game, SeasonView } from "./game";
 
 const SKILL_NAME = { por: "Portería", mar: "Marcación", pre: "Presión", cre: "Creación", def: "Definición" } as const;
@@ -43,7 +43,7 @@ export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
           <div className="row" key={i}><span className="grow">Universal League · Nivel {i + 1}</span><TeamName id={(t[0] as TableRow).team} onTeam={onTeam} /></div>
         ))}
         {r.cup && <div className="row"><span className="grow">Universal Cup</span><TeamName id={r.cup.champion} onTeam={onTeam} /></div>}
-        {r.shields.map((s) => (<div className="row" key={s.house}><span className="grow">{s.house} Shield</span><TeamName id={s.champion} onTeam={onTeam} /></div>))}
+        {r.shields.map((s) => (<div className="row" key={s.house}><span className="grow">Shield de {houseName(s.house)}</span><TeamName id={s.champion} onTeam={onTeam} /></div>))}
         <div className="row"><span className="grow">4 Seasons Trophy</span><TeamName id={r.trophy.champion} onTeam={onTeam} /></div>
       </>)}
 
@@ -118,7 +118,7 @@ export function Cups({ game, onOpen, onTeam }: P): ReactNode {
   const shield = r.shields.find((s) => s.house === house);
   return (
     <section>
-      <Title kicker="Copas" title={tab === "cup" ? "Universal Cup" : tab === "shield" ? `${house} Shield` : "4 Seasons Trophy"} sub={`Temporada ${game.seasonNumber}`} />
+      <Title kicker="Copas" title={tab === "cup" ? "Universal Cup" : tab === "shield" ? `Shield de ${houseName(house)}` : "4 Seasons Trophy"} sub={`Temporada ${game.seasonNumber}`} />
       <div className="tabs">
         {v.hasLeague && <button className={`tab ${tab === "cup" ? "on" : ""}`} onClick={() => setTab("cup")}>Universal Cup</button>}
         <button className={`tab ${tab === "shield" ? "on" : ""}`} onClick={() => setTab("shield")}>Shields</button>
@@ -131,7 +131,7 @@ export function Cups({ game, onOpen, onTeam }: P): ReactNode {
         })
         : <p className="help">La copa empieza en la temporada 2.</p>)}
       {tab === "shield" && shield && (<>
-        <div className="tabs">{HOUSES.map((h) => <button key={h} className={`tab ${h === house ? "on" : ""}`} onClick={() => setHouse(h)}>{h}</button>)}</div>
+        <div className="tabs">{HOUSES.map((h) => <button key={h} className={`tab ${h === house ? "on" : ""}`} onClick={() => setHouse(h)}>{houseName(h)}</button>)}</div>
         {[0, 1].map((gi) => (<div key={gi}><h2>Grupo {gi + 1}</h2><GroupTable rows={groupTable(game, v, house, gi)} onTeam={onTeam} /></div>))}
         {game.revealed(v, shield.final) && (<><h2>Final</h2><MatchRow item={shield.final} onOpen={onOpen} /></>)}
       </>)}
@@ -155,7 +155,7 @@ function GroupTable({ rows, onTeam }: { rows: TableRow[]; onTeam: OpenTeam }): R
 export function Teams({ game, onOpen, onTeam, selected }: P & { selected: string | null }): ReactNode {
   if (!selected) {
     return (<section><Title kicker="Equipos" title="Los 32 equipos" /><HouseLegend />
-      {HOUSES.map((h) => (<div key={h}><h2>{h}</h2>{TEAMS.filter((t) => t.house === h).map((t) => (
+      {HOUSES.map((h) => (<div key={h}><h2>{houseName(h)}</h2>{TEAMS.filter((t) => t.house === h).map((t) => (
         <div className="row click" key={t.name} onClick={() => onTeam(t.name)}><TeamName id={t.name} /></div>))}</div>))}</section>);
   }
   const v = game.current;
@@ -179,7 +179,7 @@ export function Teams({ game, onOpen, onTeam, selected }: P & { selected: string
       <button className="back" onClick={() => onTeam("")}>← Equipos</button>
       <h1>Nivel {tier || "—"}</h1>
       <div className="big" style={{ display: "flex", alignItems: "center", gap: 10, ...houseStyle(selected) }}><Badge id={selected} />{selected}</div>
-      <div className="sub">Casa <b style={{ color: HOUSE_COLOR[seed.house] }}>{seed.house}</b> · Rival: <span style={{ cursor: "pointer", textDecoration: "underline" }} onClick={() => onTeam(rival.name)}>{rival.name}</span></div>
+      <div className="sub">Casa <b style={{ color: HOUSE_COLOR[seed.house] }}>{houseName(seed.house)}</b> · Rival: <span style={{ cursor: "pointer", textDecoration: "underline" }} onClick={() => onTeam(rival.name)}>{rival.name}</span></div>
       <h2>Estadísticas</h2>
       <TeamStatsBlock s={allStats(game).get(selected) as TeamStats} rankPos={pos} />
       <h2>Habilidades esta temporada</h2>
@@ -206,7 +206,7 @@ function HouseFilter({ value, onChange }: { value: string; onChange: (h: string)
     <div className="chips">
       {["", ...HOUSES].map((h) => (
         <button key={h || "all"} className={`chip ${value === h ? "on" : ""}`} onClick={() => onChange(h)}>
-          {h && <i style={{ background: HOUSE_COLOR[h] }} />}{h || "Todas"}
+          {h && <i style={{ background: HOUSE_COLOR[h] }} />}{h ? houseName(h) : "Todas"}
         </button>
       ))}
     </div>
@@ -274,17 +274,17 @@ export function Data({ game, onTeam }: P): ReactNode {
         const avgRank = (h: string): string => { const xs = rank.filter((r) => houseOf(r.id) === h); return xs.length && closed.length ? (xs.reduce((a, r) => a + r.ranking, 0) / xs.length).toFixed(1) : "–"; };
         return (<>
           <HouseLegend />
-          <table><thead><tr><th /><th /> {T.map(({ h }) => <th key={h} style={{ color: HOUSE_COLOR[h], fontWeight: 700 }}>{h.slice(0, 3).toUpperCase()}</th>)}</tr></thead><tbody>
+          <table><thead><tr><th /><th /> {T.map(({ h }) => <th key={h} style={{ color: HOUSE_COLOR[h], fontWeight: 700 }}>{houseName(h).slice(0, 3).toUpperCase()}</th>)}</tr></thead><tbody>
             <tr><td /><td className="mute">Ranking histórico medio</td>{T.map(({ h }) => <td key={h} className="num">{avgRank(h)}</td>)}</tr>
             {rows.map(([l, f]) => (<tr key={l}><td /><td>{l}</td>{T.map(({ h, t }) => <td key={h} className="num">{closed.length || l === "Títulos de liga" ? f(t) : "–"}</td>)}</tr>))}
           </tbody></table>
           <h2>Cada casa</h2>
           {HOUSES.map((h) => (<div key={h}>
-            <div className="row click" onClick={() => setOpen(open === h ? null : h)}><span className="dot" style={{ background: HOUSE_COLOR[h] }} /><b className="grow">{h}</b><span className="mute">{open === h ? "ocultar" : "ver equipos"}</span></div>
+            <div className="row click" onClick={() => setOpen(open === h ? null : h)}><span className="dot" style={{ background: HOUSE_COLOR[h] }} /><b className="grow">{houseName(h)}</b><span className="mute">{open === h ? "ocultar" : "ver equipos"}</span></div>
             {open === h && (<div style={{ paddingBottom: 8 }}>
               {rank.filter((r) => houseOf(r.id) === h).map((r) => { const s = stats.get(r.id) as TeamStats; return (
                 <div className="row click" key={r.id} onClick={() => onTeam(r.id)}><TeamName id={r.id} /><span className="grow" /><span className="mute num">{totalTitles(s)} títulos</span><b className="num" style={{ minWidth: 44, textAlign: "right" }}>{r.ranking.toFixed(1)}</b></div>); })}
-              {closed.length > 0 && <><h2>Campeones del {h} Shield</h2>{[...closed].reverse().map((v) => { const sh = v.snap.result.shields.find((x) => x.house === h); return sh ? (<div className="row" key={v.snap.result.season}><span className="mute" style={{ width: 54 }}>Temp. {v.snap.result.season}</span><TeamName id={sh.champion} onTeam={onTeam} /></div>) : null; })}</>}
+              {closed.length > 0 && <><h2>Campeones del Shield de {houseName(h)}</h2>{[...closed].reverse().map((v) => { const sh = v.snap.result.shields.find((x) => x.house === h); return sh ? (<div className="row" key={v.snap.result.season}><span className="mute" style={{ width: 54 }}>Temp. {v.snap.result.season}</span><TeamName id={sh.champion} onTeam={onTeam} /></div>) : null; })}</>}
             </div>)}
           </div>))}
         </>);
@@ -294,7 +294,7 @@ export function Data({ game, onTeam }: P): ReactNode {
         <div key={v.snap.result.season}><h2>Temporada {v.snap.result.season}</h2>
           {v.snap.result.league && v.snap.result.league.tables.map((t, i) => (<div className="row" key={i}><span className="grow mute">Liga · Nivel {i + 1}</span><TeamName id={(t[0] as TableRow).team} onTeam={onTeam} /></div>))}
           {v.snap.result.cup && <div className="row"><span className="grow mute">Universal Cup</span><TeamName id={v.snap.result.cup.champion} onTeam={onTeam} /></div>}
-          {v.snap.result.shields.map((s) => (<div className="row" key={s.house}><span className="grow mute">{s.house} Shield</span><TeamName id={s.champion} onTeam={onTeam} /></div>))}
+          {v.snap.result.shields.map((s) => (<div className="row" key={s.house}><span className="grow mute">Shield de {houseName(s.house)}</span><TeamName id={s.champion} onTeam={onTeam} /></div>))}
           <div className="row"><span className="grow mute">4 Seasons Trophy</span><TeamName id={v.snap.result.trophy.champion} onTeam={onTeam} /></div>
         </div>)))}
 
