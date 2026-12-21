@@ -117,8 +117,7 @@ export class Game {
     if (cur.card) return 7000;
     if (!next || next.group !== cur.group) return 7000;
     if (cur.group === "Universal Cup" && ["Cuartos de final", "Semifinales", "Final"].includes(cur.label)) return 4500;
-    if (cur.label === "Final" && cur.group === "4 Seasons Trophy") return 8000;
-    if (cur.group === "4 Seasons Trophy" || cur.label === "Finales de casa") return 5000;
+    if (cur.group === "4 Seasons Trophy" || cur.label === "Finales de casa") return 4500;
     return 2600;
   }
   setAuto(on: boolean): void {
