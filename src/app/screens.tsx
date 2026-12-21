@@ -738,8 +738,8 @@ function TeamCharts({ s }: { s: TeamStats }): ReactNode {
       ticks={[{ v: 1, label: "1.º" }, { v: 8, label: "8.º · N1" }, { v: 16, label: "16.º · N2" }, { v: 24, label: "24.º · N3" }, { v: 32, label: "32.º · N4" }]}
       note="Puesto general: los 8 del nivel 1 ocupan del 1.º al 8.º, los del nivel 2 del 9.º al 16.º, y así. La temporada 1 no tiene liga." />
     <Trajectory title="Universal Cup · ronda alcanzada" seasons={seasons} min={0} max={5} better="high"
-      values={s.history.map((h) => lvl(h.cup, [0, 4, 10, 16, 22, 30]))}
-      colors={s.history.map((h) => (h.cup === 30 ? GOLD : null))}
+      values={s.history.map((h) => lvl(h.cup !== null && h.cup >= 27 ? 30 : h.cup, [0, 4, 10, 16, 22, 30]))}
+      colors={s.history.map((h) => (h.cup !== null && h.cup >= 27 ? GOLD : null))}
       ticks={[{ v: 5, label: "Campeón" }, { v: 4, label: "Final" }, { v: 3, label: "Semis" }, { v: 2, label: "Cuartos" }, { v: 1, label: "Octavos" }, { v: 0, label: "1.ª ronda" }]} />
     <Trajectory title="Shield de su casa · resultado" seasons={seasons} min={0} max={4} better="high"
       values={s.history.map((h) => lvl(h.shield, [0, 2, 4, 7, 10]))}

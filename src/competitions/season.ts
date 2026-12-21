@@ -1,7 +1,7 @@
 import type { EngineParams, MatchTeam, Skills } from "../engine/index";
 import { RULES } from "../engine/params";
 import { playSupercup, type SupercupResult } from "./supercup";
-import { CUP_CHAMPION_POINTS, CUP_POINTS, SHIELD_POINTS, SUPERCUP_POINTS, TROPHY_POINTS, historicalRanking, leaguePoints, moraleFromPoints } from "./points";
+import { CUP_CHAMPION_POINTS, CUP_CHAMPION_POINTS_V2, CUP_POINTS, SHIELD_POINTS, SUPERCUP_POINTS, TROPHY_POINTS, historicalRanking, leaguePoints, moraleFromPoints } from "./points";
 import { playCup, type CupResult } from "./cup";
 import { playLeague, type LeagueResult } from "./league";
 import { applyPromotions, initialTiers } from "./promotion";
@@ -108,7 +108,7 @@ export function playSeason(input: SeasonInput): SeasonResult {
       table.forEach((row, pos) => { at(row.team).league = leaguePoints(t + 1, pos + 1); }),
     );
     for (const [id, round] of Object.entries(cup.eliminatedIn)) at(id).cup = CUP_POINTS[round];
-    at(cup.champion).cup = CUP_CHAMPION_POINTS;
+    at(cup.champion).cup = RULES.supercup ? CUP_CHAMPION_POINTS_V2 : CUP_CHAMPION_POINTS;
     nextTiers = applyPromotions(league.tables);
     matchCount += league.matches.length + cup.ties.reduce((n, t) => n + t.legs.length, 0);
     if (RULES.supercup) {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createRng, drawInitialSkills, seedFrom, type Skills } from "../src/engine/index";
 import {
-  TEAMS, applyPromotions, buildTable, historicalRanking, moraleFromPoints, playSeason,
+  TEAMS, CUP_CHAMPION_POINTS, CUP_CHAMPION_POINTS_V2, CUP_POINTS, SHIELD_POINTS, SUPERCUP_POINTS, TROPHY_POINTS, leaguePoints, applyPromotions, buildTable, historicalRanking, moraleFromPoints, playSeason,
   type SeasonInput, type SeasonResult,
 } from "../src/index";
 import { doubleRoundRobin } from "../src/competitions/play";
@@ -149,5 +149,13 @@ describe("temporada", () => {
 
   it("la temporada 1 no tiene Supercopa", () => {
     expect(s1.supercup).toBeUndefined();
+  });
+
+  it("con el motor v2 una temporada perfecta sigue sumando 100 puntos", () => {
+    const perfect = leaguePoints(1, 1) + CUP_CHAMPION_POINTS_V2 + SHIELD_POINTS.champion + TROPHY_POINTS.champion + SUPERCUP_POINTS.champion;
+    expect(perfect).toBe(100);
+    expect(leaguePoints(1, 1) + CUP_CHAMPION_POINTS + SHIELD_POINTS.champion + TROPHY_POINTS.champion).toBe(100);
+    // Ningún equipo sin título de copa puede alcanzar el valor del campeón (27) por la copa sola.
+    expect(CUP_POINTS.Final).toBeLessThan(CUP_CHAMPION_POINTS_V2);
   });
 });
