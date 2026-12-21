@@ -267,6 +267,7 @@ export function Data({ game, onTeam }: P): ReactNode {
   const [tab, setTab] = useState("ranking");
   const [house, setHouse] = useState("");
   const [open, setOpen] = useState<string | null>(null);
+  const [tsort, setTsort] = useState<"total" | "league" | "cup" | "shield" | "trophy" | "fin">("total");
   const stats = allStats(game);
   const st = standings(game).filter((s) => !house || houseOf(s.id) === house);
   const closed = game.seasons.filter((v) => v !== game.current || game.finished);
@@ -289,13 +290,20 @@ export function Data({ game, onTeam }: P): ReactNode {
         <p className="help">Suma de las últimas 12 temporadas; cada una pesa 0,8 veces la siguiente más reciente.</p></>))}
 
       {tab === "titles" && (<>
-        <table><thead><tr><th /><th>EQUIPO</th><th>LIGA</th><th>COPA</th><th>SHLD</th><th>TRPH</th><th>TOTAL</th><th>FIN.</th></tr></thead><tbody>
-          {[...list].sort((a, b) => totalTitles(b) - totalTitles(a) || b.finals.cup + b.finals.shield + b.finals.trophy - (a.finals.cup + a.finals.shield + a.finals.trophy) || b.pts - a.pts).map((s, i) => (
-            <tr key={s.id} className="click" onClick={() => onTeam(s.id)}><td className="num">{i + 1}</td><td><TeamName id={s.id} /></td>
-              <td className="num">{dash(s.titles.league)}</td><td className="num">{dash(s.titles.cup)}</td><td className="num">{dash(s.titles.shield)}</td><td className="num">{dash(s.titles.trophy)}</td>
-              <td className="num pts">{dash(totalTitles(s))}</td><td className="num mute">{dash(s.finals.cup + s.finals.shield + s.finals.trophy)}</td></tr>))}
-        </tbody></table>
-        <p className="help">LIGA: títulos del nivel 1. SHLD: Shields de casa. FIN.: finales perdidas en copa, Shield y Trophy.</p></>)}
+        {(() => {
+          const fin = (s: TeamStats): number => s.finals.cup + s.finals.shield + s.finals.trophy;
+          const val = (s: TeamStats): number => tsort === "total" ? totalTitles(s) : tsort === "fin" ? fin(s) : s.titles[tsort];
+          const rows = [...list].sort((a, b) => val(b) - val(a) || totalTitles(b) - totalTitles(a) || fin(b) - fin(a) || b.pts - a.pts);
+          const H = ({ k, l }: { k: typeof tsort; l: string }): ReactNode => (
+            <th onClick={() => setTsort(k)} style={{ cursor: "pointer", color: tsort === k ? "var(--ink)" : undefined, fontWeight: tsort === k ? 700 : undefined }}>{l}{tsort === k ? "▾" : ""}</th>);
+          return (<table><thead><tr><th /><th>EQUIPO</th><H k="league" l="LIGA" /><H k="cup" l="COPA" /><H k="shield" l="SHLD" /><H k="trophy" l="TRPH" /><H k="total" l="TOTAL" /><H k="fin" l="FIN." /></tr></thead><tbody>
+            {rows.map((s, i) => (
+              <tr key={s.id} className="click" onClick={() => onTeam(s.id)}><td className="num">{i + 1}</td><td><TeamName id={s.id} /></td>
+                <td className="num">{dash(s.titles.league)}</td><td className="num">{dash(s.titles.cup)}</td><td className="num">{dash(s.titles.shield)}</td><td className="num">{dash(s.titles.trophy)}</td>
+                <td className="num pts">{dash(totalTitles(s))}</td><td className="num mute">{dash(fin(s))}</td></tr>))}
+          </tbody></table>);
+        })()}
+        <p className="help">Toca el encabezado de una columna para ordenar por ella. LIGA: títulos del nivel 1. SHLD: Shields de casa. FIN.: finales perdidas en copa, Shield y Trophy.</p></>)}
 
       {tab === "record" && (<>
         <table><thead><tr><th /><th>EQUIPO</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>%V</th></tr></thead><tbody>
