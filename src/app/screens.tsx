@@ -281,6 +281,7 @@ function HeadToHead({ game, duel, setDuel, onOpen, fixed, noShield, setNoShield 
         <div className="score num" style={{ fontSize: 18 }}>{tot.ga} – {tot.gb}</div>
         <div className="t r"><span>{b}</span><Badge id={b} /></div>
       </div>
+      <div className="mute" style={{ textAlign: "center", fontSize: 12, marginTop: -2 }}>Goles en total entre los dos</div>
       <div className="kv"><span>Partidos jugados</span><b className="num">{tot.n}</b></div>
       <div className="kv"><span>Victorias de {a}</span><b className="num">{tot.w}</b></div>
       <div className="kv"><span>Empates</span><b className="num">{tot.e}</b></div>
