@@ -11,3 +11,4 @@ export * from "./data/teams";
 export * from "./evolution/inversion";
 export * from "./evolution/development";
 export * from "./evolution/universe";
+export * from "./competitions/replay";

@@ -1,4 +1,5 @@
 import { createRng, drawInitialSkills, seedFrom, type Skills } from "../engine/index";
+import { moraleFromPoints, historicalRanking } from "../competitions/points";
 import { playSeason, type SeasonResult } from "../competitions/season";
 import { TEAMS } from "../data/teams";
 import { DEFAULT_DEVELOPMENT, developSkills, type DevelopmentParams } from "./development";
@@ -26,41 +27,69 @@ export interface UniverseSnapshot {
   /** Habilidades base (suman 100) con las que arrancó la temporada, antes de la Inversión. */
   base: Record<string, Skills>;
   power: Record<string, number>;
+  /** Habilidades efectivas de la temporada (base × Potencia / 100). */
+  skills: Record<string, Skills>;
+  /** Moral de cada equipo durante la temporada. */
+  morale: Record<string, number>;
+  /** Ranking histórico al empezar la temporada (desempate). */
+  ranking: Record<string, number>;
 }
 
-/**
- * Simula `seasons` temporadas seguidas: Inversión, Desarrollo, moral y ascensos y descensos.
- * Devuelve cada temporada para que el que llama decida qué guardar.
- */
+/** Simula el universo temporada a temporada: Inversión, Desarrollo, moral y ascensos y descensos. */
+export class UniverseSim {
+  season = 0;
+  private base: Record<string, Skills> = {};
+  private tiers: string[][] | null = null;
+  private previousPoints: Record<string, number> | null = null;
+  private history: Record<string, number[]> = {};
+
+  constructor(readonly seed: string, private readonly development: DevelopmentParams = DEFAULT_DEVELOPMENT) {
+    for (const t of UNIVERSE_TEAMS) this.base[t.id] = drawInitialSkills(createRng(seedFrom(seed, "skills", t.id)));
+  }
+
+  /** Juega la temporada siguiente y deja el universo listo para la que sigue. */
+  next(): UniverseSnapshot {
+    const season = ++this.season;
+    const power: Record<string, number> = {};
+    for (const t of UNIVERSE_TEAMS) power[t.id] = powerAt(season, t.phase);
+    const current = this.base;
+    const skills: Record<string, Skills> = {};
+    for (const t of UNIVERSE_TEAMS) {
+      const s = current[t.id] as Skills;
+      const f = (power[t.id] as number) / BASE_POWER;
+      skills[t.id] = { por: s.por * f, mar: s.mar * f, pre: s.pre * f, cre: s.cre * f, def: s.def * f };
+    }
+    const result = playSeason({
+      seed: this.seed, season, houses: UNIVERSE_HOUSES, tiers: this.tiers,
+      previousPoints: this.previousPoints, pointsHistory: this.history,
+      skills: (id) => skills[id] as Skills,
+    });
+    const snapshot: UniverseSnapshot = {
+      result, base: current, power, skills,
+      morale: this.previousPoints ? moraleFromPoints(this.previousPoints) : {},
+      ranking: Object.fromEntries(UNIVERSE_TEAMS.map((t) => [t.id, historicalRanking(this.history[t.id] ?? [])])),
+    };
+    this.tiers = result.nextTiers;
+    this.previousPoints = Object.fromEntries(Object.entries(result.points).map(([id, p]) => [id, p.total]));
+    this.history = Object.fromEntries(
+      UNIVERSE_TEAMS.map((t) => [t.id, [this.previousPoints?.[t.id] ?? 0, ...(this.history[t.id] ?? [])].slice(0, 12)]),
+    );
+    const next: Record<string, Skills> = {};
+    for (const t of UNIVERSE_TEAMS) {
+      next[t.id] = developSkills(current[t.id] as Skills, createRng(seedFrom(this.seed, season, "development", t.id)), this.development);
+    }
+    this.base = next;
+    return snapshot;
+  }
+}
+
+/** Simula `seasons` temporadas seguidas y entrega cada una a `onSeason`. */
 export function simulateUniverse(
   seed: string,
   seasons: number,
   onSeason: (snap: UniverseSnapshot) => void,
   development: DevelopmentParams = DEFAULT_DEVELOPMENT,
 ): void {
-  let base: Record<string, Skills> = {};
-  for (const t of UNIVERSE_TEAMS) base[t.id] = drawInitialSkills(createRng(seedFrom(seed, "skills", t.id)));
-  let tiers: string[][] | null = null;
-  let previousPoints: Record<string, number> | null = null;
-  let history: Record<string, number[]> = {};
-  for (let season = 1; season <= seasons; season++) {
-    const power: Record<string, number> = {};
-    for (const t of UNIVERSE_TEAMS) power[t.id] = powerAt(season, t.phase);
-    const current = base;
-    const result = playSeason({
-      seed, season, houses: UNIVERSE_HOUSES, tiers, previousPoints, pointsHistory: history,
-      skills: (id) => {
-        const s = current[id] as Skills;
-        const f = (power[id] as number) / BASE_POWER;
-        return { por: s.por * f, mar: s.mar * f, pre: s.pre * f, cre: s.cre * f, def: s.def * f };
-      },
-    });
-    onSeason({ result, base: current, power });
-    tiers = result.nextTiers;
-    previousPoints = Object.fromEntries(Object.entries(result.points).map(([id, p]) => [id, p.total]));
-    history = Object.fromEntries(UNIVERSE_TEAMS.map((t) => [t.id, [previousPoints?.[t.id] ?? 0, ...(history[t.id] ?? [])].slice(0, 12)]));
-    const next: Record<string, Skills> = {};
-    for (const t of UNIVERSE_TEAMS) next[t.id] = developSkills(current[t.id] as Skills, createRng(seedFrom(seed, season, "development", t.id)), development);
-    base = next;
-  }
+  const sim = new UniverseSim(seed, development);
+  for (let i = 0; i < seasons; i++) onSeason(sim.next());
 }

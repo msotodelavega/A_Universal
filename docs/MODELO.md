@@ -85,7 +85,7 @@ El peso relativo es: **Inversión grande, Moral media, Desarrollo pequeño**.
 - Es solo numérico, sin eventos narrados.
 - **No hay perfil base.** Cada año, cada habilidad parte de su valor del año anterior y se mueve de forma suave.
 - Movimiento típico de **1,8 %** al año, con tope de ±9 %.
-- Freno muy suave hacia el promedio de la liga, de **0,4 % al año**, para que no se polarice el universo en 300 temporadas.
+- Freno hacia el promedio de la liga, de **2 % al año** (confirmado). Con 0,4 % los equipos seguían separándose sin parar y los partidos de 7 goles o más subían del 2,4 % al 4 %; con 2 % la dispersión se estabiliza y quedan en el 3,0 %. Un perfil sigue durando décadas: pierde la mitad de su distancia al promedio en unos 35 años.
 - Cada habilidad se mantiene entre 10 y 60 puntos (con un total de 100). Es el límite durante la evolución; el sorteo inicial es más estrecho (16–36, sección 9).
 - Un buen defensor sigue siéndolo durante décadas y no puede caer a último de un año a otro.
 
@@ -155,6 +155,7 @@ La diferencia entre puestos es mayor en los niveles altos: entre los primeros ha
 - **Moral:** los puntos de la temporada anterior, ordenados entre los 32 equipos (sección 5.2).
 - **Ranking histórico:** suma de las últimas **12 temporadas** (dos ciclos completos de Inversión), donde cada temporada pesa `0,8` veces la siguiente más reciente. Los pesos, de la más reciente a la más antigua, son 1; 0,8; 0,64; 0,51; 0,41; 0,33; 0,26; 0,21; 0,17; 0,13; 0,11 y 0,09. Sirve de desempate y de clasificación general. Antes de la temporada 12 se calcula con las temporadas que existan (confirmado).
 - **Primera temporada:** todos los puntos y el ranking parten de cero.
+- **Potencia en la temporada 1 (confirmado):** se aplica la Inversión de cada par, así que ya varía entre 92 y 108.
 
 ## 9. Datos semilla
 

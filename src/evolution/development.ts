@@ -11,7 +11,7 @@ export interface DevelopmentParams {
   max: number;
 }
 
-export const DEFAULT_DEVELOPMENT: DevelopmentParams = { sigma: 0.03, cap: 0.09, pull: 0.004, min: 10, max: 60 };
+export const DEFAULT_DEVELOPMENT: DevelopmentParams = { sigma: 0.03, cap: 0.09, pull: 0.02, min: 10, max: 60 };
 
 const MEAN = 100 / SKILL_KEYS.length;
 

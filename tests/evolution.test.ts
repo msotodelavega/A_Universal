@@ -56,3 +56,22 @@ describe("universo", () => {
     expect(run()).toEqual(a);
   });
 });
+
+describe("reproducción de partidos", () => {
+  it("un partido reproducido con detalle da el mismo marcador que el guardado", async () => {
+    const { UniverseSim, replayMatch, replayTie } = await import("../src/index");
+    const sim = new UniverseSim("replay");
+    sim.next();
+    const snap = sim.next();
+    const team = (id: string) => ({ id, skills: snap.skills[id]!, morale: snap.morale[id] ?? 0 });
+    for (const m of snap.result.league!.matches.slice(0, 40)) {
+      const r = replayMatch(m, team);
+      expect([r.goals[0], r.goals[1]]).toEqual(m.goals);
+      expect(r.events.filter((e) => e.type === "goal" || e.type === "penalty_goal")).toHaveLength(m.goals[0] + m.goals[1]);
+    }
+    for (const t of snap.result.cup!.ties) {
+      const r = replayTie(t, team);
+      expect(r.winner === 0 ? t.a : t.b).toBe(t.winner);
+    }
+  });
+});
