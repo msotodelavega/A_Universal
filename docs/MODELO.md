@@ -2,7 +2,7 @@
 
 Documento de diseño. Reúne las decisiones tomadas hasta ahora para el simulador del universo deportivo. Sirve de base para el motor, las competencias y la interfaz. Los puntos marcados como **Pendiente** están por confirmar.
 
-Fecha de esta versión: 2026-12-19.
+Fecha de esta versión: 2026-12-21.
 
 ## 1. Alcance y plataforma
 
@@ -16,7 +16,7 @@ Fecha de esta versión: 2026-12-19.
 ## 2. Universo
 
 - **32 equipos** con nombres de constelaciones.
-- **4 casas** de 8 equipos: **Spring, Summer, Autumn y Winter** (en inglés, también en la interfaz). Cada equipo pertenece a su casa para siempre.
+- **4 casas** de 8 equipos: **Spring, Summer, Autumn y Winter** en el modelo y el código. En la interfaz se muestran en español: **Primavera, Verano, Otoño e Invierno**, y los torneos como "Shield de Primavera". Cada equipo pertenece a su casa para siempre.
 - **Pares:** dentro de cada casa los equipos forman 4 pares de rivales, que son las parejas consecutivas de la lista (1-2, 3-4, 5-6, 7-8). Los dos equipos de un par se comportan de forma idéntica en el ciclo de Inversión. Confirmado en ambos libros: los 32 equipos, su orden y su casa coinciden, y cada pareja comparte casa.
 - **Pirámide:** además de las casas, los equipos se reparten en 4 niveles de 8 por rendimiento.
 
@@ -155,6 +155,7 @@ La diferencia entre puestos es mayor en los niveles altos: entre los primeros ha
 - **Moral:** los puntos de la temporada anterior, ordenados entre los 32 equipos (sección 5.2).
 - **Ranking histórico:** suma de las últimas **12 temporadas** (dos ciclos completos de Inversión), donde cada temporada pesa `0,8` veces la siguiente más reciente. Los pesos, de la más reciente a la más antigua, son 1; 0,8; 0,64; 0,51; 0,41; 0,33; 0,26; 0,21; 0,17; 0,13; 0,11 y 0,09. Sirve de desempate y de clasificación general. Antes de la temporada 12 se calcula con las temporadas que existan (confirmado).
 - **Primera temporada:** todos los puntos y el ranking parten de cero.
+- **Identidad visual (confirmado):** cada equipo se dibuja como un círculo dividido en diagonal con 1 o 2 colores. No se repite ningún color solo ni ninguna combinación entre equipos. Los colores se eligieron por el nombre de la constelación y están en `docs/EQUIPOS.md` y `src/data/teams.ts`. La casa se distingue con una letra inicial pequeña (P, V, O, I) junto al nombre, en el color de la casa: Primavera verde, Verano amarillo, Otoño naranja e Invierno azul.
 - **Potencia en la temporada 1 (confirmado):** se aplica la Inversión de cada par, así que ya varía entre 92 y 108.
 
 ## 9. Datos semilla
@@ -165,17 +166,42 @@ La diferencia entre puestos es mayor en los niveles altos: entre los primeros ha
 - **Niveles iniciales de la pirámide:** se deciden con la temporada 1 (Shields y 4 Seasons Trophy), que cuenta para el ranking y la moral de la temporada 2. Cada Shield es un torneo de clasificación dentro de la casa. Cada casa coloca 2 equipos en cada nivel, así que cada nivel arranca con 8 equipos, 2 de cada casa.
 - **Formato de la clasificación inicial (confirmado):** la temporada 1 es esa clasificación. Cada Shield se juega con las condiciones reales de partida (Potencia inicial y moral neutra). El campeón y el finalista de cada casa pasan al nivel 1, los dos segundos de grupo al nivel 2, los dos terceros al nivel 3 y los dos cuartos al nivel 4. Esos Shields y el Trophy de la temporada 1 dan puntos de ranking y moral para la temporada 2. Como solo hay 15 puntos en juego, la moral de la temporada 2 queda apretada, y eso es lo deseado.
 
-## 10. Plan de trabajo
+## 10. Interfaz
+
+Archivo único `docs/universal.html` (se genera con `npm run build:app`). Estilo minimalista: fondo claro, texto casi negro, líneas finas. Todo el texto en español, salvo los nombres de competencias. El ancho es el de la pantalla en móvil, con tope de 960 px en pantallas grandes. Toda la partida sale de la semilla; se guarda solo la semilla y el avance.
+
+### 10.1 Navegación
+
+Menú inferior: **Inicio, Liga, Copas, Equipos, Datos y Ajustes**. Al abrir un partido se ve su detalle, con relato minuto a minuto regenerado desde la semilla, las dos partes del cruce, el global y los penales.
+
+### 10.2 Simulación paso a paso
+
+- Una temporada tiene **33 pasos** (12 en la temporada 1), en este orden: 14 jornadas de liga, tarjetas de campeones de la liga, 5 rondas de copa, tarjeta de la copa, 6 fechas de grupos de los Shields, finales de casa, tarjetas de los campeones de casa, semifinales y final del Trophy, tarjeta del Trophy y resumen de la temporada.
+- **Controles:** `‹` retroceder un paso, **Siguiente**, **▶ Automático / ⏸ Pausar** y **Terminar** (va directo al final). Retroceder no cambia ningún resultado: solo oculta lo último, porque todo está calculado desde la semilla.
+- **Tiempos del modo automático:** 2,6 s por paso normal; 4 s en cuartos y semifinales de la copa; 4,5 s en las semifinales del Trophy; 6 s en la jornada 14, la final de la copa, las finales de casa, la final del Trophy y cada tarjeta de campeón.
+- **Inicio** muestra el último paso jugado y, debajo, el detalle de la competición en curso (Liga con sus 4 niveles y los partidos del nivel elegido, Copa, Shields o Trophy). Se puede consultar cualquiera con el selector. Al terminar la temporada solo queda la lista de campeones.
+- **Tarjetas de campeón:** quedan completas en una pantalla. La copa y el Trophy llevan tarjeta completa. En la liga solo el nivel 1 lleva detalle y los otros tres niveles una versión corta; los 4 Shields van todos a la vez en versión corta. Cada tarjeta muestra los títulos del equipo en ese torneo, las finales perdidas (segundos puestos en liga), su título anterior, la racha, su campaña de la temporada y su historial en el torneo.
+
+### 10.3 Estadísticas
+
+- **Ficha de equipo:** nivel, casa, estadísticas acumuladas (títulos por competición, finales perdidas, mejor puesto, temporadas por nivel, ascensos y descensos, récord, penales, puntos), habilidades, Potencia, Moral, curva de Inversión y la evolución temporada a temporada.
+- **Gráficas de evolución:** ranking histórico (puesto entre los 32), puesto general en la liga (los 8 del nivel 1 ocupan del 1.º al 8.º, y así), ronda alcanzada en la Universal Cup, resultado en el Shield de su casa y ronda alcanzada en el Trophy. Los puntos de campeón se pintan en dorado y, en la liga, los ascensos en verde y los descensos en rojo.
+- **Enfrentamientos directos en la ficha:** selector de rival, rivales más frecuentes, marcador acumulado, victorias y empates, y la lista de todos los partidos.
+- **Datos:** pestañas **Ranking, Títulos, Récord, Casas, Historia, Temporada y Cara a cara**. Todas las tablas se ordenan tocando el encabezado de una columna (otro toque invierte el orden). Los filtros van en una sola línea: Todas y las casas (abreviadas Pri, Ver, Oto, Inv), más **Sin Shields** en Títulos, Récord y Cara a cara, que quita los Shields del cálculo. El filtro Sin Shields se comparte entre esas pestañas.
+- **Casas:** comparación de las cuatro casas (títulos, ranking histórico medio, puntos por equipo y temporada, victorias, goles, temporadas por nivel, ascensos y descensos) y la página de cada casa con sus 8 equipos y los campeones de su Shield.
+- **Cara a cara:** se eligen dos equipos y se ven todos sus partidos de todas las temporadas y competiciones, con el marcador acumulado y los cruces eliminatorios ganados. Sin selección muestra los duelos más repetidos. Cuenta cada partido de 90 minutos, también los de ida y vuelta; los penales no suman como victoria.
+
+## 11. Plan de trabajo
 
 0. **Diseño del torneo** (este documento).
 1. **Motor de partido** con generador aleatorio con semilla, calibrado contra los objetivos de la sección 6.
 2. **Competencias y temporada:** liga, Shields, Universal Cup, 4 Seasons Trophy y el orquestador de la temporada.
 3. **Evolución de equipos:** los tres factores y las simulaciones de calibración de 100 temporadas.
 4. **Datos semilla y persistencia.**
-5. **Interfaz de espectador:** panel, tablas, partido con relato, fichas de equipo, historia, rankings y controles de simulación.
+5. **Interfaz de espectador** (hecha, sección 10): panel, tablas, partido con relato, fichas de equipo, historia, rankings, estadísticas y controles de simulación.
 6. **Calidad y publicación** como PWA.
 
-## 11. Pendientes por confirmar
+## 12. Pendientes por confirmar
 
 | Tema | Estado |
 |---|---|
@@ -183,5 +209,7 @@ La diferencia entre puestos es mayor en los niveles altos: entre los primeros ha
 | Reparto de la moral por orden entre los 32 equipos (sección 5.2) | Confirmado. En la temporada 2 queda apretada porque la temporada 1 solo da 15 puntos |
 | Clasificación inicial de la pirámide (sección 9) | Confirmado: la temporada 1 (Shields y Trophy) |
 | Efectos de roja (−12 %) y penal (76 %) | Confirmado |
-| Shields a ida y vuelta, con localidad | Confirmado
-| Interfaz: pantallas y estilo | Sin hablar. El idioma de los textos es español, salvo los nombres en inglés ya acordados (casas y competencias) |
+| Shields a ida y vuelta, con localidad | Confirmado |
+| Interfaz: pantallas y estilo (sección 10) | Confirmado. Texto en español, casas en español en pantalla y competencias en inglés |
+| Colores de los equipos (sección 4) | Confirmado |
+| Instalación como PWA, persistencia en IndexedDB y simulación en Web Worker | Pendiente. Hoy la partida se guarda en `localStorage` |
