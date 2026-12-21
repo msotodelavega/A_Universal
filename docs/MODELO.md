@@ -28,7 +28,7 @@ Fecha de esta versión: 2026-12-21.
 | **Spring / Summer / Autumn / Winter Shield** | Un torneo por casa | 2 grupos de 4, sorteados por parejas de ranking cada temporada (ver abajo), todos contra todos a ida y vuelta (12 partidos por grupo). Pasa el primero de cada grupo y los dos juegan la final de casa a ida y vuelta | 26 por casa, 104 en total |
 | **Universal Cup** | Eliminatoria de los 32 equipos | Todos entran en la primera ronda, sorteo puro, ida y vuelta | 62 |
 | **4 Seasons Trophy** | Los 4 campeones de Shield | Semifinales y final, cruces sorteados. Partido único en campo neutral | 3 |
-| **Supercopa** (motor v2, desde la temporada 2) | Campeón de la liga contra campeón de la Universal Cup | Partido único en campo neutral, al final de la temporada. Si el mismo equipo gana liga y copa, juega contra el subcampeón de la liga. Título de honor: no da puntos de ranking ni de temporada | 1 |
+| **Supercopa** (motor v2, desde la temporada 2) | Campeón de la liga contra campeón de la Universal Cup | Partido único en campo neutral, al final de la temporada. Si el mismo equipo gana liga y copa, juega contra el subcampeón de la liga. Da un bono pequeño: **3 puntos de temporada al campeón** y ninguno al finalista (ver sección 8) | 1 |
 
 **Total: 394 partidos por temporada** (liga 224, Shields 104, Universal Cup 62, Trophy 3 y Supercopa 1; con el motor v1 son 393, sin Supercopa). El Excel de Fed jugaba unos 390.
 
@@ -146,6 +146,7 @@ El costo de simular no condiciona ninguna decisión del modelo.
 | Universal Cup | 30 | Campeón 30, finalista 22, semifinalista 16, cuartos 10, octavos 4, primera ronda 0 |
 | Shield | 10 | Campeón 10, finalista 7, 2.º de grupo 4, 3.º de grupo 2, 4.º de grupo 0 |
 | 4 Seasons Trophy | 5 | Campeón 5, finalista 3, semifinalista 2, sin clasificar 0 |
+| Supercopa (motor v2) | 3 (bono) | Campeón 3, finalista 0. Es un bono sobre la suma de las cuatro competencias, así que una temporada perfecta suma 103 con el motor v2 |
 
 La liga sigue siendo la competencia con más peso, pero la Universal Cup vale lo suficiente para que una hazaña desde abajo se note: un equipo que termina 4.º del nivel 4 y gana la copa suma 34 puntos, igual que el 5.º del nivel 1 y más que el 6.º al 8.º con la liga sola. Un campeón del nivel 4 que gana la copa suma 37, igual que el 4.º del nivel 1. Entre los equipos del nivel 1, la liga separa 1,15 veces más que todas las copas juntas. En el total de los 32 equipos, la liga explica el 76 % de la variación, la Universal Cup el 19 %, el Shield el 4 % y el Trophy menos del 1 %. Un semifinalista de la Universal Cup suma 16, como el 7.º del nivel 2 en la liga.
 
@@ -233,5 +234,5 @@ Menú inferior: **Inicio, Liga, Copas, Equipos, Datos y Ajustes**. Al abrir un p
 | Colores de los equipos (sección 4) | Confirmado |
 | Instalación como PWA, persistencia en IndexedDB y simulación en Web Worker | Hecho. `npm run build:app` genera `dist/universal.html` (archivo único, sin instalación) y `dist/app/` (PWA: manifest, service worker, íconos). La PWA solo se instala servida por http/https. La partida se guarda en IndexedDB (migra desde `localStorage`) y la simulación corre en un Web Worker (con respaldo en el hilo principal) |
 | Shields por parejas de ranking, historia de finales y versiones del motor | Hecho (secciones 3, 10 y 10.4). Sin partidos de promoción (confirmado) |
-| Supercopa al final de la temporada | Hecho (sección 3). Sin puntos de ranking; sumada en Títulos (columna SUPC), ficha, Casas, Finales, Historia, Marcas y Cara a cara |
+| Supercopa al final de la temporada | Hecho (sección 3). Campeón +3 puntos, finalista 0 (confirmado); sumada en Títulos (columna SUPC), ficha, Casas, Finales, Historia, Marcas y Cara a cara |
 | Ver temporadas pasadas en detalle y marcas del universo | Hecho. Selector de temporada en Liga, Copas y ficha del equipo; pestaña Datos › Marcas (goleadas, rachas, mejores campañas) |

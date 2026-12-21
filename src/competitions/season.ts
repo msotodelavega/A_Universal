@@ -1,7 +1,7 @@
 import type { EngineParams, MatchTeam, Skills } from "../engine/index";
 import { RULES } from "../engine/params";
 import { playSupercup, type SupercupResult } from "./supercup";
-import { CUP_CHAMPION_POINTS, CUP_POINTS, SHIELD_POINTS, TROPHY_POINTS, historicalRanking, leaguePoints, moraleFromPoints } from "./points";
+import { CUP_CHAMPION_POINTS, CUP_POINTS, SHIELD_POINTS, SUPERCUP_POINTS, TROPHY_POINTS, historicalRanking, leaguePoints, moraleFromPoints } from "./points";
 import { playCup, type CupResult } from "./cup";
 import { playLeague, type LeagueResult } from "./league";
 import { applyPromotions, initialTiers } from "./promotion";
@@ -30,6 +30,8 @@ export interface TeamSeasonPoints {
   cup: number;
   shield: number;
   trophy: number;
+  /** Solo existe para el campeón de la Supercopa (motor v2). */
+  supercup?: number;
   total: number;
 }
 
@@ -113,12 +115,13 @@ export function playSeason(input: SeasonInput): SeasonResult {
       const top = league.tables[0] as { team: string }[];
       supercup = playSupercup(ctx, (top[0] as { team: string }).team, cup.champion, (top[1] as { team: string }).team);
       matchCount += 1;
+      at(supercup.champion).supercup = SUPERCUP_POINTS.champion;
     }
   }
 
   for (const id of allIds) {
     const p = at(id);
-    p.total = p.league + p.cup + p.shield + p.trophy;
+    p.total = p.league + p.cup + p.shield + p.trophy + (p.supercup ?? 0);
   }
   const result: SeasonResult = { season: input.season, shields, trophy, league, cup, tiers, nextTiers, points, matchCount };
   if (supercup) result.supercup = supercup;

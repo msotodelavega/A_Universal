@@ -137,6 +137,16 @@ describe("temporada", () => {
     expect(sc?.opponent).not.toBe(sc?.leagueChampion);
   });
 
+  it("el campeón de la Supercopa suma 3 puntos y el finalista ninguno", () => {
+    const sc = s2.supercup as { champion: string; finalist: string };
+    const pw = s2.points[sc.champion] as { league: number; cup: number; shield: number; trophy: number; supercup?: number; total: number };
+    expect(pw.supercup).toBe(3);
+    expect(pw.total).toBe(pw.league + pw.cup + pw.shield + pw.trophy + 3);
+    expect((s2.points[sc.finalist] as { supercup?: number }).supercup).toBeUndefined();
+    const others = Object.entries(s2.points).filter(([id]) => id !== sc.champion);
+    expect(others.every(([, p]) => (p as { supercup?: number }).supercup === undefined)).toBe(true);
+  });
+
   it("la temporada 1 no tiene Supercopa", () => {
     expect(s1.supercup).toBeUndefined();
   });

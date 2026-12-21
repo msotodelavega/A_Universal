@@ -18,6 +18,9 @@ export const SHIELD_POINTS = { champion: 10, finalist: 7, groupSecond: 4, groupT
 /** Puntos del 4 Seasons Trophy. */
 export const TROPHY_POINTS = { champion: 5, finalist: 3, semifinalist: 2 };
 
+/** Puntos de la Supercopa (motor v2): solo el campeón suma; el finalista no. */
+export const SUPERCUP_POINTS = { champion: 3 };
+
 export function leaguePoints(tier: number, position: number): number {
   return LEAGUE_POINTS[tier - 1]?.[position - 1] ?? 0;
 }
