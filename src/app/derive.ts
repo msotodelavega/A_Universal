@@ -77,6 +77,7 @@ export const houseStyle = (id: string): { borderLeft: string; paddingLeft: numbe
 });
 
 /* ---------- Estadísticas acumuladas ---------- */
+export type CompKey = "league" | "cup" | "shield" | "trophy";
 export interface Record5 { pj: number; g: number; e: number; p: number; gf: number; gc: number }
 export interface TeamStats {
   id: string;
@@ -91,15 +92,18 @@ export interface TeamStats {
   relegations: number;
   bestLeague: { tier: number; pos: number } | null;
   rec: Record5;
+  /** Récord separado por competición. */
+  recBy: Record<CompKey, Record5>;
   pens: { w: number; l: number };
   history: Array<{ season: number; tier: number | null; pos: number | null; points: number; cup: number | null; shield: number; trophy: number; rank: number; next: number | null }>;
 }
 
+const z5 = (): Record5 => ({ pj: 0, g: 0, e: 0, p: 0, gf: 0, gc: 0 });
 const blank = (id: string): TeamStats => ({
   id, seasons: 0, pts: 0, bestPts: 0,
   titles: { league: 0, tier2: 0, tier3: 0, tier4: 0, cup: 0, shield: 0, trophy: 0 },
   finals: { cup: 0, shield: 0, trophy: 0 }, tierSeasons: [0, 0, 0, 0], promotions: 0, relegations: 0,
-  bestLeague: null, rec: { pj: 0, g: 0, e: 0, p: 0, gf: 0, gc: 0 }, pens: { w: 0, l: 0 }, history: [],
+  bestLeague: null, rec: { pj: 0, g: 0, e: 0, p: 0, gf: 0, gc: 0 }, recBy: { league: z5(), cup: z5(), shield: z5(), trophy: z5() }, pens: { w: 0, l: 0 }, history: [],
 });
 
 export const totalTitles = (s: TeamStats): number => s.titles.league + s.titles.cup + s.titles.shield + s.titles.trophy;
@@ -108,14 +112,16 @@ export const totalTitles = (s: TeamStats): number => s.titles.league + s.titles.
 export function allStats(game: Game): Map<string, TeamStats> {
   const out = new Map<string, TeamStats>(TEAMS.map((t) => [t.name, blank(t.name)]));
   const S = (id: string): TeamStats => out.get(id) as TeamStats;
-  const play = (home: string, away: string, gh: number, ga: number): void => {
+  const play = (home: string, away: string, gh: number, ga: number, comp: CompKey): void => {
     for (const [id, f, c] of [[home, gh, ga], [away, ga, gh]] as const) {
-      const r = S(id).rec; r.pj++; r.gf += f; r.gc += c;
-      if (f > c) r.g++; else if (f < c) r.p++; else r.e++;
+      for (const r of [S(id).rec, S(id).recBy[comp]]) {
+        r.pj++; r.gf += f; r.gc += c;
+        if (f > c) r.g++; else if (f < c) r.p++; else r.e++;
+      }
     }
   };
-  const tie = (t: TieRecord): void => {
-    t.legs.forEach((l, k) => (k === 0 ? play(t.a, t.b, l[0], l[1]) : play(t.b, t.a, l[1], l[0])));
+  const tie = (t: TieRecord, comp: CompKey): void => {
+    t.legs.forEach((l, k) => (k === 0 ? play(t.a, t.b, l[0], l[1], comp) : play(t.b, t.a, l[1], l[0], comp)));
     if (t.decidedBy === "penalties") { S(t.winner).pens.w++; S(t.loser).pens.l++; }
   };
   let prevTier: Record<string, number> | null = null;
@@ -123,13 +129,13 @@ export function allStats(game: Game): Map<string, TeamStats> {
     const r = view.snap.result;
     const closed = view !== game.current || game.finished;
     const shown = <T extends MatchRecord | TieRecord>(x: T): boolean => game.revealed(view, x);
-    for (const m of r.league?.matches ?? []) if (shown(m)) play(m.home, m.away, m.goals[0], m.goals[1]);
-    for (const t of r.cup?.ties ?? []) if (shown(t)) { tie(t); if (t.stage === "Final") { S(t.winner).titles.cup++; S(t.loser).finals.cup++; } }
+    for (const m of r.league?.matches ?? []) if (shown(m)) play(m.home, m.away, m.goals[0], m.goals[1], "league");
+    for (const t of r.cup?.ties ?? []) if (shown(t)) { tie(t, "cup"); if (t.stage === "Final") { S(t.winner).titles.cup++; S(t.loser).finals.cup++; } }
     for (const s of r.shields) {
-      for (const m of s.matches) if (shown(m)) play(m.home, m.away, m.goals[0], m.goals[1]);
-      if (shown(s.final)) { tie(s.final); S(s.final.winner).titles.shield++; S(s.final.loser).finals.shield++; }
+      for (const m of s.matches) if (shown(m)) play(m.home, m.away, m.goals[0], m.goals[1], "shield");
+      if (shown(s.final)) { tie(s.final, "shield"); S(s.final.winner).titles.shield++; S(s.final.loser).finals.shield++; }
     }
-    for (const t of r.trophy.ties) if (shown(t)) { tie(t); if (t.stage === "Final") { S(t.winner).titles.trophy++; S(t.loser).finals.trophy++; } }
+    for (const t of r.trophy.ties) if (shown(t)) { tie(t, "trophy"); if (t.stage === "Final") { S(t.winner).titles.trophy++; S(t.loser).finals.trophy++; } }
     if (!closed) continue;
     const tierNow: Record<string, number> = {};
     r.tiers.forEach((ids, ti) => ids.forEach((id) => { tierNow[id] = ti + 1; }));
