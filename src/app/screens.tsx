@@ -31,9 +31,9 @@ export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
         {game.finished ? (
           <button className="btn" onClick={() => game.nextSeason()}>Empezar la temporada {game.seasonNumber + 1}</button>
         ) : (<>
-          <button className="btn" disabled={game.auto} onClick={() => game.advance()}>Siguiente paso</button>
-          <button className={`btn ${game.auto ? "" : "ghost"}`} onClick={() => game.setAuto(!game.auto)}>{game.auto ? "⏸ Pausar" : "▶ Paso a paso automático"}</button>
-          <button className="btn ghost" onClick={() => game.finishSeason()}>Terminar temporada</button>
+          <button className="btn" title="Simular el siguiente paso" disabled={game.auto} onClick={() => game.advance()}>Siguiente</button>
+          <button className={`btn ${game.auto ? "" : "ghost"}`} onClick={() => game.setAuto(!game.auto)}>{game.auto ? "⏸ Pausar" : "▶ Automático"}</button>
+          <button className="btn ghost" title="Terminar la temporada" onClick={() => game.finishSeason()}>Terminar</button>
         </>)}
       </div>
       {!v.hasLeague && <p className="help">La temporada 1 es la fundacional: solo se juegan los Shields y el 4 Seasons Trophy. Con sus resultados se arma la pirámide de la Universal League, que empieza en la temporada 2.</p>}
