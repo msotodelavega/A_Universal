@@ -212,4 +212,5 @@ Menú inferior: **Inicio, Liga, Copas, Equipos, Datos y Ajustes**. Al abrir un p
 | Shields a ida y vuelta, con localidad | Confirmado |
 | Interfaz: pantallas y estilo (sección 10) | Confirmado. Texto en español, casas en español en pantalla y competencias en inglés |
 | Colores de los equipos (sección 4) | Confirmado |
-| Instalación como PWA, persistencia en IndexedDB y simulación en Web Worker | Pendiente. Hoy la partida se guarda en `localStorage` |
+| Instalación como PWA, persistencia en IndexedDB y simulación en Web Worker | Hecho. `npm run build:app` genera `dist/universal.html` (archivo único, sin instalación) y `dist/app/` (PWA: manifest, service worker, íconos). La PWA solo se instala servida por http/https. La partida se guarda en IndexedDB (migra desde `localStorage`) y la simulación corre en un Web Worker (con respaldo en el hilo principal) |
+| Ver temporadas pasadas en detalle y marcas del universo | Hecho. Selector de temporada en Liga, Copas y ficha del equipo; pestaña Datos › Marcas (goleadas, rachas, mejores campañas) |

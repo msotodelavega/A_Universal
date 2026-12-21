@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { MatchRecord, TieRecord } from "../competitions/types";
+import type { Game } from "./game";
 import { HOUSE_COLOR, houseName, TEAM_BY_ID, houseOf, isTie, stageName, competitionName } from "./derive";
 
 export type Open = (item: MatchRecord | TieRecord) => void;
@@ -54,6 +55,21 @@ export function HouseLegend(): ReactNode {
   return (
     <div className="legend" style={{ display: "flex", gap: 14, flexWrap: "wrap", margin: "10px 0" }}>
       {Object.entries(HOUSE_COLOR).map(([h, c]) => (<span key={h}><b className="hm" style={{ color: c }}>{houseName(h).charAt(0)}</b> {houseName(h)}</span>))}
+    </div>
+  );
+}
+
+/** Selector de la temporada que se mira en Liga, Copas y fichas. */
+export function SeasonPicker({ game }: { game: Game }): ReactNode {
+  if (game.seasons.length < 2) return null;
+  const cur = game.viewIndex ?? game.seasons.length - 1;
+  return (
+    <div style={{ margin: "6px 0" }}>
+      <select value={cur} onChange={(e) => game.setView(Number(e.target.value))} aria-label="Temporada">
+        {game.seasons.map((v, i) => i).reverse().map((i) => (
+          <option key={i} value={i}>Temporada {i + 1}{i === game.seasons.length - 1 ? " (actual)" : ""}</option>
+        ))}
+      </select>
     </div>
   );
 }

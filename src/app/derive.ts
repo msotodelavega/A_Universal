@@ -109,7 +109,15 @@ const blank = (id: string): TeamStats => ({
 export const totalTitles = (s: TeamStats): number => s.titles.league + s.titles.cup + s.titles.shield + s.titles.trophy;
 
 /** Estadísticas de todos los equipos, sumando lo jugado hasta ahora en todas las temporadas. */
+const statsCache = new WeakMap<Game, { v: number; out: Map<string, TeamStats> }>();
 export function allStats(game: Game): Map<string, TeamStats> {
+  const c = statsCache.get(game);
+  if (c && c.v === game.version) return c.out;
+  const out = computeStats(game);
+  statsCache.set(game, { v: game.version, out });
+  return out;
+}
+function computeStats(game: Game): Map<string, TeamStats> {
   const out = new Map<string, TeamStats>(TEAMS.map((t) => [t.name, blank(t.name)]));
   const S = (id: string): TeamStats => out.get(id) as TeamStats;
   const play = (home: string, away: string, gh: number, ga: number, comp: CompKey): void => {
@@ -263,7 +271,15 @@ export interface Meeting { season: number; item: MatchRecord | TieRecord; stepIn
 export const pairKey = (a: string, b: string): string => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
 /** Todos los enfrentamientos jugados entre cada pareja de equipos. Los goles van en el orden alfabético de la pareja. */
+const meetCache = new WeakMap<Game, { v: number; out: Map<string, Meeting[]> }>();
 export function meetings(game: Game): Map<string, Meeting[]> {
+  const c = meetCache.get(game);
+  if (c && c.v === game.version) return c.out;
+  const out = computeMeetings(game);
+  meetCache.set(game, { v: game.version, out });
+  return out;
+}
+function computeMeetings(game: Game): Map<string, Meeting[]> {
   const out = new Map<string, Meeting[]>();
   const add = (view: SeasonView, item: MatchRecord | TieRecord): void => {
     if (!game.revealed(view, item)) return;
@@ -287,3 +303,103 @@ export function meetings(game: Game): Map<string, Meeting[]> {
   for (const list of out.values()) list.sort((x, y) => x.season - y.season || x.stepIndex - y.stepIndex);
   return out;
 }
+
+/* ---------- Marcas del universo ---------- */
+export interface GameRow { season: number; item: MatchRecord | TieRecord; home: string; away: string; gh: number; ga: number; seq: number }
+export interface Streak { team: string; length: number; from: number; to: number }
+export interface Marks {
+  biggestWins: GameRow[];
+  mostGoals: GameRow[];
+  unbeaten: Streak[];
+  wins: Streak[];
+  losses: Streak[];
+  titleStreaks: Array<{ label: string; best: Streak | null }>;
+  bestLeague: Array<{ team: string; season: number; pts: number; tier: number }>;
+  bestSeasons: Array<{ team: string; season: number; pts: number }>;
+}
+
+const marksCache = new WeakMap<Game, { v: number; ns: boolean; out: Marks }>();
+export function marks(game: Game, noShield: boolean): Marks {
+  const c = marksCache.get(game);
+  if (c && c.v === game.version && c.ns === noShield) return c.out;
+  const out = computeMarks(game, noShield);
+  marksCache.set(game, { v: game.version, ns: noShield, out });
+  return out;
+}
+
+function computeMarks(game: Game, noShield: boolean): Marks {
+  const rows: GameRow[] = [];
+  const perTeam = new Map<string, Array<{ seq: number; gf: number; gc: number; season: number }>>();
+  const push = (team: string, seq: number, gf: number, gc: number, season: number): void => {
+    const l = perTeam.get(team) ?? []; l.push({ seq, gf, gc, season }); perTeam.set(team, l);
+  };
+  const addGame = (season: number, item: MatchRecord | TieRecord, home: string, away: string, gh: number, ga: number, seq: number): void => {
+    rows.push({ season, item, home, away, gh, ga, seq });
+    push(home, seq, gh, ga, season); push(away, seq, ga, gh, season);
+  };
+  for (const view of game.seasons) {
+    const r = view.snap.result;
+    const seqOf = (item: MatchRecord | TieRecord, leg: number): number => season0(r.season) + (view.stepOf.get(item) ?? 0) * 4 + leg;
+    const m = (x: MatchRecord): void => { if (game.revealed(view, x)) addGame(r.season, x, x.home, x.away, x.goals[0], x.goals[1], seqOf(x, 0)); };
+    const t = (x: TieRecord): void => {
+      if (!game.revealed(view, x)) return;
+      x.legs.forEach((l, k) => (k === 0 ? addGame(r.season, x, x.a, x.b, l[0], l[1], seqOf(x, 0)) : addGame(r.season, x, x.b, x.a, l[1], l[0], seqOf(x, 1))));
+    };
+    r.league?.matches.forEach(m);
+    r.cup?.ties.forEach(t);
+    if (!noShield) for (const s of r.shields) { s.matches.forEach(m); t(s.final); }
+    r.trophy.ties.forEach(t);
+  }
+  const top = (list: GameRow[], f: (g: GameRow) => number): GameRow[] => [...list].sort((a, b) => f(b) - f(a) || a.season - b.season).slice(0, 5);
+  const streaks = (ok: (g: { gf: number; gc: number }) => boolean): Streak[] => {
+    const out: Streak[] = [];
+    for (const [team, list] of perTeam) {
+      list.sort((a, b) => a.seq - b.seq);
+      let len = 0, from = 0, best: Streak | null = null;
+      for (const g of list) {
+        if (ok(g)) { if (len === 0) from = g.season; len++; if (!best || len > best.length) best = { team, length: len, from, to: g.season }; } else len = 0;
+      }
+      if (best) out.push(best);
+    }
+    return out.sort((a, b) => b.length - a.length || a.from - b.from).slice(0, 5);
+  };
+  // Títulos seguidos por competición.
+  const finishedSeasons = game.seasons.filter((v) => v !== game.current || game.finished);
+  const longest = (pick: (r: SeasonView["snap"]["result"]) => string | null | undefined): Streak | null => {
+    const st: { cur: Streak | null; best: Streak | null } = { cur: null, best: null };
+    for (const v of finishedSeasons) {
+      const r = v.snap.result;
+      const w = pick(r);
+      if (!w) { st.cur = null; continue; }
+      const p = st.cur;
+      const next: Streak = p && p.team === w ? { team: w, length: p.length + 1, from: p.from, to: r.season } : { team: w, length: 1, from: r.season, to: r.season };
+      st.cur = next;
+      if (!st.best || next.length > st.best.length) st.best = next;
+    }
+    return st.best;
+  };
+  const titleStreaks: Marks["titleStreaks"] = [
+    { label: "Liga · nivel 1", best: longest((r) => (r.league ? (r.league.tables[0] as TableRow[])[0]?.team : null)) },
+    { label: "Universal Cup", best: longest((r) => r.cup?.champion) },
+    { label: "4 Seasons Trophy", best: longest((r) => r.trophy.champion) },
+  ];
+  if (!noShield) for (const h of ["Spring", "Summer", "Autumn", "Winter"]) titleStreaks.push({ label: `Shield de ${houseName(h)}`, best: longest((r) => r.shields.find((s) => s.house === h)?.champion) });
+  const bestLeague: Marks["bestLeague"] = [];
+  const bestSeasons: Marks["bestSeasons"] = [];
+  for (const v of finishedSeasons) {
+    const r = v.snap.result;
+    (r.league?.tables[0] as TableRow[] | undefined)?.forEach((row) => bestLeague.push({ team: row.team, season: r.season, pts: row.pts, tier: 1 }));
+    for (const [team, p] of Object.entries(r.points)) bestSeasons.push({ team, season: r.season, pts: p.total });
+  }
+  return {
+    biggestWins: top(rows, (g) => Math.abs(g.gh - g.ga) * 100 + Math.max(g.gh, g.ga)),
+    mostGoals: top(rows, (g) => g.gh + g.ga),
+    unbeaten: streaks((g) => g.gf >= g.gc),
+    wins: streaks((g) => g.gf > g.gc),
+    losses: streaks((g) => g.gf < g.gc),
+    titleStreaks,
+    bestLeague: bestLeague.sort((a, b) => b.pts - a.pts || a.season - b.season).slice(0, 5),
+    bestSeasons: bestSeasons.sort((a, b) => b.pts - a.pts || a.season - b.season).slice(0, 5),
+  };
+}
+const season0 = (season: number): number => season * 100000;

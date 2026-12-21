@@ -12,9 +12,13 @@ export function App(): ReactNode {
   const [team, setTeam] = useState<string | null>(null);
   const openTeam = (id: string) => { setMatch(null); setTeam(id || null); setTab("equipos"); window.scrollTo(0, 0); };
   const openMatch = (m: MatchRecord | TieRecord) => { setMatch(m); window.scrollTo(0, 0); };
+  if (!game.ready) {
+    return (<div className="app"><h1>Universal</h1><div className="big">Cargando…</div>{game.busy && game.busy.total > 1 && <div className="sub">Temporada {game.busy.done} de {game.busy.total}</div>}</div>);
+  }
   const p = { game, onOpen: openMatch, onTeam: openTeam, go: (t: string) => { setMatch(null); setTab(t); } };
   return (
     <div className="app">
+      {game.busy && <div className="busy">Simulando temporada {game.busy.done} de {game.busy.total}…</div>}
       {match ? <MatchScreen game={game} item={match} onTeam={openTeam} onClose={() => setMatch(null)} /> : (
         <>
           {tab === "inicio" && <Home {...p} />}

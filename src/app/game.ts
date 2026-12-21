@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from "react";
 import { UniverseSim, type UniverseSnapshot } from "../evolution/universe";
 import type { MatchRecord, TieRecord } from "../competitions/types";
+import { createHost, type SimHost } from "./host";
+import { loadSave, writeSave, type Save } from "./storage";
 
 /** Un paso de la temporada: una jornada, una ronda o una fase. */
 export type CardKind = "league" | "cup" | "shield" | "trophy";
@@ -68,45 +70,64 @@ function buildView(snap: UniverseSnapshot): SeasonView {
   return { snap, steps, stepOf, hasLeague };
 }
 
-interface Save { seed: string; seasons: number; done: number }
-const KEY = "universal-save-v1";
-
 /** Estado de la partida. Todo sale de la semilla, así que guardar la semilla y el avance basta. */
 export class Game {
   seasons: SeasonView[] = [];
   done = 0;
-  private sim: UniverseSim;
+  seed = "";
+  /** La partida ya está cargada y se puede usar. */
+  ready = false;
+  /** Temporadas que se están simulando en segundo plano (en un Web Worker cuando hay). */
+  busy: { done: number; total: number } | null = null;
+  /** Temporada que se está mirando en Liga, Copas y fichas; null = la actual. */
+  viewIndex: number | null = null;
+  private host: SimHost = createHost();
   private listeners = new Set<() => void>();
   version = 0;
   /** Reproducción automática: avanza un paso cada cierto tiempo. */
   auto = false;
   private timer: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(readonly seed: string, seasonsPlayed = 1, done = 0) {
-    this.sim = new UniverseSim(seed);
-    for (let i = 0; i < seasonsPlayed; i++) this.seasons.push(buildView(this.sim.next()));
-    this.done = Math.min(done, this.current.steps.length);
-  }
-
   static newSeed(): string {
     return Math.random().toString(36).slice(2, 8);
   }
 
-  static load(): Game {
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) {
-        const s = JSON.parse(raw) as Save;
-        return new Game(s.seed, s.seasons, s.done);
-      }
-    } catch { /* partida corrupta: se empieza otra */ }
-    return new Game(Game.newSeed());
+  /** Carga la partida guardada, o empieza una nueva. */
+  async init(): Promise<void> {
+    const s = await loadSave();
+    if (s) this.boot(s.seed, s.seasons, s.done); else this.boot(Game.newSeed(), 1, 0);
+  }
+
+  /** Arranca el universo y simula las `count` temporadas que ya llevaba la partida. */
+  private boot(seed: string, count: number, done: number): void {
+    this.setAuto(false);
+    this.seed = seed; this.seasons = []; this.done = 0; this.viewIndex = null; this.ready = false;
+    this.busy = { done: 0, total: count };
+    const views: SeasonView[] = [];
+    this.host.start(seed, count, (snap) => {
+      views.push(buildView(snap));
+      this.busy = { done: views.length, total: count };
+      this.notify();
+    }, () => {
+      this.seasons = views;
+      this.done = Math.min(Math.max(0, done), this.current.steps.length);
+      this.ready = true; this.busy = null;
+      this.commit();
+    });
+    this.notify();
   }
 
   get current(): SeasonView { return this.seasons[this.seasons.length - 1] as SeasonView; }
   get seasonNumber(): number { return this.seasons.length; }
   get finished(): boolean { return this.done >= this.current.steps.length; }
   get progress(): number { return this.done / this.current.steps.length; }
+
+  /** Temporada que se está mirando. */
+  get viewing(): SeasonView { return this.viewIndex === null ? this.current : (this.seasons[this.viewIndex] ?? this.current); }
+  setView(i: number | null): void { this.viewIndex = i === null || i >= this.seasons.length - 1 ? null : i; this.notify(); }
+  /** Pasos jugados de una temporada: las anteriores están completas. */
+  doneIn(view: SeasonView): number { return view === this.current ? this.done : view.steps.length; }
+  finishedIn(view: SeasonView): boolean { return this.doneIn(view) >= view.steps.length; }
 
   /** Espera antes del siguiente paso: más larga en las rondas decisivas y al cerrar cada competición. */
   private dwell(): number {
@@ -139,28 +160,26 @@ export class Game {
   /** Retrocede un paso de la temporada actual. */
   back(): void { this.setAuto(false); this.done = Math.max(0, this.done - 1); this.commit(); }
   finishSeason(): void { this.setAuto(false); this.advance(this.current.steps.length); }
-  nextSeason(): void {
+  nextSeason(): void { if (this.finished) this.more(1); }
+  /** Juega varias temporadas completas de una vez, en segundo plano. */
+  playSeasons(n: number): void { this.more(n); }
+  private more(n: number): void {
     this.setAuto(false);
-    if (!this.finished) return;
-    this.seasons.push(buildView(this.sim.next()));
-    this.done = 0;
-    this.commit();
+    if (this.busy || !this.ready || n < 1) return;
+    this.done = this.current.steps.length; this.viewIndex = null;
+    const views: SeasonView[] = [];
+    this.busy = { done: 0, total: n };
+    this.notify();
+    this.host.more(n, (snap) => {
+      views.push(buildView(snap));
+      this.busy = { done: views.length, total: n };
+      this.notify();
+    }, () => {
+      this.seasons.push(...views); this.done = 0; this.busy = null;
+      this.commit();
+    });
   }
-  /** Juega varias temporadas completas de una vez. */
-  playSeasons(n: number): void {
-    this.setAuto(false);
-    for (let i = 0; i < n; i++) {
-      this.finishSeason();
-      this.nextSeason();
-    }
-    this.commit();
-  }
-  restart(seed = Game.newSeed()): void {
-    this.setAuto(false);
-    const g = new Game(seed);
-    this.seasons = g.seasons; this.sim = g.sim; this.done = 0; (this as { seed: string }).seed = seed;
-    this.commit();
-  }
+  restart(seed = Game.newSeed()): void { this.boot(seed, 1, 0); }
 
   /** ¿Este partido o cruce ya se jugó, en la temporada indicada? */
   revealed(view: SeasonView, item: MatchRecord | TieRecord): boolean {
@@ -170,24 +189,24 @@ export class Game {
 
   export(): string { return JSON.stringify({ seed: this.seed, seasons: this.seasons.length, done: this.done } satisfies Save); }
   import(text: string): void {
-    this.setAuto(false);
     const s = JSON.parse(text) as Save;
     if (typeof s.seed !== "string" || !(s.seasons >= 1)) throw new Error("Archivo no válido");
-    const g = new Game(s.seed, s.seasons, s.done);
-    this.seasons = g.seasons; this.sim = g.sim; this.done = g.done; (this as { seed: string }).seed = s.seed;
-    this.commit();
+    this.boot(s.seed, s.seasons, s.done);
   }
 
   subscribe = (fn: () => void): (() => void) => { this.listeners.add(fn); return () => this.listeners.delete(fn); };
   getVersion = (): number => this.version;
-  private commit(): void {
+  private notify(): void {
     this.version++;
-    try { localStorage.setItem(KEY, this.export()); } catch { /* sin almacenamiento */ }
     this.listeners.forEach((f) => f());
+  }
+  private commit(): void {
+    if (this.ready) void writeSave({ seed: this.seed, seasons: this.seasons.length, done: this.done });
+    this.notify();
   }
 }
 
-export const game = Game.load();
+export const game = new Game();
 export function useGame(): Game {
   useSyncExternalStore(game.subscribe, game.getVersion);
   return game;

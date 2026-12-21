@@ -68,3 +68,4 @@ table{table-layout:auto}
 .back-btn{flex:0 0 38px;font-size:18px;line-height:1;padding:4px 0}
 .card.mini{padding:8px 12px;margin:6px 0}.miniRow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0}
 .chip.x{margin-left:auto;border-style:dashed}.chip{font-size:11.5px}
+.busy{position:sticky;top:0;z-index:6;margin:-17px -15px 8px;padding:6px 15px;background:var(--ink);color:#fff;font-size:12.5px}
