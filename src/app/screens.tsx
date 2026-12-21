@@ -6,8 +6,8 @@ import { TEAMS } from "../data/teams";
 import { UNIVERSE_TEAMS } from "../evolution/universe";
 import { powerAt } from "../evolution/inversion";
 import { Badge, HouseLegend, HouseMark, MatchRow, TeamName, Title, itemLabel, type Open, type OpenTeam } from "./components";
-import { HOUSES, houseName, HOUSE_COLOR, isTie, TEAM_BY_ID, allStats, groupTable, houseOf, houseTotals, leagueTable, standings, teamMatches, totalTitles, type TeamStats } from "./derive";
-import type { Game, SeasonView, Step } from "./game";
+import { HOUSES, houseName, championCards, HOUSE_COLOR, isTie, TEAM_BY_ID, allStats, groupTable, houseOf, houseTotals, leagueTable, standings, teamMatches, totalTitles, type TeamStats } from "./derive";
+import type { CardKind, Game, SeasonView, Step } from "./game";
 
 const SKILL_NAME = { por: "Portería", mar: "Marcación", pre: "Presión", cre: "Creación", def: "Definición" } as const;
 const pct = (x: number) => `${Math.round(x)}%`;
@@ -49,9 +49,10 @@ export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
         <div className="row"><span className="grow">4 Seasons Trophy</span><TeamName id={r.trophy.champion} onTeam={onTeam} /></div>
       </>)}
 
-      {!game.finished && <HomeDetail game={game} onOpen={onOpen} onTeam={onTeam} />}
+      {!game.finished && last?.card && <Champions game={game} kind={last.card} onOpen={onOpen} onTeam={onTeam} />}
+      {!game.finished && !last?.card && <HomeDetail game={game} onOpen={onOpen} onTeam={onTeam} />}
 
-      {!game.finished && last && lastItems.length > 0 && last.group !== "Universal Cup" && last.group !== "4 Seasons Trophy" && last.label !== "Finales de casa" && (<>
+      {!game.finished && last && lastItems.length > 0 && last.group !== "Universal Cup" && last.group !== "4 Seasons Trophy" && last.label !== "Finales de casa" && !last.card && (<>
         <h2>{last.group} · {last.label}</h2>
         {lastItems.map((m, i) => <MatchRow key={i} item={m} onOpen={onOpen} />)}
         {[...v.stepOf.values()].filter((s) => s === game.done - 1).length > 8 && <button className="back" onClick={() => go(last.group === "Universal League" ? "liga" : "copas")}>Ver todos →</button>}
@@ -79,6 +80,28 @@ function HomeDetail({ game, onOpen, onTeam }: D & { onTeam: OpenTeam }): ReactNo
     {cur === "cup" && <CupDetail game={game} onOpen={onOpen} />}
     {cur === "shield" && <ShieldDetail game={game} onOpen={onOpen} onTeam={onTeam} house={house} setHouse={setHouse} />}
     {cur === "trophy" && <TrophyDetail game={game} onOpen={onOpen} />}
+  </>);
+}
+
+function Champions({ game, kind, onOpen, onTeam }: { game: Game; kind: CardKind; onOpen: Open; onTeam: OpenTeam }): ReactNode {
+  const cards = championCards(game, kind);
+  const word = kind === "league" ? "en este nivel" : kind === "cup" ? "de la copa" : kind === "shield" ? "de su Shield" : "del Trophy";
+  return (<>
+    <h2>{cards.length > 1 ? "Campeones" : "Campeón"}</h2>
+    {cards.map((c) => (
+      <div className="card" key={c.heading}>
+        <div className="mute" style={{ fontSize: 12, letterSpacing: ".06em", textTransform: "uppercase" }}>{c.heading}</div>
+        <div className="big" style={{ margin: "6px 0 8px", fontSize: 22 }}><TeamName id={c.team} onTeam={onTeam} /></div>
+        <div className="kv"><span>Títulos {word}</span><b className="num">{c.titles}</b></div>
+        <div className="kv"><span>Título anterior</span><b>{c.since === null ? "Primer título" : c.since === 1 ? "La temporada pasada" : `Hace ${c.since} temporadas`}</b></div>
+        {c.streak > 1 && <div className="kv"><span>Racha</span><b className="num">{c.streak} títulos seguidos</b></div>}
+        {c.row && <div className="kv"><span>Campaña</span><b className="num">{c.row.pts} pts · {c.row.g}G {c.row.e}E {c.row.p}P · DG {c.row.dg > 0 ? "+" : ""}{c.row.dg}</b></div>}
+        {c.runnerUp && <div className="kv"><span>Subcampeón</span><span className="team" style={{ fontWeight: 600 }}><Badge id={c.runnerUp} />{c.runnerUp}</span></div>}
+        {c.previous && c.previous !== c.team && <div className="kv"><span>Campeón anterior</span><b>{c.previous}</b></div>}
+        <div className="kv"><span>Máximo campeón</span><b>{c.best.team} ({c.best.titles})</b></div>
+        {c.final && <MatchRow item={c.final} onOpen={onOpen} />}
+      </div>
+    ))}
   </>);
 }
 
@@ -112,7 +135,7 @@ export function League({ game, onOpen, onTeam }: P): ReactNode {
       {!game.finished && <p className="help">Termina la temporada para ver los 4 niveles iniciales.</p>}</section>);
   }
   const rows = leagueTable(game, v, tier);
-  const played = v.steps.slice(0, game.done).filter((x) => x.group === "Universal League").length;
+  const played = v.steps.slice(0, game.done).filter((x) => x.label.startsWith("Jornada")).length;
   const jornada = jr ?? Math.max(1, Math.min(14, played));
   const matches = (v.snap.result.league?.matches ?? []).filter((m) => m.stage === `N${tier + 1}-J${jornada}` && game.revealed(v, m));
   return (

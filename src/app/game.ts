@@ -3,9 +3,12 @@ import { UniverseSim, type UniverseSnapshot } from "../evolution/universe";
 import type { MatchRecord, TieRecord } from "../competitions/types";
 
 /** Un paso de la temporada: una jornada, una ronda o una fase. */
+export type CardKind = "league" | "cup" | "shield" | "trophy";
 export interface Step {
   label: string;
   group: string;
+  /** Paso de tarjetas de campeón de esa competición. */
+  card?: CardKind;
 }
 
 export interface SeasonView {
@@ -22,15 +25,15 @@ const CUP_LABEL: Record<string, string> = {
 const CUP_ORDER = ["R32", "R16", "QF", "SF", "Final"];
 
 /** Calendario: primero la liga, después la copa, luego las casas y el Trophy. */
-type Ev = { k: "L" | "C" | "S" | "SF" | "T" | "X"; i: number };
+type Ev = { k: "L" | "C" | "S" | "SF" | "T" | "LC" | "CC" | "SC" | "TC" | "X"; i: number };
 const CALENDAR: Ev[] = [
-  ...Array.from({ length: 14 }, (_, i) => ({ k: "L", i: i + 1 }) as Ev),
-  ...[0, 1, 2, 3, 4].map((i) => ({ k: "C", i }) as Ev),
-  ...[1, 2, 3, 4, 5, 6].map((i) => ({ k: "S", i }) as Ev),
-  { k: "SF", i: 0 }, { k: "T", i: 0 }, { k: "T", i: 1 }, { k: "X", i: 0 },
+  ...Array.from({ length: 14 }, (_, i) => ({ k: "L", i: i + 1 }) as Ev), { k: "LC", i: 0 },
+  ...[0, 1, 2, 3, 4].map((i) => ({ k: "C", i }) as Ev), { k: "CC", i: 0 },
+  ...[1, 2, 3, 4, 5, 6].map((i) => ({ k: "S", i }) as Ev), { k: "SF", i: 0 }, { k: "SC", i: 0 },
+  { k: "T", i: 0 }, { k: "T", i: 1 }, { k: "TC", i: 0 }, { k: "X", i: 0 },
 ];
 /** Calendario de la temporada 1: solo Shields y Trophy. */
-const CALENDAR_1: Ev[] = [1, 2, 3, 4, 5, 6].map((i) => ({ k: "S", i }) as Ev).concat([{ k: "SF", i: 0 }, { k: "T", i: 0 }, { k: "T", i: 1 }, { k: "X", i: 0 }]);
+const CALENDAR_1: Ev[] = CALENDAR.filter((e) => ["S", "SF", "SC", "T", "TC", "X"].includes(e.k));
 
 function evLabel(e: Ev): Step {
   switch (e.k) {
@@ -38,7 +41,11 @@ function evLabel(e: Ev): Step {
     case "C": return { label: CUP_LABEL[CUP_ORDER[e.i] as string] as string, group: "Universal Cup" };
     case "S": return { label: `Fecha ${e.i} de grupos`, group: "Shields" };
     case "SF": return { label: "Finales de casa", group: "Shields" };
-    case "X": return { label: "Cierre de temporada", group: "4 Seasons Trophy" };
+    case "X": return { label: "Resumen de la temporada", group: "4 Seasons Trophy" };
+    case "LC": return { label: "Campeones de la liga", group: "Universal League", card: "league" };
+    case "CC": return { label: "Campeón de la copa", group: "Universal Cup", card: "cup" };
+    case "SC": return { label: "Campeones de las casas", group: "Shields", card: "shield" };
+    case "TC": return { label: "Campeón del Trophy", group: "4 Seasons Trophy", card: "trophy" };
     default: return { label: e.i === 0 ? "Semifinales" : "Final", group: "4 Seasons Trophy" };
   }
 }
@@ -107,6 +114,7 @@ export class Game {
     const cur = steps[this.done - 1];
     const next = steps[this.done];
     if (!cur) return 2600;
+    if (cur.card) return 7000;
     if (!next || next.group !== cur.group) return 7000;
     if (cur.group === "Universal Cup" && ["Cuartos de final", "Semifinales", "Final"].includes(cur.label)) return 4500;
     if (cur.label === "Final" && cur.group === "4 Seasons Trophy") return 8000;

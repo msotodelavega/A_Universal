@@ -62,3 +62,5 @@ th:nth-child(n+3),td:nth-child(n+3){white-space:nowrap}
 .hm{font-size:11px;font-weight:700;margin:0 2px;line-height:1;opacity:.95}
 .tabs{scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{white-space:nowrap;flex:0 0 auto}
 table{table-layout:auto}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 14px 6px;margin:10px 0;background:#fff}
+.card .match{margin-top:6px}
