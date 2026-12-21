@@ -240,6 +240,7 @@ export function Teams({ game, onOpen, onTeam, selected }: P & { selected: string
       </svg>
       <div className="help">Temporadas {from} a {from + 11}. El punto es la actual.</div>
       <TeamCharts s={allStats(game).get(selected) as TeamStats} />
+      <TeamDuel key={selected} game={game} team={selected} onOpen={onOpen} />
       <TeamSeasons s={allStats(game).get(selected) as TeamStats} />
       <h2>Partidos de la temporada</h2>
       {mine.length ? mine.map((m, i) => (<div key={i}><div className="mute" style={{ fontSize: 12, marginTop: 6 }}>{itemLabel(m)}</div><MatchRow item={m} onOpen={onOpen} /></div>)) : <p className="help">Todavía no jugó.</p>}
@@ -249,13 +250,13 @@ export function Teams({ game, onOpen, onTeam, selected }: P & { selected: string
 
 /* ---------------- Datos: ranking, títulos, récord, casas, historia ---------------- */
 
-function HeadToHead({ game, duel, setDuel, onOpen }: { game: Game; duel: [string, string]; setDuel: (d: [string, string]) => void; onOpen: Open }): ReactNode {
+function HeadToHead({ game, duel, setDuel, onOpen, fixed }: { game: Game; duel: [string, string]; setDuel: (d: [string, string]) => void; onOpen: Open; fixed?: string }): ReactNode {
   const all = meetings(game);
   const names = TEAMS.map((t) => t.name).sort();
   const [a, b] = duel;
   const sel = (i: 0 | 1): ReactNode => (
     <select value={duel[i]} onChange={(e) => setDuel(i === 0 ? [e.target.value, b] : [a, e.target.value])}>
-      <option value="">{i === 0 ? "Equipo 1" : "Equipo 2"}</option>
+      <option value="">{fixed ? "Elige un rival" : i === 0 ? "Equipo 1" : "Equipo 2"}</option>
       {names.filter((n) => n !== duel[1 - i]).map((n) => <option key={n} value={n}>{n}</option>)}
     </select>
   );
@@ -266,9 +267,10 @@ function HeadToHead({ game, duel, setDuel, onOpen }: { game: Game; duel: [string
     for (const [x, y] of gamesOf(m)) { tot.n++; tot.ga += x; tot.gb += y; if (x > y) tot.w++; else if (x < y) tot.l++; else tot.e++; }
     if ("winner" in m.item) { if (m.item.winner === a) tot.tieA++; else tot.tieB++; }
   }
-  const top = [...all.entries()].map(([k, v]) => ({ k, n: v.reduce((acc, m) => acc + m.games.length, 0), v })).sort((x, y) => y.n - x.n).slice(0, 10);
+  const top = [...all.entries()].filter(([k]) => !fixed || k.split("|").includes(fixed)).map(([k, v]) => ({ k, n: v.reduce((acc, m) => acc + m.games.length, 0), v })).sort((x, y) => y.n - x.n).slice(0, fixed ? 6 : 10);
   return (<>
-    <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 8, alignItems: "center", margin: "8px 0" }}>{sel(0)}<span className="mute">vs</span>{sel(1)}</div>
+    {fixed ? <div style={{ margin: "8px 0" }}>{sel(1)}</div>
+      : <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 8, alignItems: "center", margin: "8px 0" }}>{sel(0)}<span className="mute">vs</span>{sel(1)}</div>}
     {a && b ? (list.length === 0 ? <p className="help">Todavía no se enfrentaron.</p> : (<>
       <div className="match" style={{ cursor: "default", marginTop: 6 }}>
         <div className="t"><Badge id={a} /><span>{a}</span></div>
@@ -283,12 +285,18 @@ function HeadToHead({ game, duel, setDuel, onOpen }: { game: Game; duel: [string
       <h2>Todos los partidos</h2>
       {[...list].reverse().map((m, i) => (<div key={i}><div className="mute" style={{ fontSize: 12, marginTop: 6 }}>Temporada {m.season} · {itemLabel(m.item)}</div><MatchRow item={m.item} onOpen={onOpen} /></div>))}
     </>)) : (<>
-      <h2>Duelos más repetidos</h2>
-      {top.map(({ k, n, v }) => { const [x, y] = k.split("|") as [string, string]; return (
+      <h2>{fixed ? "Rivales más frecuentes" : "Duelos más repetidos"}</h2>
+      {top.map(({ k, n }) => { const [x, y] = k.split("|") as [string, string]; return fixed ? (
+        <div className="row click" key={k} onClick={() => setDuel([fixed, x === fixed ? y : x])}><TeamName id={x === fixed ? y : x} /><span className="grow" /><b className="num">{n} partidos</b></div>) : (
         <div className="row click" key={k} onClick={() => setDuel([x, y])}><TeamName id={x} /><span className="mute">vs</span><TeamName id={y} /><span className="grow" /><b className="num">{n}</b></div>); })}
-      <p className="help">Elige dos equipos para ver todos sus partidos, o toca un duelo. Cuenta cada partido de 90 minutos, también los de ida y vuelta.</p>
+      <p className="help">{fixed ? "Elige un rival para ver todos sus partidos, o toca uno de la lista." : "Elige dos equipos para ver todos sus partidos, o toca un duelo."} Cuenta cada partido de 90 minutos, también los de ida y vuelta.</p>
     </>)}
   </>);
+}
+
+function TeamDuel({ game, team, onOpen }: { game: Game; team: string; onOpen: Open }): ReactNode {
+  const [d, setD] = useState<[string, string]>([team, ""]);
+  return (<><h2>Enfrentamientos directos</h2><HeadToHead game={game} duel={d} setDuel={(x) => setD([team, x[1]])} onOpen={onOpen} fixed={team} /></>);
 }
 
 function HouseFilter({ value, onChange, noShield, setNoShield }: { value: string; onChange: (h: string) => void; noShield?: boolean; setNoShield?: (v: boolean) => void }): ReactNode {
