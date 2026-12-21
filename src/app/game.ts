@@ -21,29 +21,43 @@ const CUP_LABEL: Record<string, string> = {
 };
 const CUP_ORDER = ["R32", "R16", "QF", "SF", "Final"];
 
+/** Calendario intercalado: las competiciones avanzan en paralelo, no una detrás de otra. */
+type Ev = { k: "L" | "C" | "S" | "SF" | "T"; i: number };
+const CALENDAR: Ev[] = [
+  { k: "L", i: 1 }, { k: "L", i: 2 }, { k: "L", i: 3 }, { k: "C", i: 0 }, { k: "L", i: 4 }, { k: "L", i: 5 }, { k: "S", i: 1 },
+  { k: "L", i: 6 }, { k: "C", i: 1 }, { k: "S", i: 2 }, { k: "L", i: 7 }, { k: "L", i: 8 }, { k: "S", i: 3 }, { k: "C", i: 2 },
+  { k: "L", i: 9 }, { k: "L", i: 10 }, { k: "S", i: 4 }, { k: "L", i: 11 }, { k: "C", i: 3 }, { k: "S", i: 5 },
+  { k: "L", i: 12 }, { k: "L", i: 13 }, { k: "S", i: 6 }, { k: "C", i: 4 }, { k: "L", i: 14 },
+  { k: "SF", i: 0 }, { k: "T", i: 0 }, { k: "T", i: 1 },
+];
+/** Calendario de la temporada 1: solo Shields y Trophy. */
+const CALENDAR_1: Ev[] = [1, 2, 3, 4, 5, 6].map((i) => ({ k: "S", i }) as Ev).concat([{ k: "SF", i: 0 }, { k: "T", i: 0 }, { k: "T", i: 1 }]);
+
+function evLabel(e: Ev): Step {
+  switch (e.k) {
+    case "L": return { label: `Jornada ${e.i}`, group: "Universal League" };
+    case "C": return { label: CUP_LABEL[CUP_ORDER[e.i] as string] as string, group: "Universal Cup" };
+    case "S": return { label: `Fecha ${e.i} de grupos`, group: "Shields" };
+    case "SF": return { label: "Finales de casa", group: "Shields" };
+    default: return { label: e.i === 0 ? "Semifinales" : "Final", group: "4 Seasons Trophy" };
+  }
+}
+
 function buildView(snap: UniverseSnapshot): SeasonView {
   const r = snap.result;
   const hasLeague = r.league !== null;
-  const steps: Step[] = [];
-  if (hasLeague) {
-    for (let j = 1; j <= 14; j++) steps.push({ label: `Jornada ${j}`, group: "Universal League" });
-    for (const c of CUP_ORDER) steps.push({ label: CUP_LABEL[c] as string, group: "Universal Cup" });
-  }
-  const shieldBase = steps.length;
-  for (let j = 1; j <= 6; j++) steps.push({ label: `Fecha ${j} de grupos`, group: "Shields" });
-  steps.push({ label: "Finales de casa", group: "Shields" });
-  steps.push({ label: "Semifinales", group: "4 Seasons Trophy" });
-  steps.push({ label: "Final", group: "4 Seasons Trophy" });
-
+  const cal = hasLeague ? CALENDAR : CALENDAR_1;
+  const steps: Step[] = cal.map(evLabel);
+  const at = (k: Ev["k"], i: number): number => cal.findIndex((e) => e.k === k && e.i === i);
   const stepOf = new Map<MatchRecord | TieRecord, number>();
   const num = (s: string) => Number(s.split("-J")[1]);
-  for (const m of r.league?.matches ?? []) stepOf.set(m, num(m.stage) - 1);
-  for (const t of r.cup?.ties ?? []) stepOf.set(t, 14 + CUP_ORDER.indexOf(t.stage));
+  for (const m of r.league?.matches ?? []) stepOf.set(m, at("L", num(m.stage)));
+  for (const t of r.cup?.ties ?? []) stepOf.set(t, at("C", CUP_ORDER.indexOf(t.stage)));
   for (const s of r.shields) {
-    for (const m of s.matches) stepOf.set(m, shieldBase + num(m.stage) - 1);
-    stepOf.set(s.final, shieldBase + 6);
+    for (const m of s.matches) stepOf.set(m, at("S", num(m.stage)));
+    stepOf.set(s.final, at("SF", 0));
   }
-  for (const t of r.trophy.ties) stepOf.set(t, shieldBase + (t.stage === "Final" ? 8 : 7));
+  for (const t of r.trophy.ties) stepOf.set(t, at("T", t.stage === "Final" ? 1 : 0));
   return { snap, steps, stepOf, hasLeague };
 }
 
@@ -57,6 +71,9 @@ export class Game {
   private sim: UniverseSim;
   private listeners = new Set<() => void>();
   version = 0;
+  /** Reproducción automática: avanza un paso cada cierto tiempo. */
+  auto = false;
+  private timer: ReturnType<typeof setInterval> | null = null;
 
   constructor(readonly seed: string, seasonsPlayed = 1, done = 0) {
     this.sim = new UniverseSim(seed);
@@ -84,10 +101,23 @@ export class Game {
   get finished(): boolean { return this.done >= this.current.steps.length; }
   get progress(): number { return this.done / this.current.steps.length; }
 
+  setAuto(on: boolean): void {
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    this.auto = on && !this.finished;
+    if (this.auto) {
+      this.timer = setInterval(() => {
+        if (this.finished) { this.setAuto(false); return; }
+        this.advance();
+        if (this.finished) this.setAuto(false);
+      }, 1400);
+    }
+    this.commit();
+  }
   /** Avanza `n` pasos de la temporada. */
   advance(n = 1): void { this.done = Math.min(this.current.steps.length, this.done + n); this.commit(); }
-  finishSeason(): void { this.advance(this.current.steps.length); }
+  finishSeason(): void { this.setAuto(false); this.advance(this.current.steps.length); }
   nextSeason(): void {
+    this.setAuto(false);
     if (!this.finished) return;
     this.seasons.push(buildView(this.sim.next()));
     this.done = 0;
@@ -95,6 +125,7 @@ export class Game {
   }
   /** Juega varias temporadas completas de una vez. */
   playSeasons(n: number): void {
+    this.setAuto(false);
     for (let i = 0; i < n; i++) {
       this.finishSeason();
       this.nextSeason();
@@ -102,6 +133,7 @@ export class Game {
     this.commit();
   }
   restart(seed = Game.newSeed()): void {
+    this.setAuto(false);
     const g = new Game(seed);
     this.seasons = g.seasons; this.sim = g.sim; this.done = 0; (this as { seed: string }).seed = seed;
     this.commit();
@@ -115,6 +147,7 @@ export class Game {
 
   export(): string { return JSON.stringify({ seed: this.seed, seasons: this.seasons.length, done: this.done } satisfies Save); }
   import(text: string): void {
+    this.setAuto(false);
     const s = JSON.parse(text) as Save;
     if (typeof s.seed !== "string" || !(s.seasons >= 1)) throw new Error("Archivo no válido");
     const g = new Game(s.seed, s.seasons, s.done);

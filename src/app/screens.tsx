@@ -31,7 +31,8 @@ export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
         {game.finished ? (
           <button className="btn" onClick={() => game.nextSeason()}>Empezar la temporada {game.seasonNumber + 1}</button>
         ) : (<>
-          <button className="btn" onClick={() => game.advance()}>Simular siguiente paso</button>
+          <button className="btn" disabled={game.auto} onClick={() => game.advance()}>Siguiente paso</button>
+          <button className={`btn ${game.auto ? "" : "ghost"}`} onClick={() => game.setAuto(!game.auto)}>{game.auto ? "⏸ Pausar" : "▶ Paso a paso automático"}</button>
           <button className="btn ghost" onClick={() => game.finishSeason()}>Terminar temporada</button>
         </>)}
       </div>
@@ -56,7 +57,7 @@ export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
       {last && lastItems.length > 0 && (<>
         <h2>{last.group} · {last.label}</h2>
         {lastItems.map((m, i) => <MatchRow key={i} item={m} onOpen={onOpen} />)}
-        {[...v.stepOf.values()].filter((s) => s === game.done - 1).length > 8 && <button className="back" onClick={() => go(v.hasLeague && game.done <= 14 ? "liga" : "copas")}>Ver todos →</button>}
+        {[...v.stepOf.values()].filter((s) => s === game.done - 1).length > 8 && <button className="back" onClick={() => go(last.group === "Universal League" ? "liga" : "copas")}>Ver todos →</button>}
       </>)}
     </section>
   );
@@ -92,7 +93,7 @@ export function League({ game, onOpen, onTeam }: P): ReactNode {
       {!game.finished && <p className="help">Termina la temporada para ver los 4 niveles iniciales.</p>}</section>);
   }
   const rows = leagueTable(game, v, tier);
-  const played = Math.min(14, Math.max(0, game.done));
+  const played = v.steps.slice(0, game.done).filter((x) => x.group === "Universal League").length;
   const jornada = jr ?? Math.max(1, Math.min(14, played));
   const matches = (v.snap.result.league?.matches ?? []).filter((m) => m.stage === `N${tier + 1}-J${jornada}` && game.revealed(v, m));
   return (
