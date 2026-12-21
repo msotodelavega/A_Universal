@@ -49,7 +49,7 @@ export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
         <div className="row"><span className="grow">4 Seasons Trophy</span><TeamName id={r.trophy.champion} onTeam={onTeam} /></div>
       </>)}
 
-      <HomeDetail game={game} onOpen={onOpen} onTeam={onTeam} />
+      {!game.finished && <HomeDetail game={game} onOpen={onOpen} onTeam={onTeam} />}
 
       {!game.finished && last && lastItems.length > 0 && last.group !== "Universal Cup" && last.group !== "4 Seasons Trophy" && last.label !== "Finales de casa" && (<>
         <h2>{last.group} · {last.label}</h2>
