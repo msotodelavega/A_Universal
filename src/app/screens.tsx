@@ -48,9 +48,9 @@ export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
         <div className="row"><span className="grow">4 Seasons Trophy</span><TeamName id={r.trophy.champion} onTeam={onTeam} /></div>
       </>)}
 
-      {!game.finished && <HomeDetail game={game} onOpen={onOpen} onTeam={onTeam} />}
+      <HomeDetail game={game} onOpen={onOpen} onTeam={onTeam} />
 
-      {last && lastItems.length > 0 && (<>
+      {!game.finished && last && lastItems.length > 0 && (<>
         <h2>{last.group} · {last.label}</h2>
         {lastItems.map((m, i) => <MatchRow key={i} item={m} onOpen={onOpen} />)}
         {[...v.stepOf.values()].filter((s) => s === game.done - 1).length > 8 && <button className="back" onClick={() => go(last.group === "Universal League" ? "liga" : "copas")}>Ver todos →</button>}
