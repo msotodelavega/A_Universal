@@ -294,6 +294,56 @@ export function Teams({ game, onOpen, onTeam, selected }: P & { selected: string
 
 /* ---------------- Datos: ranking, títulos, récord, casas, historia ---------------- */
 
+/** Comparación lado a lado de dos equipos: ranking, títulos, niveles de liga y rendimiento. El mejor valor de cada fila va en negrita. */
+function Compare({ game, a, b }: { game: Game; a: string; b: string }): ReactNode {
+  const all = allStats(game);
+  const sa = all.get(a), sb = all.get(b);
+  if (!sa || !sb) return null;
+  const tiers = game.current.snap.result.tiers;
+  const tierOf = (id: string): number | null => { const i = tiers.findIndex((x) => x.includes(id)); return game.current.hasLeague && i >= 0 ? i + 1 : null; };
+  const rankNow = (s: TeamStats): number | null => s.history.length ? (s.history[s.history.length - 1] as { rank: number }).rank || null : null;
+  const rankBest = (s: TeamStats): number | null => { const r = s.history.map((h) => h.rank).filter((x) => x > 0); return r.length ? Math.min(...r) : null; };
+  const fin = (s: TeamStats): number => s.finals.cup + s.finals.shield + s.finals.trophy + s.finals.supercup;
+  const bestLg = (s: TeamStats): number | null => (s.bestLeague ? s.bestLeague.tier * 100 + s.bestLeague.pos : null);
+  type Row = { l: string; x: number | null; y: number | null; fx?: string; fy?: string; better?: "high" | "low" };
+  const R = (l: string, f: (s: TeamStats) => number | null, better?: "high" | "low", fmt?: (v: number) => string): Row => {
+    const x = f(sa), y = f(sb);
+    return { l, x, y, ...(fmt ? { fx: x === null ? "–" : fmt(x), fy: y === null ? "–" : fmt(y) } : {}), ...(better ? { better } : {}) };
+  };
+  const nth = (v: number): string => `${v}.º`;
+  const lg = (v: number): string => `${v % 100}.º N${Math.floor(v / 100)}`;
+  const groups: Array<[string, Row[]]> = [
+    ["Posición", [
+      R("Ranking histórico", rankNow, "low", nth), R("Mejor ranking", rankBest, "low", nth),
+      { l: "Nivel de liga hoy", x: tierOf(a), y: tierOf(b), fx: tierOf(a) === null ? "–" : `N${tierOf(a)}`, fy: tierOf(b) === null ? "–" : `N${tierOf(b)}`, better: "low" },
+      R("Mejor puesto en liga", bestLg, "low", lg),
+    ]],
+    ["Títulos", [
+      R("Títulos", (s) => totalTitles(s), "high"), R("Liga (nivel 1)", (s) => s.titles.league, "high"), R("Universal Cup", (s) => s.titles.cup, "high"),
+      R("Shield", (s) => s.titles.shield, "high"), R("4 Seasons Trophy", (s) => s.titles.trophy, "high"), R("Stellar Supercup", (s) => s.titles.supercup, "high"),
+      R("Finales perdidas", fin),
+    ]],
+    ["Temporadas por nivel", [
+      R("En nivel 1", (s) => s.tierSeasons[0], "high"), R("En nivel 2", (s) => s.tierSeasons[1]), R("En nivel 3", (s) => s.tierSeasons[2]), R("En nivel 4", (s) => s.tierSeasons[3]),
+      R("Ascensos", (s) => s.promotions), R("Descensos", (s) => s.relegations),
+    ]],
+  ];
+  const cell = (r: Row, side: "x" | "y"): ReactNode => {
+    const v = r[side], o = side === "x" ? r.y : r.x;
+    const win = !!r.better && v !== null && o !== null && v !== o && (r.better === "high" ? v > o : v < o);
+    return <b className={`num ${win ? "win" : ""}`}>{(side === "x" ? r.fx : r.fy) ?? (v === null ? "–" : String(v))}</b>;
+  };
+  return (<>
+    <h2>Comparación</h2>
+    <div className="cmp head"><span><Badge id={a} />{a}</span><span /><span><Badge id={b} />{b}</span></div>
+    {groups.map(([title, rows]) => (<div key={title}>
+      <div className="cmpTitle">{title}</div>
+      {rows.map((r) => <div className="cmp" key={r.l}>{cell(r, "x")}<span className="mute">{r.l}</span>{cell(r, "y")}</div>)}
+    </div>))}
+    <p className="help">En negrita, el mejor valor de cada fila. Cuenta todas las temporadas y competiciones jugadas.</p>
+  </>);
+}
+
 function HeadToHead({ game, duel, setDuel, onOpen, fixed, noShield, setNoShield }: { game: Game; duel: [string, string]; setDuel: (d: [string, string]) => void; onOpen: Open; fixed?: string; noShield?: boolean; setNoShield?: (v: boolean) => void }): ReactNode {
   const [localNo, setLocalNo] = useState(false);
   const no = noShield ?? localNo; const setNo = setNoShield ?? setLocalNo;
@@ -319,7 +369,7 @@ function HeadToHead({ game, duel, setDuel, onOpen, fixed, noShield, setNoShield 
     <div className="chips" style={{ margin: "4px 0 2px" }}><button className={`chip x ${no ? "on" : ""}`} style={{ marginLeft: 0 }} onClick={() => setNo(!no)}>{no ? "✓ " : ""}Sin Shields</button></div>
     {fixed ? <div style={{ margin: "8px 0" }}>{sel(1)}</div>
       : <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 8, alignItems: "center", margin: "8px 0" }}>{sel(0)}<span className="mute">vs</span>{sel(1)}</div>}
-    {a && b ? (list.length === 0 ? <p className="help">Todavía no se enfrentaron.</p> : (<>
+    {a && b ? (<>{list.length === 0 ? (<><p className="help">Todavía no se enfrentaron.</p><Compare game={game} a={a} b={b} /></>) : (<>
       <div className="match" style={{ cursor: "default", marginTop: 6 }}>
         <div className="t"><Badge id={a} /><span>{a}</span></div>
         <div className="score num" style={{ fontSize: 18 }}>{tot.w} – {tot.e} – {tot.l}</div>
@@ -330,9 +380,10 @@ function HeadToHead({ game, duel, setDuel, onOpen, fixed, noShield, setNoShield 
       <div className="kv"><span>Goles de {a} · de {b}</span><b className="num">{tot.ga} · {tot.gb}</b></div>
       <div className="kv"><span>Goles por partido</span><b className="num">{(tot.n ? (tot.ga + tot.gb) / tot.n : 0).toFixed(2)}</b></div>
       {tot.tieA + tot.tieB > 0 && <div className="kv"><span>Cruces eliminatorios ganados</span><b className="num">{tot.tieA} – {tot.tieB}</b></div>}
+      <Compare game={game} a={a} b={b} />
       <h2>Todos los partidos</h2>
       {[...list].flatMap((m) => ("legs" in m.item && m.item.legs.length > 1 ? m.item.legs.map((_, li) => ({ m, leg: li as number | undefined })) : [{ m, leg: undefined as number | undefined }])).reverse().map(({ m, leg }, i) => (<div key={i}><div className="mute" style={{ fontSize: 12, marginTop: 6 }}>Temporada {m.season} · {itemLabel(m.item)}</div><MatchRow item={m.item} onOpen={onOpen} {...(leg === undefined ? {} : { leg })} /></div>))}
-    </>)) : (<>
+    </>)}</>) : (<>
       <h2>{fixed ? "Rivales más frecuentes" : "Duelos más repetidos"}</h2>
       {top.map(({ k, n }) => { const [x, y] = k.split("|") as [string, string]; return fixed ? (
         <div className="row click" key={k} onClick={() => setDuel([fixed, x === fixed ? y : x])}><TeamName id={x === fixed ? y : x} /><span className="grow" /><b className="num">{n} partidos</b></div>) : (

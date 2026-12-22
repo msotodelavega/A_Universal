@@ -407,6 +407,23 @@ await test("Cara a cara: victorias-empates-victorias arriba y «Partidos jugados
   assert(rows === played, `la lista tiene ${rows} partidos y «Partidos jugados» dice ${played}`);
 });
 
+await test("Cara a cara › Comparación: filas aprobadas y el ranking coincide con la pestaña Ranking", async (p) => {
+  await ready(p); await simulate(p, 4); await nav(p, "Estadísticas"); await dataTab(p, "Cara a cara"); await p.waitForTimeout(200);
+  await p.locator(".row.click").first().click(); await p.waitForTimeout(250);
+  const b = await body(p);
+  assert(b.includes("Comparación"), "falta la sección Comparación");
+  for (const l of ["Ranking histórico", "Mejor ranking", "Nivel de liga hoy", "Mejor puesto en liga", "Títulos", "Liga (nivel 1)", "Universal Cup", "Shield", "4 Seasons Trophy", "Stellar Supercup", "Finales perdidas", "En nivel 1", "En nivel 4", "Ascensos", "Descensos"])
+    assert(b.includes(l), `falta la fila «${l}» en la comparación`);
+  assert(!b.includes("Puntos por temporada (media)") && !b.includes("Mejor temporada (puntos)"), "las filas de Rendimiento no estaban aprobadas");
+  const row = async (label) => p.locator(".cmp", { hasText: label }).first().locator("> *").allInnerTexts();
+  const [ra, , rb] = await row("Ranking histórico");
+  const names = (await p.locator(".cmp.head span").allInnerTexts()).filter(Boolean);
+  await dataTab(p, "Ranking"); await p.waitForTimeout(200);
+  const order = await p.locator("table tbody tr td:nth-child(2)").allInnerTexts();
+  const posOf = (n) => order.findIndex((x) => x.startsWith(n)) + 1;
+  assert(ra === `${posOf(names[0])}.º` && rb === `${posOf(names[1])}.º`, `el ranking de la comparación (${ra}, ${rb}) no coincide con la pestaña Ranking (${posOf(names[0])}, ${posOf(names[1])})`);
+});
+
 await test("modo oscuro y claro: botones en Ajustes, se guardan y mandan sobre el teléfono", async (p) => {
   await p.emulateMedia({ colorScheme: "light" });
   await ready(p);

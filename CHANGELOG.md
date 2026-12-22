@@ -2,6 +2,13 @@
 
 Cada cambio publicado lleva un número de versión (el más nuevo va primero). La app muestra la versión instalada en Ajustes › Aplicación. Al publicar un cambio se añade aquí su entrada: `## v<N> · AAAA-MM-DD · Título`, y debajo, opcionalmente, viñetas con el detalle.
 
+## v51 · 2026-12-22 · Cara a cara: comparación de los dos equipos
+- Sección «Comparación» con tres columnas (equipo 1, estadística, equipo 2) y el mejor valor en negrita.
+- Posición: ranking histórico actual, mejor ranking, nivel de liga hoy y mejor puesto en liga.
+- Títulos: total, liga (nivel 1), Universal Cup, Shield, 4 Seasons Trophy, Stellar Supercup y finales perdidas.
+- Temporadas por nivel: en cada uno de los 4 niveles, más ascensos y descensos.
+- También se ve cuando los dos equipos nunca se han enfrentado, y en la ficha del equipo.
+
 ## v50 · 2026-12-22 · Cara a cara: victorias y empates arriba, y partidos que cuadran
 - La cabecera muestra «victorias de A – empates – victorias de B» en lugar de los goles.
 - Debajo: partidos jugados, goles de cada uno, goles por partido y cruces eliminatorios ganados.
