@@ -506,12 +506,12 @@ export function Data({ game, onOpen, onTeam }: P): ReactNode {
   const pts = game.current.snap.result.points;
   const tierNow = (id: string): number => game.current.snap.result.tiers.findIndex((t) => t.includes(id)) + 1;
   const list = [...stats.values()].filter((s) => !house || houseOf(s.id) === house);
-  const TABS: Array<[string, string]> = [["ranking", "Ranking"], ["titles", "Títulos"], ["record", "Récord"], ["houses", "Casas"], ["history", "Historia"], ["finals", "Finales"], ["news", "Noticias"], ["season", "Temporada"], ["marks", "Marcas"], ["h2h", "Cara a cara"]];
+  const TABS: Array<[string, string]> = [["ranking", "Ranking"], ["titles", "Títulos"], ["record", "Récord"], ["houses", "Casas"], ["levels", "Niveles"], ["history", "Historia"], ["finals", "Finales"], ["news", "Noticias"], ["season", "Temporada"], ["marks", "Marcas"], ["h2h", "Cara a cara"]];
   const title = TABS.find(([k]) => k === tab)?.[1] ?? "";
   const needsHouse = tab !== "houses" && tab !== "history" && tab !== "finals" && tab !== "news" && tab !== "h2h" && tab !== "marks";
   return (
     <section>
-      <Title kicker="Datos" title={tab === "ranking" ? "Ranking histórico" : tab === "season" ? "Puntos de la temporada" : tab === "h2h" ? "Enfrentamientos directos" : tab === "marks" ? "Marcas del universo" : tab === "finals" ? "Historia de finales" : tab === "news" ? "Noticias del universo" : title} sub={`${closed.length} temporada${closed.length === 1 ? "" : "s"} terminada${closed.length === 1 ? "" : "s"}`} />
+      <Title kicker="Datos" title={tab === "ranking" ? "Ranking histórico" : tab === "levels" ? "Temporadas por nivel" : tab === "season" ? "Puntos de la temporada" : tab === "h2h" ? "Enfrentamientos directos" : tab === "marks" ? "Marcas del universo" : tab === "finals" ? "Historia de finales" : tab === "news" ? "Noticias del universo" : title} sub={`${closed.length} temporada${closed.length === 1 ? "" : "s"} terminada${closed.length === 1 ? "" : "s"}`} />
       <div className="tabs">{TABS.map(([k, l]) => <button key={k} className={`tab ${tab === k ? "on" : ""}`} onClick={() => setTab(k)}>{l}</button>)}</div>
       {needsHouse && <HouseFilter value={house} onChange={setHouse} {...(tab === "titles" || tab === "record" ? { noShield, setNoShield } : {})} />}
 
@@ -539,6 +539,23 @@ export function Data({ game, onOpen, onTeam }: P): ReactNode {
           </tbody></table>);
         })()}
         <p className="help">Toca el encabezado de una columna para ordenar por ella. LIGA: títulos del nivel 1. SHLD: Shields de casa. FIN.: finales perdidas en copa, Shield y Trophy.</p></>)}
+
+      {tab === "levels" && (list.every((s) => s.tierSeasons.every((n) => n === 0)) ? <p className="help">Aparece al terminar la primera temporada de liga (la temporada 2).</p> : (<>
+        {[0, 1, 2, 3].map((i) => {
+          const top = Math.max(...list.map((s) => s.tierSeasons[i] as number));
+          const who = list.filter((s) => s.tierSeasons[i] === top);
+          return top > 0 && (<div className="row" key={i} style={{ display: "block", padding: "9px 0" }}>
+            <div className="mute" style={{ fontSize: 13 }}>Más temporadas en el nivel {i + 1} · <b style={{ color: "var(--ink)" }}>{top}</b></div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "2px 14px", marginTop: 3 }}>{who.slice(0, 4).map((s) => <TeamName key={s.id} id={s.id} onTeam={onTeam} />)}{who.length > 4 && <span className="mute">y {who.length - 4} más</span>}</div>
+          </div>);
+        })}
+        <table><thead><tr><th /><th>EQUIPO</th><SH tb="levels" def="n1" k="n1" l="N1" /><SH tb="levels" def="n1" k="n2" l="N2" /><SH tb="levels" def="n1" k="n3" l="N3" /><SH tb="levels" def="n1" k="n4" l="N4" /><SH tb="levels" def="n1" k="now" l="HOY" /></tr></thead><tbody>
+          {by(list, "levels", "n1", (s, k) => k === "now" ? -tierNow(s.id) : s.tierSeasons[Number(k.slice(1)) - 1] as number).map((s, i) => (
+            <tr key={s.id} className="click" onClick={() => onTeam(s.id)}><td className="num">{i + 1}</td><td><TeamName id={s.id} /></td>{s.tierSeasons.map((n, j) => <td key={j} className="num">{n}</td>)}<td className="num">{tierNow(s.id) || "–"}</td></tr>
+          ))}
+        </tbody></table>
+        <p className="help">Temporadas de liga jugadas en cada nivel. HOY es el nivel de la temporada actual. Toca una columna para ordenar.</p>
+      </>))}
 
       {tab === "record" && (<>
         {(() => {

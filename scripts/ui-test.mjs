@@ -232,6 +232,20 @@ await test("la velocidad del automático se elige, se guarda y acelera los pasos
   assert(slow > 1000, "el modo lento no esperó");
 });
 
+await test("Datos › Niveles: temporadas de cada equipo en cada nivel", async (p) => {
+  await ready(p); await simulate(p, 5); await nav(p, "Datos");
+  await p.click('.tab:has-text("Niveles")'); await p.waitForTimeout(150);
+  const b = await body(p);
+  assert(b.includes("Más temporadas en el nivel 1") && b.includes("Más temporadas en el nivel 4"), "faltan los líderes por nivel");
+  const rows = await p.$$eval("table tbody tr", (trs) => trs.map((tr) => [...tr.querySelectorAll("td.num")].map((td) => td.textContent)));
+  assert(rows.length === 32, `la tabla debería tener 32 equipos y tiene ${rows.length}`);
+  // 5 simuladas + temporada 1 = 6 temporadas; la liga se juega de la 2 a la 6 = 5 por equipo (la última puede estar a medias)
+  for (const r of rows) { const n = r.slice(1, 5).reduce((a, x) => a + Number(x), 0); assert(n >= 4 && n <= 6, `un equipo suma ${n} temporadas de liga`); }
+  await p.click('th:has-text("N4")'); await p.waitForTimeout(100);
+  const first = await p.$eval("table tbody tr td.num:nth-of-type(6)", (td) => Number(td.textContent));
+  assert(first >= 1, "ordenar por N4 no puso primero a quien más estuvo en el nivel 4");
+});
+
 await test("modo oscuro y claro: botones en Ajustes, se guardan y mandan sobre el teléfono", async (p) => {
   await p.emulateMedia({ colorScheme: "light" });
   await ready(p);
