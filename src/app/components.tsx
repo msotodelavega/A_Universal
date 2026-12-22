@@ -72,12 +72,16 @@ export function TeamName({ id, onTeam, comp }: { id: string; onTeam?: OpenTeam; 
 }
 
 /** Fila de resultado: local, marcador y visitante. Al pulsarla se abre el partido. */
-export function MatchRow({ item, onOpen }: { item: MatchRecord | TieRecord; onOpen: Open }): ReactNode {
+export function MatchRow({ item, onOpen, leg }: { item: MatchRecord | TieRecord; onOpen: Open; leg?: number }): ReactNode {
   const tie = isTie(item);
-  const left = tie ? item.a : item.home;
-  const right = tie ? item.b : item.away;
-  const score = tie ? item.aggregate : item.goals;
-  const note = tie && item.decidedBy === "penalties" && item.shootout ? ` (${item.shootout[0]}-${item.shootout[1]} pen.)` : "";
+  // Con `leg`, se muestra ese partido del cruce (0 = ida, con a de local; 1 = vuelta, con b de local) y no el global.
+  const flip = tie && leg === 1;
+  const left = tie ? (flip ? item.b : item.a) : item.home;
+  const right = tie ? (flip ? item.a : item.b) : item.away;
+  const one = tie && leg !== undefined ? (item.legs[leg] ?? [0, 0]) : null;
+  const score = one ? (flip ? [one[1], one[0]] : one) : tie ? item.aggregate : item.goals;
+  const lastLeg = tie && (leg === undefined || leg === item.legs.length - 1);
+  const note = tie && lastLeg && item.decidedBy === "penalties" && item.shootout ? ` (${item.shootout[0]}-${item.shootout[1]} pen.)` : "";
   return (
     <div className="match" onClick={() => onOpen(item)}>
       <div className="t"><Badge id={left} /><span>{left}</span><HouseMark id={left} /><Crown id={left} comp={item.competition} /></div>

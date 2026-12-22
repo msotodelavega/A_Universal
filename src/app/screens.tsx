@@ -322,17 +322,16 @@ function HeadToHead({ game, duel, setDuel, onOpen, fixed, noShield, setNoShield 
     {a && b ? (list.length === 0 ? <p className="help">Todavía no se enfrentaron.</p> : (<>
       <div className="match" style={{ cursor: "default", marginTop: 6 }}>
         <div className="t"><Badge id={a} /><span>{a}</span></div>
-        <div className="score num" style={{ fontSize: 18 }}>{tot.ga} – {tot.gb}</div>
+        <div className="score num" style={{ fontSize: 18 }}>{tot.w} – {tot.e} – {tot.l}</div>
         <div className="t r"><span>{b}</span><Badge id={b} /></div>
       </div>
-      <div className="mute" style={{ textAlign: "center", fontSize: 12, marginTop: -2 }}>Goles en total entre los dos</div>
+      <div className="mute" style={{ textAlign: "center", fontSize: 12, marginTop: -2 }}>Victorias de {a} · empates · victorias de {b}</div>
       <div className="kv"><span>Partidos jugados</span><b className="num">{tot.n}</b></div>
-      <div className="kv"><span>Victorias de {a}</span><b className="num">{tot.w}</b></div>
-      <div className="kv"><span>Empates</span><b className="num">{tot.e}</b></div>
-      <div className="kv"><span>Victorias de {b}</span><b className="num">{tot.l}</b></div>
+      <div className="kv"><span>Goles de {a} · de {b}</span><b className="num">{tot.ga} · {tot.gb}</b></div>
+      <div className="kv"><span>Goles por partido</span><b className="num">{(tot.n ? (tot.ga + tot.gb) / tot.n : 0).toFixed(2)}</b></div>
       {tot.tieA + tot.tieB > 0 && <div className="kv"><span>Cruces eliminatorios ganados</span><b className="num">{tot.tieA} – {tot.tieB}</b></div>}
       <h2>Todos los partidos</h2>
-      {[...list].reverse().map((m, i) => (<div key={i}><div className="mute" style={{ fontSize: 12, marginTop: 6 }}>Temporada {m.season} · {itemLabel(m.item)}</div><MatchRow item={m.item} onOpen={onOpen} /></div>))}
+      {[...list].flatMap((m) => ("legs" in m.item && m.item.legs.length > 1 ? m.item.legs.map((_, li) => ({ m, leg: li as number | undefined })) : [{ m, leg: undefined as number | undefined }])).reverse().map(({ m, leg }, i) => (<div key={i}><div className="mute" style={{ fontSize: 12, marginTop: 6 }}>Temporada {m.season} · {itemLabel(m.item)}</div><MatchRow item={m.item} onOpen={onOpen} {...(leg === undefined ? {} : { leg })} /></div>))}
     </>)) : (<>
       <h2>{fixed ? "Rivales más frecuentes" : "Duelos más repetidos"}</h2>
       {top.map(({ k, n }) => { const [x, y] = k.split("|") as [string, string]; return fixed ? (

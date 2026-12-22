@@ -2,6 +2,11 @@
 
 Cada cambio publicado lleva un número de versión (el más nuevo va primero). La app muestra la versión instalada en Ajustes › Aplicación. Al publicar un cambio se añade aquí su entrada: `## v<N> · AAAA-MM-DD · Título`, y debajo, opcionalmente, viñetas con el detalle.
 
+## v50 · 2026-12-22 · Cara a cara: victorias y empates arriba, y partidos que cuadran
+- La cabecera muestra «victorias de A – empates – victorias de B» en lugar de los goles.
+- Debajo: partidos jugados, goles de cada uno, goles por partido y cruces eliminatorios ganados.
+- Cada partido es una fila propia: una final a dos partidos aparece como dos filas, cada una con su marcador, y «Partidos jugados» cuadra con la lista.
+
 ## v49 · 2026-12-22 · La corona solo sale dentro de cada torneo
 - Se quita la corona de la lista de Equipos, de la cabecera de la ficha del equipo y del cara a cara, y la leyenda correspondiente.
 - La ficha mantiene la línea de texto «Campeón anterior de: …».

@@ -393,6 +393,20 @@ await test("la corona sale también en tablas, partidos y detalle del partido", 
   assert(await p.locator(".crown[title]").count() >= 1, "el detalle del partido no muestra la corona");
 });
 
+await test("Cara a cara: victorias-empates-victorias arriba y «Partidos jugados» cuadra con la lista", async (p) => {
+  await ready(p); await simulate(p, 4); await nav(p, "Estadísticas"); await dataTab(p, "Cara a cara"); await p.waitForTimeout(200);
+  await p.locator(".row.click").first().click(); await p.waitForTimeout(250);
+  const b = await body(p);
+  assert(!b.includes("Goles en total entre los dos"), "la cabecera del cara a cara ya no debe mostrar los goles");
+  const head = (await p.locator(".match").first().innerText()).match(/(\d+) – (\d+) – (\d+)/);
+  const played = Number(await p.locator(".kv", { hasText: "Partidos jugados" }).locator("b").innerText());
+  assert(head && played, "falta la cabecera de victorias-empates-victorias o los partidos jugados");
+  assert(Number(head[1]) + Number(head[2]) + Number(head[3]) === played, "victorias + empates + victorias no suman los partidos jugados");
+  const rows = await p.locator(".match").count() - 1;                 // la primera es la cabecera
+  assert(!b.includes("ida y vuelta"), "no debe rotularse «ida y vuelta»");
+  assert(rows === played, `la lista tiene ${rows} partidos y «Partidos jugados» dice ${played}`);
+});
+
 await test("modo oscuro y claro: botones en Ajustes, se guardan y mandan sobre el teléfono", async (p) => {
   await p.emulateMedia({ colorScheme: "light" });
   await ready(p);

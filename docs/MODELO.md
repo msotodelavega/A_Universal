@@ -201,6 +201,8 @@ La diferencia entre puestos es mayor en los niveles altos: entre los primeros ha
 
 **Corona del campeón anterior (confirmado).** Una corona dorada pequeña marca al campeón defensor de cada torneo: el campeón de la temporada anterior a la que se mira. Solo aparece dentro de las pantallas de torneo (Inicio, Liga y Copas): en cada torneo (liga, Universal Cup, cada Shield, 4 Seasons Trophy y Stellar Supercup) se corona únicamente a quien defiende ese torneo, en tablas, grupos, partidos, cruces y detalle del partido. Nunca en Equipos (lista, ficha ni sus partidos) ni en Estadísticas. No cambia durante la temporada en curso; al mirar una temporada pasada con el selector, muestra a los campeones de la anterior a esa. La ficha del equipo conserva la línea de texto «Campeón anterior de: …».
 
+**Cara a cara (confirmado).** La cabecera muestra las victorias de cada uno y los empates («3 – 1 – 8»), no los goles. Debajo van los partidos jugados, los goles de cada uno, los goles por partido y los cruces eliminatorios ganados. Cada partido es una fila propia en la lista: un cruce a dos partidos (como la final de un Shield) aparece como dos filas, cada una con su marcador, y el resultado de los penales va en el último. «Partidos jugados» cuadra siempre con el número de filas.
+
 ## 10. Interfaz
 
 Archivo único `docs/universal.html` (se genera con `npm run build:app`). Estilo minimalista: fondo claro, texto casi negro, líneas finas. Todo el texto en español, salvo los nombres de competencias. El ancho es el de la pantalla en móvil, con tope de 960 px en pantallas grandes. Toda la partida sale de la semilla; se guarda solo la semilla y el avance.
