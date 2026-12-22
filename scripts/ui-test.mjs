@@ -371,6 +371,16 @@ await test("tarjeta de campeón de liga: Campaña e Historial usan el mismo form
   assert(Number(hist[1]) === 3 * Number(hist[2]) + Number(hist[3]), "los puntos del historial no cuadran con G y E");
 });
 
+await test("la corona sale también en tablas, partidos y detalle del partido", async (p) => {
+  await ready(p); await simulate(p, 3);
+  await nav(p, "Inicio"); await p.click("button:has-text('Terminar')"); await p.waitForTimeout(300);
+  await nav(p, "Liga"); await p.waitForTimeout(200);
+  assert(await p.locator("table .crown[title]").count() >= 1, "la tabla de la liga no muestra ninguna corona");
+  assert(await p.locator(".match .crown[title]").count() >= 1, "los partidos de la liga no muestran ninguna corona");
+  await p.locator(".match").filter({ has: p.locator(".crown[title]") }).first().click(); await p.waitForTimeout(250);
+  assert(await p.locator(".crown[title]").count() >= 1, "el detalle del partido no muestra la corona");
+});
+
 await test("modo oscuro y claro: botones en Ajustes, se guardan y mandan sobre el teléfono", async (p) => {
   await p.emulateMedia({ colorScheme: "light" });
   await ready(p);

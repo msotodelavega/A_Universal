@@ -40,7 +40,7 @@ export function setReigning(game: Game): void {
 export function defending(id: string): string[] { return reigning.get(id) ?? []; }
 
 /** Corona dorada pequeña: el equipo es el campeón anterior de algún torneo. */
-function Crown({ id }: { id: string }): ReactNode {
+export function Crown({ id }: { id: string }): ReactNode {
   const d = reigning.get(id);
   if (!d) return null;
   return (
@@ -73,9 +73,9 @@ export function MatchRow({ item, onOpen }: { item: MatchRecord | TieRecord; onOp
   const note = tie && item.decidedBy === "penalties" && item.shootout ? ` (${item.shootout[0]}-${item.shootout[1]} pen.)` : "";
   return (
     <div className="match" onClick={() => onOpen(item)}>
-      <div className="t"><Badge id={left} /><span>{left}</span><HouseMark id={left} /></div>
+      <div className="t"><Badge id={left} /><span>{left}</span><HouseMark id={left} /><Crown id={left} /></div>
       <div className="score num">{score[0]} – {score[1]}<div className="mute" style={{ fontSize: 11, fontWeight: 400 }}>{note.trim()}</div></div>
-      <div className="t r"><HouseMark id={right} /><span>{right}</span><Badge id={right} /></div>
+      <div className="t r"><Crown id={right} /><HouseMark id={right} /><span>{right}</span><Badge id={right} /></div>
     </div>
   );
 }

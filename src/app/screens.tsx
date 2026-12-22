@@ -6,7 +6,7 @@ import { TEAMS } from "../data/teams";
 import { UNIVERSE_TEAMS } from "../evolution/universe";
 import { powerAt } from "../evolution/inversion";
 import { APP_VERSION, CHANGES } from "./version";
-import { Badge, defending, teamTint, HouseLegend, HouseMark, SeasonPicker, MatchRow, TeamName, Title, itemLabel, type Open, type OpenTeam } from "./components";
+import { Badge, Crown, defending, teamTint, HouseLegend, HouseMark, SeasonPicker, MatchRow, TeamName, Title, itemLabel, type Open, type OpenTeam } from "./components";
 import { HOUSES, houseName, championCards, HOUSE_COLOR, isTie, TEAM_BY_ID, allStats, marks, meetings, pairKey, groupTable, houseOf, houseTotals, leagueTable, standings, teamMatches, totalTitles, type TeamStats, type CompKey, type Record5 } from "./derive";
 import { CURRENT_ENGINE, ENGINE_LABELS } from "../engine/versions";
 import { newsOf, type NewsItem } from "./news";
@@ -168,7 +168,7 @@ function TableView({ rows, tier, onTeam, onStarts }: { rows: TableRow[]; tier: n
           const zone = onStarts && ((tier > 0 && i === 1) || (tier < 3 && i === 5));
           return (
             <tr key={r.team} className={`click ${zone ? "zone" : ""}`} onClick={() => onTeam(r.team)}>
-              <td className="num">{i + 1}</td><td><span className="team"><Badge id={r.team} />{r.team}<HouseMark id={r.team} /></span></td>
+              <td className="num">{i + 1}</td><td><span className="team"><Badge id={r.team} />{r.team}<HouseMark id={r.team} /><Crown id={r.team} /></span></td>
               <td className="num">{r.pj}</td><td className="num">{r.g}</td><td className="num">{r.e}</td><td className="num">{r.p}</td>
               <td className="num">{r.dg > 0 ? "+" : ""}{r.dg}</td><td className="num pts">{r.pts}</td>
             </tr>);
@@ -235,7 +235,7 @@ export function Cups({ game, onOpen, onTeam }: P): ReactNode {
 }
 function GroupTable({ rows, onTeam }: { rows: TableRow[]; onTeam: OpenTeam }): ReactNode {
   return (<table><thead><tr><th /><th>EQUIPO</th><th>PJ</th><th>DG</th><th>PTS</th></tr></thead><tbody>
-    {rows.map((r, i) => (<tr key={r.team} className="click" onClick={() => onTeam(r.team)}><td className="num">{i + 1}</td><td><span className="team"><Badge id={r.team} />{r.team}<HouseMark id={r.team} /></span></td><td className="num">{r.pj}</td><td className="num">{r.dg > 0 ? "+" : ""}{r.dg}</td><td className="num pts">{r.pts}</td></tr>))}
+    {rows.map((r, i) => (<tr key={r.team} className="click" onClick={() => onTeam(r.team)}><td className="num">{i + 1}</td><td><span className="team"><Badge id={r.team} />{r.team}<HouseMark id={r.team} /><Crown id={r.team} /></span></td><td className="num">{r.pj}</td><td className="num">{r.dg > 0 ? "+" : ""}{r.dg}</td><td className="num pts">{r.pts}</td></tr>))}
   </tbody></table>);
 }
 
@@ -267,7 +267,7 @@ export function Teams({ game, onOpen, onTeam, selected }: P & { selected: string
     <section>
       <button className="back" onClick={() => onTeam("")}>← Equipos</button>
       <h1>Nivel {tier || "—"}</h1>
-      <div className="big" style={{ display: "flex", alignItems: "center", gap: 10 }}><Badge id={selected} />{selected}</div>
+      <div className="big" style={{ display: "flex", alignItems: "center", gap: 10 }}><Badge id={selected} />{selected}<Crown id={selected} /></div>
       <div className="sub">Casa <b style={{ color: HOUSE_COLOR[seed.house] }}>{houseName(seed.house)}</b> · Rival: <span style={{ cursor: "pointer", textDecoration: "underline" }} onClick={() => onTeam(rival.name)}>{rival.name}</span></div>
       <SeasonPicker game={game} />
       <h2>Estadísticas</h2>
@@ -321,9 +321,9 @@ function HeadToHead({ game, duel, setDuel, onOpen, fixed, noShield, setNoShield 
       : <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 8, alignItems: "center", margin: "8px 0" }}>{sel(0)}<span className="mute">vs</span>{sel(1)}</div>}
     {a && b ? (list.length === 0 ? <p className="help">Todavía no se enfrentaron.</p> : (<>
       <div className="match" style={{ cursor: "default", marginTop: 6 }}>
-        <div className="t"><Badge id={a} /><span>{a}</span></div>
+        <div className="t"><Badge id={a} /><span>{a}</span><Crown id={a} /></div>
         <div className="score num" style={{ fontSize: 18 }}>{tot.ga} – {tot.gb}</div>
-        <div className="t r"><span>{b}</span><Badge id={b} /></div>
+        <div className="t r"><Crown id={b} /><span>{b}</span><Badge id={b} /></div>
       </div>
       <div className="mute" style={{ textAlign: "center", fontSize: 12, marginTop: -2 }}>Goles en total entre los dos</div>
       <div className="kv"><span>Partidos jugados</span><b className="num">{tot.n}</b></div>
@@ -435,9 +435,9 @@ function FinalsView({ closed, onOpen }: { closed: SeasonView[]; onOpen: Open }):
     <div key={label + x.a}>
       <div className="mute" style={{ fontSize: 12, marginTop: 6 }}>{label}</div>
       <div className="match" onClick={() => onOpen(x)}>
-        <div className="t" style={{ fontWeight: x.winner === x.a ? 700 : 400, opacity: x.winner === x.a ? 1 : 0.65 }}><Badge id={x.a} /><span>{x.a}</span><HouseMark id={x.a} /></div>
+        <div className="t" style={{ fontWeight: x.winner === x.a ? 700 : 400, opacity: x.winner === x.a ? 1 : 0.65 }}><Badge id={x.a} /><span>{x.a}</span><HouseMark id={x.a} /><Crown id={x.a} /></div>
         <div className="score num">{x.aggregate[0]} – {x.aggregate[1]}</div>
-        <div className="t r" style={{ fontWeight: x.winner === x.b ? 700 : 400, opacity: x.winner === x.b ? 1 : 0.65 }}><HouseMark id={x.b} /><span>{x.b}</span><Badge id={x.b} /></div>
+        <div className="t r" style={{ fontWeight: x.winner === x.b ? 700 : 400, opacity: x.winner === x.b ? 1 : 0.65 }}><Crown id={x.b} /><HouseMark id={x.b} /><span>{x.b}</span><Badge id={x.b} /></div>
       </div>
       {detail(x) && <div className="mute" style={{ fontSize: 11.5, textAlign: "center" }}>{detail(x)}</div>}
     </div>);
@@ -469,9 +469,9 @@ function MarksView({ game, onOpen, onTeam, noShield, setNoShield }: { game: Game
   const games = (list: typeof m.biggestWins): ReactNode => list.map((g, i) => (
     <div key={i}><div className="mute" style={{ fontSize: 12, marginTop: 6 }}>Temporada {g.season} · {itemLabel(g.item)}</div>
       <div className="match" onClick={() => onOpen(g.item)}>
-        <div className="t"><Badge id={g.home} /><span>{g.home}</span><HouseMark id={g.home} /></div>
+        <div className="t"><Badge id={g.home} /><span>{g.home}</span><HouseMark id={g.home} /><Crown id={g.home} /></div>
         <div className="score num">{g.gh} – {g.ga}</div>
-        <div className="t r"><HouseMark id={g.away} /><span>{g.away}</span><Badge id={g.away} /></div>
+        <div className="t r"><Crown id={g.away} /><HouseMark id={g.away} /><span>{g.away}</span><Badge id={g.away} /></div>
       </div></div>));
   return (<>
     <div className="chips"><button className={`chip x ${noShield ? "on" : ""}`} style={{ marginLeft: 0 }} onClick={() => setNoShield(!noShield)}>{noShield ? "✓ " : ""}Sin Shields</button></div>
@@ -824,9 +824,9 @@ export function MatchScreen({ game, item, onTeam, onClose }: { game: Game; item:
           <div key={li}>
             {legs.length > 1 && <h2>{li === 0 ? "Partido de ida" : "Partido de vuelta"}</h2>}
             <div className="match" style={{ cursor: "default" }}>
-              <div className="t" onClick={() => onTeam(leg.home)}><Badge id={leg.home} /><span>{leg.home}</span></div>
+              <div className="t" onClick={() => onTeam(leg.home)}><Badge id={leg.home} /><span>{leg.home}</span><Crown id={leg.home} /></div>
               <div className="score num" style={{ fontSize: 24 }}>{g[0]} – {g[1]}</div>
-              <div className="t r" onClick={() => onTeam(leg.away)}><span>{leg.away}</span><Badge id={leg.away} /></div>
+              <div className="t r" onClick={() => onTeam(leg.away)}><Crown id={leg.away} /><span>{leg.away}</span><Badge id={leg.away} /></div>
             </div>
             <div className="stat"><span>{pct((poss[0]! / tot) * 100)}</span><span className="mute">Posesión</span><span>{pct((poss[1]! / tot) * 100)}</span></div>
             <div className="stat"><span>{s(leg.m.chances)[0]}</span><span className="mute">Ocasiones</span><span>{s(leg.m.chances)[1]}</span></div>

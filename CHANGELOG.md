@@ -2,6 +2,9 @@
 
 Cada cambio publicado lleva un número de versión (el más nuevo va primero). La app muestra la versión instalada en Ajustes › Aplicación. Al publicar un cambio se añade aquí su entrada: `## v<N> · AAAA-MM-DD · Título`, y debajo, opcionalmente, viñetas con el detalle.
 
+## v47 · 2026-12-22 · La corona del campeón anterior también en tablas y partidos
+- La corona ahora sale en las tablas de la liga y de los grupos, en todas las filas de partidos y cruces, en el detalle del partido, en el cara a cara y en el título de la ficha del equipo.
+
 ## v46 · 2026-12-22 · Tarjetas de campeón: Campaña e Historial con el mismo formato (goles a favor y en contra)
 - Las líneas Campaña, Esta temporada e Historial en el torneo muestran «N pts · NG NE NP · GF-GC»: puntos, victorias-empates-derrotas y goles a favor y en contra (3 puntos por victoria, 1 por empate).
 
