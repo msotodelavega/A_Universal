@@ -35,13 +35,10 @@ async function test(name, fn, { init } = {}) {
   } finally { await ctx.close(); }
 }
 
-const ready = (p) => p.waitForSelector("button:has-text('Siguiente'), .card", { timeout: 20000 });
+const ready = (p) => p.waitForSelector("nav button, .card", { timeout: 20000 });
 const nav = (p, t) => p.click(`nav button:has-text("${t}")`);
-// Datos: abre el menú de secciones y elige una.
-const dataTab = async (p, name) => {
-  await p.click(".sect");
-  await p.click(`.sheet .tile:has-text("${name}")`);
-};
+// Datos: elige una sección en la fila de pestañas.
+const dataTab = (p, name) => p.click(`.tab:has-text("${name}")`);
 // Nueva partida: abre el cuadro, elige las reglas (opcional) y confirma.
 const startNew = async (p, rules) => {
   await p.click('button:has-text("Nueva partida…")');
@@ -251,18 +248,11 @@ await test("Datos › Niveles: temporadas de cada equipo en cada nivel", async (
   assert(first >= 1, "ordenar por N4 no puso primero a quien más estuvo en el nivel 4");
 });
 
-await test("Datos: el menú de secciones muestra todas, marca la actual y se cierra al tocar fuera", async (p) => {
+await test("Datos: las pestañas siguen en la fila y van por orden de importancia", async (p) => {
   await ready(p); await simulate(p, 2); await nav(p, "Datos");
-  assert((await p.textContent(".sect")).includes("Ranking"), "el botón no muestra la sección actual");
-  await p.click(".sect");
-  const names = await p.$$eval(".sheet .tile", (els) => els.map((e) => e.textContent));
-  assert(names.length === 11, `el menú debería tener 11 secciones y tiene ${names.length}`);
-  for (const n of ["Ranking", "Títulos", "Récord", "Niveles", "Casas", "Cara a cara", "Historia", "Finales", "Marcas", "Noticias", "Temporada"]) assert(names.includes(n), `falta ${n}`);
-  assert(await p.locator(".sheet .tile.on:has-text('Ranking')").count() === 1, "no marca la sección actual");
-  await p.mouse.click(5, 5); await p.waitForTimeout(150);
-  assert(await p.locator(".sheet").count() === 0, "no se cerró al tocar fuera");
-  await dataTab(p, "Niveles");
-  assert((await p.textContent(".sect")).includes("Temporadas por nivel") || (await p.textContent(".sect")).includes("Niveles"), "el botón no cambió");
+  const names = await p.$$eval(".tabs:first-of-type .tab, .tabs .tab", (els) => els.map((e) => e.textContent));
+  const want = ["Ranking", "Títulos", "Temporada", "Noticias", "Historia", "Finales", "Niveles", "Récord", "Marcas", "Casas", "Cara a cara"];
+  assert(JSON.stringify(names.slice(0, 11)) === JSON.stringify(want), `orden inesperado: ${names.join(", ")}`);
 });
 
 await test("modo oscuro y claro: botones en Ajustes, se guardan y mandan sobre el teléfono", async (p) => {

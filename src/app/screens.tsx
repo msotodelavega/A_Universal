@@ -10,6 +10,7 @@ import { HOUSES, houseName, championCards, HOUSE_COLOR, isTie, TEAM_BY_ID, allSt
 import { CURRENT_ENGINE, ENGINE_LABELS } from "../engine/versions";
 import { newsOf, type NewsItem } from "./news";
 import { getTheme, setTheme, type Theme } from "./theme";
+import { useStored } from "./stored";
 import { SPEEDS, type CardKind, type Game, type SeasonView, type Step } from "./game";
 
 const SKILL_NAME = { por: "Portería", mar: "Marcación", pre: "Presión", cre: "Creación", def: "Definición" } as const;
@@ -483,7 +484,7 @@ const winPct = (s: { g: number; pj: number }): string => (s.pj ? `${Math.round((
 const dash = (n: number): string => (n ? String(n) : "·");
 
 export function Data({ game, onOpen, onTeam }: P): ReactNode {
-  const [tab, setTab] = useState("ranking");
+  const [tab, setTab] = useStored("datos", "ranking");
   const [house, setHouse] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const [noShield, setNoShield] = useState(false);
@@ -506,29 +507,14 @@ export function Data({ game, onOpen, onTeam }: P): ReactNode {
   const pts = game.current.snap.result.points;
   const tierNow = (id: string): number => game.current.snap.result.tiers.findIndex((t) => t.includes(id)) + 1;
   const list = [...stats.values()].filter((s) => !house || houseOf(s.id) === house);
-  const GROUPS: Array<[string, Array<[string, string]>]> = [
-    ["Equipos", [["ranking", "Ranking"], ["titles", "Títulos"], ["record", "Récord"], ["levels", "Niveles"], ["houses", "Casas"], ["h2h", "Cara a cara"]]],
-    ["Historia", [["history", "Historia"], ["finals", "Finales"], ["marks", "Marcas"], ["news", "Noticias"]]],
-    ["Temporada", [["season", "Temporada"]]],
-  ];
-  const [menu, setMenu] = useState(false);
-  const TABS: Array<[string, string]> = [["ranking", "Ranking"], ["titles", "Títulos"], ["record", "Récord"], ["houses", "Casas"], ["levels", "Niveles"], ["history", "Historia"], ["finals", "Finales"], ["news", "Noticias"], ["season", "Temporada"], ["marks", "Marcas"], ["h2h", "Cara a cara"]];
+  // Orden por importancia y uso: lo que más se consulta primero.
+  const TABS: Array<[string, string]> = [["ranking", "Ranking"], ["titles", "Títulos"], ["season", "Temporada"], ["news", "Noticias"], ["history", "Historia"], ["finals", "Finales"], ["levels", "Niveles"], ["record", "Récord"], ["marks", "Marcas"], ["houses", "Casas"], ["h2h", "Cara a cara"]];
   const title = TABS.find(([k]) => k === tab)?.[1] ?? "";
   const needsHouse = tab !== "houses" && tab !== "history" && tab !== "finals" && tab !== "news" && tab !== "h2h" && tab !== "marks";
   return (
     <section>
       <Title kicker="Datos" title={tab === "ranking" ? "Ranking histórico" : tab === "levels" ? "Temporadas por nivel" : tab === "season" ? "Puntos de la temporada" : tab === "h2h" ? "Enfrentamientos directos" : tab === "marks" ? "Marcas del universo" : tab === "finals" ? "Historia de finales" : tab === "news" ? "Noticias del universo" : title} sub={`${closed.length} temporada${closed.length === 1 ? "" : "s"} terminada${closed.length === 1 ? "" : "s"}`} />
-      <button className="sect" aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}><span className="mute">Sección</span> <b>{title}</b> <span className="mute">▾</span></button>
-      {menu && (
-        <div className="modal" role="dialog" aria-modal="true" aria-label="Secciones de Datos" onClick={() => setMenu(false)}>
-          <div className="sheet" onClick={(e) => e.stopPropagation()}>
-            {GROUPS.map(([g, items]) => (<div key={g}>
-              <h2>{g}</h2>
-              <div className="grid">{items.map(([k, l]) => <button key={k} className={`tile ${tab === k ? "on" : ""}`} aria-current={tab === k} onClick={() => { setTab(k); setMenu(false); }}>{l}</button>)}</div>
-            </div>))}
-          </div>
-        </div>
-      )}
+      <div className="tabs">{TABS.map(([k, l]) => <button key={k} className={`tab ${tab === k ? "on" : ""}`} onClick={() => setTab(k)}>{l}</button>)}</div>
       {needsHouse && <HouseFilter value={house} onChange={setHouse} {...(tab === "titles" || tab === "record" ? { noShield, setNoShield } : {})} />}
 
       {tab === "ranking" && (closed.length === 0 ? <p className="help">Aparece al terminar la primera temporada.</p> : (<>

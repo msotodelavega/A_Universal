@@ -214,7 +214,7 @@ Menú inferior: **Inicio, Liga, Copas, Equipos, Datos y Ajustes**. Al abrir un p
 
 - **Niveles (Datos › Niveles, confirmado).** Para cada equipo, cuántas temporadas de liga ha jugado en el nivel 1, 2, 3 y 4, más el nivel de la temporada actual (HOY). Arriba muestra quién tiene más temporadas en cada nivel (con empates). Las columnas se ordenan al tocarlas y respeta el filtro de casa. La temporada 1 no cuenta porque no tiene liga.
 
-- **Menú de secciones de Datos (confirmado).** Las secciones ya no van en una fila deslizable: un botón «Sección: X ▾» abre un cuadro con todas en cuadrícula, agrupadas en Equipos (Ranking, Títulos, Récord, Niveles, Casas, Cara a cara), Historia (Historia, Finales, Marcas, Noticias) y Temporada. Marca la actual y se cierra al elegir o al tocar fuera. No se quitó ninguna sección.
+- **Pestañas de Datos (confirmado).** Se mantienen en una fila deslizable, ordenadas por importancia y uso: Ranking, Títulos, Temporada, Noticias, Historia, Finales, Niveles, Récord, Marcas, Casas y Cara a cara. La app recuerda la pestaña principal y la sección de Datos durante la sesión, así que una recarga (por ejemplo al actualizar) no devuelve al inicio.
 
 ### 10.4 Versiones del motor y pruebas
 

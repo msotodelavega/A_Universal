@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useStored } from "./stored";
 import type { MatchRecord, TieRecord } from "../competitions/types";
 import { Cups, Data, Home, League, MatchScreen, Settings, Teams } from "./screens";
 import { game as g, useGame } from "./game";
@@ -7,7 +8,7 @@ const TABS: Array<[string, string]> = [["inicio", "Inicio"], ["liga", "Liga"], [
 
 export function App(): ReactNode {
   const game = useGame();
-  const [tab, setTab] = useState("inicio");
+  const [tab, setTab] = useStored("tab", "inicio");
   const [match, setMatch] = useState<MatchRecord | TieRecord | null>(null);
   const [team, setTeam] = useState<string | null>(null);
   const openTeam = (id: string) => { setMatch(null); setTeam(id || null); setTab("equipos"); window.scrollTo(0, 0); };
