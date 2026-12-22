@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { SKILL_KEYS } from "../engine/index";
 import { replayMatch, replayTie } from "../competitions/replay";
 import type { MatchRecord, TableRow, TieRecord } from "../competitions/types";
@@ -11,6 +11,7 @@ import { CURRENT_ENGINE, ENGINE_LABELS } from "../engine/versions";
 import { newsOf, type NewsItem } from "./news";
 import { getTheme, setTheme, type Theme } from "./theme";
 import { useStored } from "./stored";
+import { versionAt, withEngine } from "../engine/versions";
 import { SPEEDS, type CardKind, type Game, type SeasonView, type Step } from "./game";
 
 const SKILL_NAME = { por: "Portería", mar: "Marcación", pre: "Presión", cre: "Creación", def: "Definición" } as const;
@@ -640,6 +641,13 @@ export function Settings({ game }: { game: Game }): ReactNode {
   const [xfer, setXfer] = useState<null | "export" | "import">(null);
   const [paste, setPaste] = useState("");
   const [sure, setSure] = useState(false);
+  // Escape cierra los cuadros.
+  useEffect(() => {
+    if (!askNew && !xfer) return;
+    const f = (e: KeyboardEvent): void => { if (e.key === "Escape") { setAskNew(false); setXfer(null); } };
+    window.addEventListener("keydown", f);
+    return () => window.removeEventListener("keydown", f);
+  }, [askNew, xfer]);
   const [nextRules, setNextRules] = useState<number>(CURRENT_ENGINE);
   const [theme, setThemeState] = useState<Theme>(getTheme());
   const [msg, setMsg] = useState("");
@@ -653,7 +661,7 @@ export function Settings({ game }: { game: Game }): ReactNode {
       <input type="number" min={1} max={200} value={n} onChange={(e) => setN(Number(e.target.value))} />
       <h2>Nueva partida</h2>
       <p className="help">Borra la partida actual y empieza otra. Puedes elegir la semilla y las reglas.</p>
-      <div className="btns"><button className="btn" onClick={() => { setSure(false); setAskNew(true); }}>Nueva partida…</button></div>
+      <div className="btns"><button className="btn" disabled={!!game.busy} onClick={() => { setSure(false); setAskNew(true); }}>Nueva partida…</button></div>
       {askNew && (
         <div className="modal" role="dialog" aria-modal="true" aria-label="Nueva partida" onClick={() => setAskNew(false)}>
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
@@ -702,7 +710,7 @@ export function Settings({ game }: { game: Game }): ReactNode {
       <p className="help">Guarda tu partida para no perderla, o recupérala desde un archivo o un texto.</p>
       <div className="btns">
         <button className="btn ghost" onClick={() => setXfer("export")}>Exportar</button>
-        <button className="btn ghost" onClick={() => { setPaste(""); setXfer("import"); }}>Importar</button>
+        <button className="btn ghost" disabled={!!game.busy} onClick={() => { setPaste(""); setXfer("import"); }}>Importar</button>
       </div>
       {xfer && (
         <div className="modal" role="dialog" aria-modal="true" aria-label={xfer === "export" ? "Exportar partida" : "Importar partida"} onClick={() => setXfer(null)}>
@@ -719,7 +727,7 @@ export function Settings({ game }: { game: Game }): ReactNode {
                   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
                   setMsg("Archivo guardado (revisa Descargas)."); setXfer(null);
                 }}>Guardar archivo</button>
-                <button className="btn ghost" onClick={() => { void navigator.clipboard?.writeText(game.export()); setMsg("Partida copiada al portapapeles."); setXfer(null); }}>Copiar texto</button>
+                <button className="btn ghost" onClick={() => { void (navigator.clipboard?.writeText(game.export()) ?? Promise.reject(new Error("sin portapapeles"))).then(() => setMsg("Partida copiada al portapapeles."), () => setMsg("No se pudo copiar; usa Guardar archivo.")); setXfer(null); }}>Copiar texto</button>
               </div>
               <div className="btns"><button className="btn ghost" onClick={() => setXfer(null)}>Cerrar</button></div>
             </>) : (<>
@@ -752,9 +760,10 @@ export function MatchScreen({ game, item, onTeam, onClose }: { game: Game; item:
   const v: SeasonView = game.seasons.find((s) => s.stepOf.has(item)) ?? game.current;
   const team = (id: string) => ({ id, skills: v.snap.skills[id]!, morale: v.snap.morale[id] ?? 0 });
   const tie = isTie(item);
-  const legs = tie
+  // El partido se reproduce con las reglas de la temporada en que se jugó, no con las de ahora.
+  const legs = withEngine(versionAt(game.rules, v.snap.result.season), () => tie
     ? (() => { const r = replayTie(item, team); return "legs" in r ? [{ home: item.a, away: item.b, m: r.legs[0], flip: false }, { home: item.b, away: item.a, m: r.legs[1], flip: true }] : [{ home: item.a, away: item.b, m: r.match, flip: false }]; })()
-    : [{ home: item.home, away: item.away, m: replayMatch(item, team), flip: false }];
+    : [{ home: item.home, away: item.away, m: replayMatch(item, team), flip: false }]);
   return (
     <section>
       <button className="back" onClick={onClose}>← Volver</button>

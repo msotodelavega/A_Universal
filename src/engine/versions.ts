@@ -38,6 +38,12 @@ export function applyEngine(version: number): void {
   RULES.balancedCalendar = p.balancedCalendar;
 }
 
+/** Ejecuta `fn` con las reglas de esa versión y deja después las de la versión actual (para reproducir partidos viejos). */
+export function withEngine<T>(version: number, fn: () => T): T {
+  applyEngine(version);
+  try { return fn(); } finally { applyEngine(CURRENT_ENGINE); }
+}
+
 /**
  * Calendario de reglas de una partida: desde qué temporada rige cada versión. Una partida puede cambiar
  * de reglas al empezar cualquier temporada; las ya jugadas no se tocan porque cada una se vuelve a

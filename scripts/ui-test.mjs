@@ -254,6 +254,28 @@ await test("Datos: las pestañas siguen en la fila y van por orden de importanci
   assert(JSON.stringify(names.slice(0, 11)) === JSON.stringify(want), `orden inesperado: ${names.join(", ")}`);
 });
 
+await test("el detalle de un partido de una temporada vieja coincide con su marcador (reglas v1 en la partida)", async (p) => {
+  await ready(p); await nav(p, "Ajustes"); await startNew(p, "1"); await p.waitForTimeout(800);
+  await simulate(p, 2);
+  await nav(p, "Inicio"); await p.click("button:has-text('Terminar')"); await p.waitForTimeout(300);
+  await nav(p, "Liga"); await p.waitForTimeout(150);
+  let bad = 0, checked = 0;
+  for (let j = 1; j <= 8; j++) {
+    await p.locator(".tabs button", { hasText: new RegExp(`^${j}$`) }).first().click(); await p.waitForTimeout(80);
+    const n = await p.locator(".match").count();
+    for (let i = 0; i < n; i++) {
+      checked++;
+      const shown = (await p.locator(".match").nth(i).textContent()).match(/(\d+)\s*[–-]\s*(\d+)/);
+      await p.locator(".match").nth(i).click(); await p.waitForTimeout(100);
+      const detail = (await p.textContent(".app")).match(/(\d+)\s*[–-]\s*(\d+)/);
+      if (!shown || !detail || shown[1] !== detail[1] || shown[2] !== detail[2]) bad++;
+      await p.click(".back"); await p.waitForTimeout(60);
+    }
+  }
+  assert(checked >= 20, `solo se revisaron ${checked} partidos`);
+  assert(bad === 0, `${bad} de ${checked} partidos muestran un marcador distinto en el detalle`);
+});
+
 await test("modo oscuro y claro: botones en Ajustes, se guardan y mandan sobre el teléfono", async (p) => {
   await p.emulateMedia({ colorScheme: "light" });
   await ready(p);
