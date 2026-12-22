@@ -132,14 +132,14 @@ function Champions({ game, kind, onOpen, onTeam }: { game: Game; kind: CardKind;
     {cards.map((c, i) => {
       const since = c.since === null ? "Primer título" : c.since === 1 ? "La temporada pasada" : `Hace ${c.since} temporadas`;
       if (kind === "shield" || (kind === "league" && i > 0)) return (
-        <div className="card mini team" key={c.heading} style={teamTint(c.team) as CSSProperties}>
+        <div className="card mini tinted" key={c.heading} style={teamTint(c.team) as CSSProperties}>
           <div className="mute" style={{ fontSize: 11, letterSpacing: ".06em", textTransform: "uppercase" }}>{c.heading}</div>
           <div className="miniRow"><TeamName id={c.team} onTeam={onTeam} /><b className="num">{c.titles} {c.titles === 1 ? "título" : "títulos"}</b></div>
           <div className="mute" style={{ fontSize: 12 }}>Título anterior: {since}{c.streak > 1 ? ` · racha de ${c.streak}` : ""}</div>
         </div>
       );
       return (
-      <div className="card team" key={c.heading} style={teamTint(c.team) as CSSProperties}>
+      <div className="card tinted" key={c.heading} style={teamTint(c.team) as CSSProperties}>
         <div className="mute" style={{ fontSize: 12, letterSpacing: ".06em", textTransform: "uppercase" }}>{c.heading}</div>
         <div className="big" style={{ margin: "5px 0 6px", fontSize: 20 }}><TeamName id={c.team} onTeam={onTeam} /></div>
         <div className="kv"><span>Títulos {word}</span><b className="num">{c.titles}</b></div>
