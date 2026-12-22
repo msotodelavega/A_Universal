@@ -171,6 +171,45 @@ await test("una partida guardada antes de las versiones se abre con el motor v1"
   assert((await body(p)).includes("motor v1"), "la partida antigua no se abrió como v1");
 }, { init: `try { if (!localStorage.getItem("universal-save-v1")) localStorage.setItem("universal-save-v1", JSON.stringify({ seed: "viejo1", seasons: 2, done: 0 })); } catch {}` });
 
+const bg = (p) => p.evaluate(() => getComputedStyle(document.querySelector(".app")).backgroundColor);
+const lum = (rgb) => { const [r, g, b] = rgb.match(/\d+/g).map(Number); return 0.299 * r + 0.587 * g + 0.114 * b; };
+
+await test("modo oscuro y claro: botones en Ajustes, se guardan y mandan sobre el teléfono", async (p) => {
+  await p.emulateMedia({ colorScheme: "light" });
+  await ready(p);
+  assert(lum(await bg(p)) > 200, "el modo automático con teléfono claro no es claro");
+  await nav(p, "Ajustes");
+  await p.click('button:has-text("Oscuro")'); await p.waitForTimeout(100);
+  assert(lum(await bg(p)) < 60, "el modo oscuro no oscureció el fondo");
+  assert((await p.getAttribute("html", "data-theme")) === "dark", "falta data-theme=dark");
+  await p.reload(); await ready(p);
+  assert(lum(await bg(p)) < 60, "el modo oscuro no se conservó al recargar");
+  await p.emulateMedia({ colorScheme: "dark" }); await nav(p, "Ajustes");
+  await p.click('button:has-text("Claro")'); await p.waitForTimeout(100);
+  assert(lum(await bg(p)) > 200, "el modo claro no se impuso sobre un teléfono oscuro");
+  await p.click('button:has-text("Automático")'); await p.waitForTimeout(100);
+  assert(lum(await bg(p)) < 60, "el modo automático no siguió al teléfono oscuro");
+});
+
+await test("en modo oscuro el texto sigue legible en las pantallas principales", async (p) => {
+  await p.emulateMedia({ colorScheme: "dark" });
+  await ready(p); await simulate(p, 2);
+  for (const t of ["Inicio", "Liga", "Copas", "Equipos", "Datos", "Ajustes"]) {
+    await nav(p, t); await p.waitForTimeout(100);
+    const bad = await p.evaluate(() => {
+      const L = (c) => { const m = c.match(/[\d.]+/g).map(Number); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
+      const bg = L(getComputedStyle(document.querySelector(".app")).backgroundColor);
+      let worst = 99;
+      for (const el of document.querySelectorAll("h1,h2,td,th,.row,.match,.sub,.news,button")) {
+        const c = getComputedStyle(el); const fg = L(c.color);
+        if (c.backgroundColor === "rgba(0, 0, 0, 0)" || c.backgroundColor.startsWith("rgba(0, 0, 0, 0")) { const r = (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05); worst = Math.min(worst, r); }
+      }
+      return worst;
+    });
+    assert(bad >= 3, `${t}: contraste insuficiente en modo oscuro (${bad.toFixed(2)})`);
+  }
+});
+
 await test("sin desbordes horizontales en las pantallas principales", async (p) => {
   await ready(p); await simulate(p, 2);
   for (const t of ["Inicio", "Liga", "Copas", "Equipos", "Datos", "Ajustes"]) {

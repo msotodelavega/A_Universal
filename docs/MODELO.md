@@ -208,6 +208,8 @@ Menú inferior: **Inicio, Liga, Copas, Equipos, Datos y Ajustes**. Al abrir un p
 - **Casas:** comparación de las cuatro casas (títulos, ranking histórico medio, puntos por equipo y temporada, victorias, goles, temporadas por nivel, ascensos y descensos) y la página de cada casa con sus 8 equipos y los campeones de su Shield.
 - **Cara a cara:** se eligen dos equipos y se ven todos sus partidos de todas las temporadas y competiciones, con el marcador acumulado y los cruces eliminatorios ganados. Sin selección muestra los duelos más repetidos. Cuenta cada partido de 90 minutos, también los de ida y vuelta; los penales no suman como victoria.
 
+- **Apariencia (confirmado).** Tres opciones en Ajustes: **Automático** (sigue el modo claro u oscuro del teléfono y cambia con él), **Claro** y **Oscuro**. Se guarda aparte de la partida y se aplica antes de dibujar la pantalla, para que no parpadee. Los colores salen de variables (`--bg`, `--ink`, `--mute`, `--line`, `--soft`, `--card`, `--page`), también en las gráficas; las bolitas de equipo llevan un borde fino que se ve en los dos modos.
+
 ### 10.4 Versiones del motor y pruebas
 
 - **Versiones del motor (`src/engine/versions.ts`).** Cada partida guarda la versión con la que se creó, y también lo hacen los archivos exportados. Así un cambio de reglas no altera la historia de las partidas ya jugadas. **v1:** defensa 4,84, sin frenos a las goleadas y Shields sorteados sin cabezas de serie. **v2 (actual):** frenos a las goleadas, defensa 4,75, Shields por parejas de ranking y Supercopa. Una partida sin versión guardada se abre como v1. En Ajustes › Nueva partida se elige la versión. Una prueba automática comprueba que la v1 sigue dando exactamente los mismos resultados que el motor original.
@@ -243,6 +245,7 @@ Menú inferior: **Inicio, Liga, Copas, Equipos, Datos y Ajustes**. Al abrir un p
 | Colores de los equipos (sección 4) | Confirmado |
 | Instalación como PWA, persistencia en IndexedDB y simulación en Web Worker | Hecho. `npm run build:app` genera `dist/universal.html` (archivo único, sin instalación) y `dist/app/` (PWA: manifest, service worker, íconos). La PWA solo se instala servida por http/https. La partida se guarda en IndexedDB (migra desde `localStorage`) y la simulación corre en un Web Worker (con respaldo en el hilo principal) |
 | Shields por parejas de ranking, historia de finales y versiones del motor | Hecho (secciones 3, 10 y 10.4). Sin partidos de promoción (confirmado) |
+| Modo claro, oscuro y automático | Hecho (sección 10.3). Ajustes › Apariencia |
 | Noticias automáticas al final de cada temporada | Hecho (sección 10.5): paso final de la temporada y pestaña Datos › Noticias |
 | Supercopa al final de la temporada | Hecho (sección 3). Campeón +3 puntos, finalista 0, y para que el máximo siga en 100 el campeón del nivel 1 pasa de 55 a 54 y el de la copa de 30 a 28 (confirmado); sumada en Títulos (columna SUPC), ficha, Casas, Finales, Historia, Marcas y Cara a cara |
 | Ver temporadas pasadas en detalle y marcas del universo | Hecho. Selector de temporada en Liga, Copas y ficha del equipo; pestaña Datos › Marcas (goleadas, rachas, mejores campañas) |

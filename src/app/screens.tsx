@@ -9,6 +9,7 @@ import { Badge, HouseLegend, HouseMark, SeasonPicker, MatchRow, TeamName, Title,
 import { HOUSES, houseName, championCards, HOUSE_COLOR, isTie, TEAM_BY_ID, allStats, marks, meetings, pairKey, groupTable, houseOf, houseTotals, leagueTable, standings, teamMatches, totalTitles, type TeamStats, type CompKey, type Record5 } from "./derive";
 import { CURRENT_ENGINE, ENGINE_LABELS } from "../engine/versions";
 import { newsOf, type NewsItem } from "./news";
+import { getTheme, setTheme, type Theme } from "./theme";
 import type { CardKind, Game, SeasonView, Step } from "./game";
 
 const SKILL_NAME = { por: "Portería", mar: "Marcación", pre: "Presión", cre: "Creación", def: "Definición" } as const;
@@ -243,9 +244,9 @@ export function Teams({ game, onOpen, onTeam, selected }: P & { selected: string
       <div className="kv"><span>Moral</span><b className="num">{moral > 0 ? "+" : ""}{moral.toFixed(2)}</b></div>
             <h2>Inversión (Potencia, 92 a 108)</h2>
       <svg viewBox={`-6 -6 ${W + 12} ${H + 12}`} width="100%" style={{ display: "block" }}>
-        <line x1="0" x2={W} y1={H / 2} y2={H / 2} stroke="#E6E4DF" />
-        <polyline points={pts} fill="none" stroke="#1A1A1A" strokeWidth="1.5" />
-        {cur >= 0 && <circle cx={(cur / 11) * W} cy={H - ((powerAt(vSeason, ut.phase) - 92) / 16) * H} r="4" fill="#1A1A1A" />}
+        <line x1="0" x2={W} y1={H / 2} y2={H / 2} stroke="var(--line)" />
+        <polyline points={pts} fill="none" stroke="var(--ink)" strokeWidth="1.5" />
+        {cur >= 0 && <circle cx={(cur / 11) * W} cy={H - ((powerAt(vSeason, ut.phase) - 92) / 16) * H} r="4" fill="var(--ink)" />}
       </svg>
       <div className="help">Temporadas {from} a {from + 11}. El punto es la actual.</div>
       <TeamCharts s={allStats(game).get(selected) as TeamStats} />
@@ -575,6 +576,7 @@ export function Data({ game, onOpen, onTeam }: P): ReactNode {
 export function Settings({ game }: { game: Game }): ReactNode {
   const [seed, setSeed] = useState("");
   const [eng, setEng] = useState<number>(CURRENT_ENGINE);
+  const [theme, setThemeState] = useState<Theme>(getTheme());
   const [msg, setMsg] = useState("");
   const [n, setN] = useState(10);
   return (
@@ -591,6 +593,13 @@ export function Settings({ game }: { game: Game }): ReactNode {
       </select>
       <p className="help">Cada partida guarda la versión del motor con la que se creó, así los cambios de reglas no alteran su historia.</p>
       <div className="btns"><button className="btn" onClick={() => { game.restart(seed.trim() || undefined, eng); setMsg("Partida nueva."); }}>Empezar de cero</button></div>
+      <h2>Apariencia</h2>
+      <div className="btns" role="group" aria-label="Apariencia">
+        {([["auto", "Automático"], ["light", "Claro"], ["dark", "Oscuro"]] as Array<[Theme, string]>).map(([k, l]) => (
+          <button key={k} className={`btn ${theme === k ? "" : "ghost"}`} aria-pressed={theme === k} onClick={() => { setTheme(k); setThemeState(k); }}>{l}</button>
+        ))}
+      </div>
+      <p className="help">Automático sigue el modo claro u oscuro del teléfono.</p>
       <h2>Exportar e importar</h2>
       <div className="btns">
         <button className="btn ghost" onClick={() => {
@@ -763,10 +772,10 @@ function Trajectory({ title, seasons, values, min, max, better, ticks, note, col
   return (<>
     <h2>{title}</h2>
     <svg viewBox={`0 0 ${W} ${H + 18}`} width="100%" style={{ display: "block" }}>
-      {ticks.map((t) => (<g key={t.v}><line x1={L} x2={W - R} y1={y(t.v)} y2={y(t.v)} stroke="#E6E4DF" /><text x={L - 6} y={y(t.v) + 3.5} textAnchor="end" fontSize="9.5" fill="#8A8A85">{t.label}</text></g>))}
-      {seasons.map((s, i) => (i % step === 0 || i === n - 1) && <text key={s} x={x(i)} y={H + 12} textAnchor="middle" fontSize="9.5" fill="#8A8A85">{s}</text>)}
-      {segs.map((sg, k) => sg.length > 1 && <polyline key={k} points={sg.map((p) => `${p[0]},${p[1]}`).join(" ")} fill="none" stroke="#1A1A1A" strokeWidth="1.4" />)}
-      {values.map((v, i) => v === null ? null : <circle key={i} cx={x(i)} cy={y(v)} r={colors?.[i] ? 4.5 : 3} fill={colors?.[i] ?? "#1A1A1A"} stroke={colors?.[i] ? "#fff" : "none"} strokeWidth="1" />)}
+      {ticks.map((t) => (<g key={t.v}><line x1={L} x2={W - R} y1={y(t.v)} y2={y(t.v)} stroke="var(--line)" /><text x={L - 6} y={y(t.v) + 3.5} textAnchor="end" fontSize="9.5" fill="var(--mute)">{t.label}</text></g>))}
+      {seasons.map((s, i) => (i % step === 0 || i === n - 1) && <text key={s} x={x(i)} y={H + 12} textAnchor="middle" fontSize="9.5" fill="var(--mute)">{s}</text>)}
+      {segs.map((sg, k) => sg.length > 1 && <polyline key={k} points={sg.map((p) => `${p[0]},${p[1]}`).join(" ")} fill="none" stroke="var(--ink)" strokeWidth="1.4" />)}
+      {values.map((v, i) => v === null ? null : <circle key={i} cx={x(i)} cy={y(v)} r={colors?.[i] ? 4.5 : 3} fill={colors?.[i] ?? "var(--ink)"} stroke={colors?.[i] ? "var(--bg)" : "none"} strokeWidth="1" />)}
     </svg>
     {legend && <div className="help" style={{ display: "flex", gap: 14, flexWrap: "wrap", margin: "2px 0" }}>{legend.map(([c, l]) => <span key={l}><b style={{ color: c }}>●</b> {l}</span>)}</div>}
     {note && <div className="help">{note}</div>}
