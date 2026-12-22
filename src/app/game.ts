@@ -27,13 +27,14 @@ const CUP_LABEL: Record<string, string> = {
 };
 const CUP_ORDER = ["R32", "R16", "QF", "SF", "Final"];
 
-/** Calendario: primero la liga, después la copa, luego las casas y el Trophy. */
+/** Calendario: primero los torneos de las casas (regionales) y el Trophy, después la liga, la copa y la Stellar Supercup. */
 type Ev = { k: "L" | "C" | "S" | "SF" | "T" | "LC" | "CC" | "SC" | "TC" | "SP" | "SPC" | "NW" | "X"; i: number };
 const CALENDAR: Ev[] = [
+  ...[1, 2, 3, 4, 5, 6].map((i) => ({ k: "S", i }) as Ev), { k: "SF", i: 0 }, { k: "SC", i: 0 },
+  { k: "T", i: 0 }, { k: "T", i: 1 }, { k: "TC", i: 0 },
   ...Array.from({ length: 14 }, (_, i) => ({ k: "L", i: i + 1 }) as Ev), { k: "LC", i: 0 },
   ...[0, 1, 2, 3, 4].map((i) => ({ k: "C", i }) as Ev), { k: "CC", i: 0 },
-  ...[1, 2, 3, 4, 5, 6].map((i) => ({ k: "S", i }) as Ev), { k: "SF", i: 0 }, { k: "SC", i: 0 },
-  { k: "T", i: 0 }, { k: "T", i: 1 }, { k: "TC", i: 0 }, { k: "SP", i: 0 }, { k: "SPC", i: 0 }, { k: "NW", i: 0 }, { k: "X", i: 0 },
+  { k: "SP", i: 0 }, { k: "SPC", i: 0 }, { k: "NW", i: 0 }, { k: "X", i: 0 },
 ];
 /** Calendario de la temporada 1: solo Shields y Trophy. */
 const CALENDAR_1: Ev[] = CALENDAR.filter((e) => ["S", "SF", "SC", "T", "TC", "NW", "X"].includes(e.k));
