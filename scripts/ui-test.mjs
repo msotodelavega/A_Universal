@@ -321,6 +321,22 @@ await test("Estadísticas › Títulos: la columna FIN. cabe en la pantalla del 
   assert(r && r.right <= r.vw, `la columna FIN. no se ve completa: ${JSON.stringify(r)}`);
 });
 
+await test("las pestañas se desplazan solas: al elegir una queda visible junto con la siguiente", async (p) => {
+  await ready(p); await nav(p, "Estadísticas");
+  for (const name of ["Récord", "Marcas", "Finales"]) {
+    // clic directo en el DOM (sin el desplazamiento automático de Playwright) para probar el de la app
+    await p.evaluate((n) => { [...document.querySelectorAll(".tabs")[0].querySelectorAll(".tab")].find((e) => e.textContent.replace(/[•\s]+$/, "") === n).click(); }, name);
+    await p.waitForTimeout(700);
+    const r = await p.evaluate((n) => {
+      const row = document.querySelector(".tabs"); const box = row.getBoundingClientRect();
+      const tabs = [...row.querySelectorAll(".tab")]; const i = tabs.findIndex((e) => e.textContent.replace(/[•\s]+$/, "") === n);
+      const a = tabs[i].getBoundingClientRect(), nx = (tabs[i + 1] ?? tabs[i]).getBoundingClientRect(), pv = (tabs[i - 1] ?? tabs[i]).getBoundingClientRect();
+      return { cur: a.left >= box.left - 1 && a.right <= box.right + 1, next: nx.right <= box.right + 1, prev: pv.left >= box.left - 1 };
+    }, name);
+    assert(r.cur && r.next && r.prev, `la pestaña ${name} no queda con sus vecinas a la vista: ${JSON.stringify(r)}`);
+  }
+});
+
 await test("modo oscuro y claro: botones en Ajustes, se guardan y mandan sobre el teléfono", async (p) => {
   await p.emulateMedia({ colorScheme: "light" });
   await ready(p);

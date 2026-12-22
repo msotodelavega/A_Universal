@@ -1,10 +1,29 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useStored } from "./stored";
 import type { MatchRecord, TieRecord } from "../competitions/types";
 import { Cups, Data, Home, League, MatchScreen, Settings, Teams } from "./screens";
 import { game as g, useGame } from "./game";
 
 const TABS: Array<[string, string]> = [["inicio", "Inicio"], ["liga", "Liga"], ["copas", "Copas"], ["equipos", "Equipos"], ["datos", "Estadísticas"], ["ajustes", "Ajustes"]];
+
+const lastOn = new WeakMap<Element, Element>();
+
+/** Cuando cambia la pestaña elegida de una fila de pestañas, la fila se desplaza sola para que se vea completa y deje a la vista la pestaña vecina. */
+function revealActiveTabs(): void {
+  document.querySelectorAll(".tabs").forEach((row) => {
+    const on = row.querySelector(".tab.on");
+    if (!on || lastOn.get(row) === on) return;
+    lastOn.set(row, on);
+    const box = row.getBoundingClientRect();
+    const next = (on.nextElementSibling ?? on).getBoundingClientRect();
+    const prev = (on.previousElementSibling ?? on).getBoundingClientRect();
+    const pad = 12;
+    let dx = 0;
+    if (next.right > box.right - pad) dx = next.right - box.right + pad;
+    else if (prev.left < box.left + pad) dx = prev.left - box.left - pad;
+    if (dx) (row as HTMLElement).scrollBy({ left: dx, behavior: "smooth" });
+  });
+}
 
 export function App(): ReactNode {
   const game = useGame();
@@ -13,6 +32,12 @@ export function App(): ReactNode {
   const [team, setTeam] = useState<string | null>(null);
   const openTeam = (id: string) => { setMatch(null); setTeam(id || null); setTab("equipos"); window.scrollTo(0, 0); };
   const openMatch = (m: MatchRecord | TieRecord) => { setMatch(m); window.scrollTo(0, 0); };
+  useEffect(() => {
+    revealActiveTabs();
+    const watch = new MutationObserver(() => revealActiveTabs());
+    watch.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+    return () => watch.disconnect();
+  }, []);
   if (!game.ready) {
     return (<div className="app"><h1>Universal</h1><div className="big">Cargando…</div>{game.busy && game.busy.total > 1 && <div className="sub">Temporada {game.busy.done} de {game.busy.total}</div>}</div>);
   }

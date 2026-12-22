@@ -195,6 +195,8 @@ La diferencia entre puestos es mayor en los niveles altos: entre los primeros ha
 
 **Listas de torneos en el orden de la temporada (confirmado).** Todas las listas de torneos siguen el orden en que se juegan: Shields, Trophy, Liga, Copa y Stellar Supercup. Esto vale para las pestañas de Detalle de Inicio (que ahora incluyen la **Stellar**, con el partido y el rival), las pestañas de Copas, la lista de campeones al terminar la temporada, la pestaña Historia y los filtros de Finales.
 
+**Filas de pestañas (confirmado).** En cualquier fila de pestañas (Estadísticas, Inicio, Copas, niveles de la liga, etc.), al elegir una el desplazamiento es automático: la pestaña elegida queda completa y se deja a la vista la pestaña vecina (la siguiente, o la anterior si es la última visible).
+
 ## 10. Interfaz
 
 Archivo único `docs/universal.html` (se genera con `npm run build:app`). Estilo minimalista: fondo claro, texto casi negro, líneas finas. Todo el texto en español, salvo los nombres de competencias. El ancho es el de la pantalla en móvil, con tope de 960 px en pantallas grandes. Toda la partida sale de la semilla; se guarda solo la semilla y el avance.
