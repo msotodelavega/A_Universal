@@ -201,7 +201,7 @@ Archivo único `docs/universal.html` (se genera con `npm run build:app`). Estilo
 
 ### 10.1 Navegación
 
-Menú inferior: **Inicio, Liga, Copas, Equipos, Datos y Ajustes**. Al abrir un partido se ve su detalle, con relato minuto a minuto regenerado desde la semilla, las dos partes del cruce, el global y los penales.
+Menú inferior: **Inicio, Liga, Copas, Equipos, Estadísticas y Ajustes**. Al abrir un partido se ve su detalle, con relato minuto a minuto regenerado desde la semilla, las dos partes del cruce, el global y los penales.
 
 ### 10.2 Simulación paso a paso
 
@@ -222,7 +222,7 @@ Menú inferior: **Inicio, Liga, Copas, Equipos, Datos y Ajustes**. Al abrir un p
 
 - **Apariencia (confirmado).** Tres opciones en Ajustes: **Automático** (sigue el modo claro u oscuro del teléfono y cambia con él), **Claro** y **Oscuro**. Se guarda aparte de la partida y se aplica antes de dibujar la pantalla, para que no parpadee. Los colores salen de variables (`--bg`, `--ink`, `--mute`, `--line`, `--soft`, `--card`, `--page`), también en las gráficas; las bolitas de equipo llevan un borde fino que se ve en los dos modos.
 
-- **Niveles (Datos › Niveles, confirmado).** Para cada equipo, cuántas temporadas de liga ha jugado en el nivel 1, 2, 3 y 4, más el nivel de la temporada actual (HOY). Arriba muestra quién tiene más temporadas en cada nivel (con empates). Las columnas se ordenan al tocarlas y respeta el filtro de casa. La temporada 1 no cuenta porque no tiene liga.
+- **Niveles (Estadísticas › Niveles, confirmado).** Para cada equipo, cuántas temporadas de liga ha jugado en el nivel 1, 2, 3 y 4, más el nivel de la temporada actual (HOY). Arriba muestra quién tiene más temporadas en cada nivel (con empates). Las columnas se ordenan al tocarlas y respeta el filtro de casa. La temporada 1 no cuenta porque no tiene liga.
 
 - **Pestañas de Datos (confirmado).** Se mantienen en una fila deslizable, en el orden elegido por el usuario: Ranking, Títulos, Casas, Niveles, Finales, Récord, Temporada, Noticias, Historia, Marcas y Cara a cara. La app recuerda la pestaña principal y la sección de Datos durante la sesión, así que una recarga (por ejemplo al actualizar) no devuelve al inicio.
 
@@ -233,7 +233,7 @@ Menú inferior: **Inicio, Liga, Copas, Equipos, Datos y Ajustes**. Al abrir un p
 
 ### 10.5 Noticias
 
-- **Paso final de cada temporada** ("Noticias de la temporada", antes del resumen): una tarjeta con los 6 titulares más importantes, que cabe en una sola pantalla. Los demás titulares están en **Datos › Noticias**, agrupados por temporada (la más reciente arriba) y filtrables por Títulos, Niveles, Marcas y Finales. La temporada en curso no aparece en la pestaña hasta que se llega a su paso, para no adelantar nada. Tocar un titular abre la ficha del primer equipo que menciona.
+- **Paso final de cada temporada** ("Noticias de la temporada", antes del resumen): una tarjeta con los 6 titulares más importantes, que cabe en una sola pantalla. Los demás titulares están en **Estadísticas › Noticias**, agrupados por temporada (la más reciente arriba) y filtrables por Títulos, Niveles, Marcas y Finales. La temporada en curso no aparece en la pestaña hasta que se llega a su paso, para no adelantar nada. Tocar un titular abre la ficha del primer equipo que menciona.
 - **Se calculan solos** con los resultados ya jugados, sin inventar nada (`src/app/news.ts`). Tipos: triplete y doblete (liga, copa y Trophy del mismo equipo); primer título de un equipo; títulos seguidos y "revalida"; regreso al título tras 6 o más temporadas; sorpresa de la copa (campeón de los niveles 2, 3 o 4); ascenso por primera vez al nivel 1, regreso tras 4 o más temporadas y excampeones que descienden; cambio de líder del ranking histórico; récords (mayor goleada, más goles en un partido, mejor campaña del nivel 1, mejor temporada en puntos; solo cuando ya hay historia suficiente); rachas récord del universo (12 o más partidos sin perder, 7 o más victorias) y finales definidas por penales.
 - **Orden de importancia:** triplete, doblete, sorpresa de la copa de nivel 4, primer título de liga, de copa y de Trophy, regreso tras sequía, resto. En la tarjeta del paso solo caben los 6 primeros.
 - **Independiente del motor:** el paso existe en las partidas v1 y v2. `npx tsx scripts/news-sample.ts [semilla] [temporadas]` muestra los titulares de un universo.
@@ -262,6 +262,6 @@ Menú inferior: **Inicio, Liga, Copas, Equipos, Datos y Ajustes**. Al abrir un p
 | Instalación como PWA, persistencia en IndexedDB y simulación en Web Worker | Hecho. `npm run build:app` genera `dist/universal.html` (archivo único, sin instalación) y `dist/app/` (PWA: manifest, service worker, íconos). La PWA solo se instala servida por http/https. La partida se guarda en IndexedDB (migra desde `localStorage`) y la simulación corre en un Web Worker (con respaldo en el hilo principal) |
 | Shields por parejas de ranking, historia de finales y versiones de las reglas por temporada | Hecho (secciones 3, 10 y 10.4). Sin partidos de promoción (confirmado) |
 | Modo claro, oscuro y automático | Hecho (sección 10.3). Ajustes › Apariencia |
-| Noticias automáticas al final de cada temporada | Hecho (sección 10.5): paso final de la temporada y pestaña Datos › Noticias |
+| Noticias automáticas al final de cada temporada | Hecho (sección 10.5): paso final de la temporada y pestaña Estadísticas › Noticias |
 | Stellar Supercup al final de la temporada | Hecho (sección 3). Campeón +3 puntos, finalista 0, y para que el máximo siga en 100 el campeón del nivel 1 pasa de 55 a 54 y el de la copa de 30 a 28 (confirmado); sumada en Títulos (columna STL), ficha, Casas, Finales, Historia, Marcas y Cara a cara |
-| Ver temporadas pasadas en detalle y marcas del universo | Hecho. Selector de temporada en Liga, Copas y ficha del equipo; pestaña Datos › Marcas (goleadas, rachas, mejores campañas) |
+| Ver temporadas pasadas en detalle y marcas del universo | Hecho. Selector de temporada en Liga, Copas y ficha del equipo; pestaña Estadísticas › Marcas (goleadas, rachas, mejores campañas) |

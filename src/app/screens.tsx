@@ -535,7 +535,7 @@ export function Data({ game, onOpen, onTeam }: P): ReactNode {
   const needsHouse = tab !== "houses" && tab !== "history" && tab !== "finals" && tab !== "news" && tab !== "h2h" && tab !== "marks";
   return (
     <section>
-      <Title kicker="Datos" title={tab === "ranking" ? "Ranking histórico" : tab === "levels" ? "Temporadas por nivel" : tab === "season" ? "Puntos de la temporada" : tab === "h2h" ? "Enfrentamientos directos" : tab === "marks" ? "Marcas del universo" : tab === "finals" ? "Historia de finales" : tab === "news" ? "Noticias del universo" : title} sub={`${closed.length} temporada${closed.length === 1 ? "" : "s"} terminada${closed.length === 1 ? "" : "s"}`} />
+      <Title kicker="Estadísticas" title={tab === "ranking" ? "Ranking histórico" : tab === "levels" ? "Temporadas por nivel" : tab === "season" ? "Puntos de la temporada" : tab === "h2h" ? "Enfrentamientos directos" : tab === "marks" ? "Marcas del universo" : tab === "finals" ? "Historia de finales" : tab === "news" ? "Noticias del universo" : title} sub={`${closed.length} temporada${closed.length === 1 ? "" : "s"} terminada${closed.length === 1 ? "" : "s"}`} />
       <div className="tabs">{TABS.map(([k, l]) => <button key={k} className={`tab ${tab === k ? "on" : ""}`} onClick={() => setTab(k)}>{l}</button>)}</div>
       {needsHouse && <HouseFilter value={house} onChange={setHouse} {...(tab === "titles" || tab === "record" ? { noShield, setNoShield } : {})} />}
 

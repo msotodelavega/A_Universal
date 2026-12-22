@@ -95,7 +95,7 @@ await test("simular temporadas muestra el progreso y habilita el selector de tem
 });
 
 await test("todas las pestañas de Datos abren sin errores", async (p) => {
-  await ready(p); await simulate(p, 3); await nav(p, "Datos");
+  await ready(p); await simulate(p, 3); await nav(p, "Estadísticas");
   for (const tab of ["Ranking", "Títulos", "Récord", "Niveles", "Casas", "Historia", "Finales", "Noticias", "Temporada", "Marcas", "Cara a cara"]) {
     await dataTab(p, tab); await p.waitForTimeout(120);
     assert((await body(p)).length > 200, `la pestaña ${tab} salió vacía`);
@@ -103,7 +103,7 @@ await test("todas las pestañas de Datos abren sin errores", async (p) => {
 });
 
 await test("Finales lista las finales de cada temporada y abre el partido", async (p) => {
-  await ready(p); await simulate(p, 3); await nav(p, "Datos"); await dataTab(p, "Finales");
+  await ready(p); await simulate(p, 3); await nav(p, "Estadísticas"); await dataTab(p, "Finales");
   const t = await body(p);
   assert(t.includes("4 Seasons Trophy") && t.includes("Universal Cup") && t.includes("Shield de Primavera"), "faltan finales");
   await p.click(".match >> nth=0"); await p.waitForTimeout(200);
@@ -125,7 +125,7 @@ await test("la Stellar Supercup (partido y campeón) y las Noticias cierran la t
   await nav(p, "Inicio");
   await p.click("button:has-text('Terminar')"); await p.waitForTimeout(300);
   assert((await body(p)).includes("Stellar Supercup"), "la lista de campeones no incluye la Stellar Supercup");
-  await nav(p, "Datos"); await dataTab(p, "Finales");
+  await nav(p, "Estadísticas"); await dataTab(p, "Finales");
   assert((await body(p)).includes("Stellar Supercup"), "Finales no incluye la Stellar Supercup");
   await p.click('.chip:has-text("Stellar")'); await p.waitForTimeout(150);
   assert(await p.locator(".match").count() >= 1, "el filtro de Stellar Supercup no muestra el partido");
@@ -139,7 +139,7 @@ await test("las Noticias salen como paso final de la temporada y se listan en Da
   assert(t1.includes("Noticias de la temporada") && t1.includes("Noticias"), "no apareció el paso de Noticias");
   const overflow = await p.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
   assert(overflow <= 2, `la tarjeta de Noticias no cabe en una pantalla (sobran ${overflow}px)`);
-  await nav(p, "Datos"); await dataTab(p, "Noticias"); await p.waitForTimeout(200);
+  await nav(p, "Estadísticas"); await dataTab(p, "Noticias"); await p.waitForTimeout(200);
   assert((await body(p)).includes("Temporada 2"), "la pestaña Noticias no lista la temporada actual al llegar al paso");
   await p.click('.chip:has-text("Niveles")'); await p.waitForTimeout(100);
 });
@@ -147,12 +147,12 @@ await test("las Noticias salen como paso final de la temporada y se listan en Da
 await test("Noticias no adelanta la temporada en curso antes de su paso", async (p) => {
   await ready(p); await simulate(p, 1); await nav(p, "Inicio");
   for (let i = 0; i < 10; i++) { await p.click("button:has-text('Siguiente')"); await p.waitForTimeout(30); }
-  await nav(p, "Datos"); await dataTab(p, "Noticias"); await p.waitForTimeout(200);
+  await nav(p, "Estadísticas"); await dataTab(p, "Noticias"); await p.waitForTimeout(200);
   assert(!(await body(p)).includes("Temporada 2"), "mostró titulares de la temporada en curso antes de tiempo");
 });
 
 await test("Marcas muestra rachas y goleadas", async (p) => {
-  await ready(p); await simulate(p, 3); await nav(p, "Datos"); await dataTab(p, "Marcas");
+  await ready(p); await simulate(p, 3); await nav(p, "Estadísticas"); await dataTab(p, "Marcas");
   const t = await body(p);
   assert(t.includes("Mayores goleadas") && t.includes("Más títulos seguidos"), "faltan secciones de Marcas");
 });
@@ -236,7 +236,7 @@ await test("la velocidad: icono en la fila de botones, se elige en un cuadro y s
 });
 
 await test("Datos › Niveles: temporadas de cada equipo en cada nivel", async (p) => {
-  await ready(p); await simulate(p, 5); await nav(p, "Datos");
+  await ready(p); await simulate(p, 5); await nav(p, "Estadísticas");
   await dataTab(p, "Niveles"); await p.waitForTimeout(150);
   const b = await body(p);
   assert(b.includes("Más temporadas en el nivel 1") && b.includes("Más temporadas en el nivel 4"), "faltan los líderes por nivel");
@@ -250,7 +250,7 @@ await test("Datos › Niveles: temporadas de cada equipo en cada nivel", async (
 });
 
 await test("Datos: las pestañas siguen en la fila y en el orden elegido", async (p) => {
-  await ready(p); await simulate(p, 2); await nav(p, "Datos");
+  await ready(p); await simulate(p, 2); await nav(p, "Estadísticas");
   const names = await p.$$eval(".tabs:first-of-type .tab, .tabs .tab", (els) => els.map((e) => e.textContent));
   const want = ["Ranking", "Títulos", "Casas", "Niveles", "Finales", "Récord", "Temporada", "Noticias", "Historia", "Marcas", "Cara a cara"];
   assert(JSON.stringify(names.slice(0, 11)) === JSON.stringify(want), `orden inesperado: ${names.join(", ")}`);
@@ -335,7 +335,7 @@ await test("modo oscuro y claro: botones en Ajustes, se guardan y mandan sobre e
 await test("en modo oscuro el texto sigue legible en las pantallas principales", async (p) => {
   await p.emulateMedia({ colorScheme: "dark" });
   await ready(p); await simulate(p, 2);
-  for (const t of ["Inicio", "Liga", "Copas", "Equipos", "Datos", "Ajustes"]) {
+  for (const t of ["Inicio", "Liga", "Copas", "Equipos", "Estadísticas", "Ajustes"]) {
     await nav(p, t); await p.waitForTimeout(100);
     const bad = await p.evaluate(() => {
       const L = (c) => { const m = c.match(/[\d.]+/g).map(Number); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
@@ -355,7 +355,7 @@ await test("cambiar las reglas a mitad de partida no altera las temporadas ya ju
   await ready(p); await nav(p, "Ajustes");
   await startNew(p, "1"); await p.waitForTimeout(800);
   await simulate(p, 3);                       // temporadas 1 a 4 con las reglas v1
-  const historia = async () => { await nav(p, "Datos"); await dataTab(p, "Historia"); await p.waitForTimeout(150); return body(p); };
+  const historia = async () => { await nav(p, "Estadísticas"); await dataTab(p, "Historia"); await p.waitForTimeout(150); return body(p); };
   const before = await historia();
   const tail = before.slice(before.indexOf("Temporada 3"));
   await nav(p, "Ajustes");
@@ -366,7 +366,7 @@ await test("cambiar las reglas a mitad de partida no altera las temporadas ya ju
   await simulate(p, 2);                       // temporadas 5 y 6 con las reglas v2
   const after = await historia();
   assert(after.endsWith(tail), "las temporadas 1 a 3 cambiaron tras cambiar las reglas");
-  await nav(p, "Datos"); await dataTab(p, "Finales"); await p.waitForTimeout(150);
+  await nav(p, "Estadísticas"); await dataTab(p, "Finales"); await p.waitForTimeout(150);
   const fin = await body(p);
   assert(fin.includes("Stellar Supercup"), "las temporadas nuevas no tienen Stellar Supercup");
   assert(!fin.slice(fin.indexOf("Temporada 4")).includes("Stellar Supercup"), "las temporadas 1 a 4 ganaron Stellar Supercup con el cambio");
@@ -376,7 +376,7 @@ await test("cambiar las reglas a mitad de partida no altera las temporadas ya ju
 
 await test("sin desbordes horizontales en las pantallas principales", async (p) => {
   await ready(p); await simulate(p, 2);
-  for (const t of ["Inicio", "Liga", "Copas", "Equipos", "Datos", "Ajustes"]) {
+  for (const t of ["Inicio", "Liga", "Copas", "Equipos", "Estadísticas", "Ajustes"]) {
     await nav(p, t); await p.waitForTimeout(150);
     const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     assert(over <= 1, `${t}: desborda ${over}px a lo ancho`);

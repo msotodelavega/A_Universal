@@ -4,7 +4,7 @@ import type { MatchRecord, TieRecord } from "../competitions/types";
 import { Cups, Data, Home, League, MatchScreen, Settings, Teams } from "./screens";
 import { game as g, useGame } from "./game";
 
-const TABS: Array<[string, string]> = [["inicio", "Inicio"], ["liga", "Liga"], ["copas", "Copas"], ["equipos", "Equipos"], ["datos", "Datos"], ["ajustes", "Ajustes"]];
+const TABS: Array<[string, string]> = [["inicio", "Inicio"], ["liga", "Liga"], ["copas", "Copas"], ["equipos", "Equipos"], ["datos", "Estadísticas"], ["ajustes", "Ajustes"]];
 
 export function App(): ReactNode {
   const game = useGame();
