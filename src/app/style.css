@@ -76,3 +76,6 @@ table{table-layout:auto}
 .news:last-child{border-bottom:0}
 .news .dot{flex:none;margin-top:4px}
 .news.click{cursor:pointer}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+.sheet{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:6px 16px 14px;width:100%;max-width:420px}

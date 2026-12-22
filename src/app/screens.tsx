@@ -605,6 +605,7 @@ export function Data({ game, onOpen, onTeam }: P): ReactNode {
 export function Settings({ game }: { game: Game }): ReactNode {
   const [seed, setSeed] = useState("");
   const [eng, setEng] = useState<number>(CURRENT_ENGINE);
+  const [askNew, setAskNew] = useState(false);
   const [nextRules, setNextRules] = useState<number>(CURRENT_ENGINE);
   const [theme, setThemeState] = useState<Theme>(getTheme());
   const [msg, setMsg] = useState("");
@@ -617,15 +618,27 @@ export function Settings({ game }: { game: Game }): ReactNode {
       <div className="btns"><button className="btn ghost" disabled={!!game.busy} onClick={() => game.playSeasons(1)}>1 temporada</button><button className="btn ghost" disabled={!!game.busy} onClick={() => game.playSeasons(5)}>5 temporadas</button><button className="btn ghost" disabled={!!game.busy} onClick={() => game.playSeasons(Math.max(1, n))}>{n} temporadas</button></div>
       <input type="number" min={1} max={200} value={n} onChange={(e) => setN(Number(e.target.value))} />
       <h2>Nueva partida</h2>
-      <input placeholder="Semilla (opcional)" value={seed} onChange={(e) => setSeed(e.target.value)} />
-      <select value={eng} onChange={(e) => setEng(Number(e.target.value))} aria-label="Reglas al empezar la partida">
-        {Object.entries(ENGINE_LABELS).reverse().map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-      </select>
-      <p className="help">Las reglas (motor de partidos y competiciones) tienen versiones. Cada temporada guarda con cuál se jugó, así un cambio nunca altera la historia.</p>
-      <div className="btns"><button className="btn" onClick={() => { game.restart(seed.trim() || undefined, eng); setMsg("Partida nueva."); }}>Empezar de cero</button></div>
+      <p className="help">Borra la partida actual y empieza otra. Puedes elegir la semilla y las reglas.</p>
+      <div className="btns"><button className="btn" onClick={() => setAskNew(true)}>Nueva partida…</button></div>
+      {askNew && (
+        <div className="modal" role="dialog" aria-modal="true" aria-label="Nueva partida" onClick={() => setAskNew(false)}>
+          <div className="sheet" onClick={(e) => e.stopPropagation()}>
+            <h2>Nueva partida</h2>
+            <input placeholder="Semilla (opcional)" value={seed} onChange={(e) => setSeed(e.target.value)} />
+            <select value={eng} onChange={(e) => setEng(Number(e.target.value))} aria-label="Reglas de la partida nueva">
+              {Object.entries(ENGINE_LABELS).reverse().map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </select>
+            <p className="help">La partida actual se pierde (guarda un archivo antes si la quieres conservar).</p>
+            <div className="btns">
+              <button className="btn ghost" onClick={() => setAskNew(false)}>Cancelar</button>
+              <button className="btn" onClick={() => { game.restart(seed.trim() || undefined, eng); setAskNew(false); setMsg("Partida nueva."); }}>Empezar</button>
+            </div>
+          </div>
+        </div>
+      )}
       <h2>Reglas de la competición</h2>
       <p className="help">{rulesSummary(game.rules)}</p>
-      <select value={nextRules} onChange={(e) => setNextRules(Number(e.target.value))} aria-label="Cambiar las reglas desde la próxima temporada" disabled={!!game.busy}>
+      <select value={nextRules} onChange={(e) => setNextRules(Number(e.target.value))} aria-label="Reglas desde la próxima temporada" disabled={!!game.busy}>
         {Object.entries(ENGINE_LABELS).reverse().map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
       <div className="btns"><button className="btn ghost" disabled={!!game.busy || nextRules === game.nextEngine} onClick={() => { game.changeRules(nextRules); setMsg(`Desde la temporada ${game.seasonNumber + 1} regirán las reglas v${nextRules}. Lo ya jugado no cambia.`); }}>Aplicar desde la temporada {game.seasonNumber + 1}</button></div>
