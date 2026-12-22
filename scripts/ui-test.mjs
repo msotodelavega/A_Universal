@@ -301,6 +301,20 @@ await test("copia de seguridad: aviso en Inicio, guardar copia lo apaga, Ajustes
   assert(await p.locator('.sheet details summary:has-text("Avanzado")').count() === 1, "la semilla debería estar en Avanzado");
 });
 
+await test("Inicio: el detalle lista los torneos en el orden de juego e incluye la Stellar Supercup", async (p) => {
+  await ready(p); await simulate(p, 2); await nav(p, "Inicio");
+  const tabs = async () => (await p.$$eval(".tabs:has(.tab) .tab", (els) => els.map((e) => e.textContent.replace(/[•\s]+$/, ""))));
+  let names = await tabs();
+  assert(names.slice(0, 4).join() === "Shields,Trophy,Liga,Copa" && names.includes("Stellar"), `orden de torneos inesperado: ${names.join(", ")}`);
+  await p.click("button:has-text('Terminar')"); await p.waitForTimeout(250);
+  const b = await body(p);
+  const pos = (s) => b.indexOf(s);
+  assert(pos("Shield de") < pos("4 Seasons Trophy") && pos("4 Seasons Trophy") < pos("Universal League · Nivel 1") && pos("Universal League · Nivel 1") < pos("Universal Cup") && pos("Universal Cup") < pos("Stellar Supercup"), "la lista de campeones no sigue el orden de la temporada");
+  await nav(p, "Copas");
+  names = await tabs();
+  assert(names.join() === "Shields,Trophy,Universal Cup,Stellar", `pestañas de Copas inesperadas: ${names.join(", ")}`);
+});
+
 await test("modo oscuro y claro: botones en Ajustes, se guardan y mandan sobre el teléfono", async (p) => {
   await p.emulateMedia({ colorScheme: "light" });
   await ready(p);

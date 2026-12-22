@@ -193,6 +193,8 @@ La diferencia entre puestos es mayor en los niveles altos: entre los primeros ha
 
 **Colores en las tarjetas de campeón (confirmado).** Cada tarjeta de campeón (liga, copa, casas, Trophy y Stellar Supercup) lleva arriba una franja con los colores del escudo del equipo (partida en dos mitades si tiene dos colores) y un tinte suave de fondo con su color principal. Se ve en los modos claro y oscuro; el nombre conserva el color normal del texto para que se lea siempre.
 
+**Listas de torneos en el orden de la temporada (confirmado).** Todas las listas de torneos siguen el orden en que se juegan: Shields, Trophy, Liga, Copa y Stellar Supercup. Esto vale para las pestañas de Detalle de Inicio (que ahora incluyen la **Stellar**, con el partido y el rival), las pestañas de Copas, la lista de campeones al terminar la temporada, la pestaña Historia y los filtros de Finales.
+
 ## 10. Interfaz
 
 Archivo único `docs/universal.html` (se genera con `npm run build:app`). Estilo minimalista: fondo claro, texto casi negro, líneas finas. Todo el texto en español, salvo los nombres de competencias. El ancho es el de la pantalla en móvil, con tope de 960 px en pantallas grandes. Toda la partida sale de la semilla; se guarda solo la semilla y el avance.
