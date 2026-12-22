@@ -18,7 +18,7 @@ export function teamTint(id: string): Record<string, string> {
   return { "--t1": cs[0] as string, "--t2": (cs[1] ?? cs[0]) as string };
 }
 
-/** Torneos que defiende cada equipo: los campeones de la temporada anterior a la que se está mirando. */
+/** Torneos que defiende cada equipo (claves de competición): los campeones de la temporada anterior a la que se está mirando. */
 let reigning = new Map<string, string[]>();
 
 export function setReigning(game: Game): void {
@@ -26,28 +26,32 @@ export function setReigning(game: Game): void {
   const idx = game.viewIndex ?? game.seasons.length - 1;
   const prev = game.seasons[idx - 1]?.snap.result;
   if (prev) {
-    const add = (team: string | undefined, name: string): void => { if (team) m.set(team, [...(m.get(team) ?? []), name]); };
-    for (const s of prev.shields) add(s.champion, `Shield de ${houseName(s.house)}`);
-    add(prev.trophy.champion, "4 Seasons Trophy");
-    add(prev.league ? (prev.league.tables[0] as Array<{ team: string }>)[0]?.team : undefined, "Universal League");
-    add(prev.cup?.champion, "Universal Cup");
-    add(prev.supercup?.champion, "Stellar Supercup");
+    const add = (team: string | undefined, key: string): void => { if (team) m.set(team, [...(m.get(team) ?? []), key]); };
+    for (const s of prev.shields) add(s.champion, `shield:${s.house}`);
+    add(prev.trophy.champion, "trophy");
+    add(prev.league ? (prev.league.tables[0] as Array<{ team: string }>)[0]?.team : undefined, "league");
+    add(prev.cup?.champion, "cup");
+    add(prev.supercup?.champion, "supercup");
   }
   reigning = m;
 }
 
-/** Torneos que defiende un equipo (campeón anterior), para la ficha y la marca. */
-export function defending(id: string): string[] { return reigning.get(id) ?? []; }
+/** Nombres de los torneos que defiende un equipo (campeón anterior), para la ficha. */
+export function defending(id: string): string[] { return (reigning.get(id) ?? []).map(competitionName); }
 
-/** Corona dorada pequeña: el equipo es el campeón anterior de algún torneo. */
-export function Crown({ id }: { id: string }): ReactNode {
+const CROWN = <svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19h19v2.5h-19zM3 8l4.5 4L12 4l4.5 8L21 8l-2 9H5z" fill="currentColor" /></svg>;
+
+/**
+ * Corona dorada pequeña: el equipo es el campeón anterior (defensor).
+ * Con `comp` (clave del torneo: league, cup, trophy, supercup, shield:Casa) solo se marca al defensor de ese torneo;
+ * con `comp="any"` se marca a quien defienda cualquier torneo (listas y fichas que no son de un torneo).
+ */
+export function Crown({ id, comp }: { id: string; comp?: string }): ReactNode {
   const d = reigning.get(id);
-  if (!d) return null;
-  return (
-    <span className="crown" data-n={d.length > 1 ? d.length : undefined} title={`Campeón anterior: ${d.join(", ")}`} aria-label={`Campeón anterior: ${d.join(", ")}`}>
-      <svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19h19v2.5h-19zM3 8l4.5 4L12 4l4.5 8L21 8l-2 9H5z" fill="currentColor" /></svg>
-    </span>
-  );
+  if (!d || !comp) return null;
+  if (comp !== "any" && !d.includes(comp)) return null;
+  const names = (comp === "any" ? d : [comp]).map(competitionName).join(", ");
+  return <span className="crown" title={`Campeón anterior: ${names}`} aria-label={`Campeón anterior: ${names}`}>{CROWN}</span>;
 }
 
 /** Inicial de la casa, pequeña y con el color de la casa. */
@@ -56,10 +60,10 @@ export function HouseMark({ id }: { id: string }): ReactNode {
   return <b className="hm" style={{ color: HOUSE_COLOR[h] }} title={houseName(h)}>{houseName(h).charAt(0)}</b>;
 }
 
-export function TeamName({ id, onTeam }: { id: string; onTeam?: OpenTeam }): ReactNode {
+export function TeamName({ id, onTeam, comp }: { id: string; onTeam?: OpenTeam; comp?: string }): ReactNode {
   return (
     <span className="team" onClick={onTeam ? (e) => { e.stopPropagation(); onTeam(id); } : undefined}>
-      <Badge id={id} />{id}<HouseMark id={id} /><Crown id={id} />
+      <Badge id={id} />{id}<HouseMark id={id} /><Crown id={id} comp={comp} />
     </span>
   );
 }
@@ -73,9 +77,9 @@ export function MatchRow({ item, onOpen }: { item: MatchRecord | TieRecord; onOp
   const note = tie && item.decidedBy === "penalties" && item.shootout ? ` (${item.shootout[0]}-${item.shootout[1]} pen.)` : "";
   return (
     <div className="match" onClick={() => onOpen(item)}>
-      <div className="t"><Badge id={left} /><span>{left}</span><HouseMark id={left} /><Crown id={left} /></div>
+      <div className="t"><Badge id={left} /><span>{left}</span><HouseMark id={left} /><Crown id={left} comp={item.competition} /></div>
       <div className="score num">{score[0]} – {score[1]}<div className="mute" style={{ fontSize: 11, fontWeight: 400 }}>{note.trim()}</div></div>
-      <div className="t r"><Crown id={right} /><HouseMark id={right} /><span>{right}</span><Badge id={right} /></div>
+      <div className="t r"><Crown id={right} comp={item.competition} /><HouseMark id={right} /><span>{right}</span><Badge id={right} /></div>
     </div>
   );
 }
@@ -93,7 +97,7 @@ export function HouseLegend(): ReactNode {
   return (
     <div className="legend" style={{ display: "flex", gap: 14, flexWrap: "wrap", margin: "10px 0" }}>
       {Object.entries(HOUSE_COLOR).map(([h, c]) => (<span key={h}><b className="hm" style={{ color: c }}>{houseName(h).charAt(0)}</b> {houseName(h)}</span>))}
-      {reigning.size > 0 && <span><span className="crown"><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19h19v2.5h-19zM3 8l4.5 4L12 4l4.5 8L21 8l-2 9H5z" fill="currentColor" /></svg></span> Campeón anterior</span>}
+      {reigning.size > 0 && <span><span className="crown">{CROWN}</span> Campeón anterior</span>}
     </div>
   );
 }

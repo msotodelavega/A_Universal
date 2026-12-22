@@ -377,6 +377,9 @@ await test("la corona sale también en tablas, partidos y detalle del partido", 
   await nav(p, "Liga"); await p.waitForTimeout(200);
   assert(await p.locator("table .crown[title]").count() >= 1, "la tabla de la liga no muestra ninguna corona");
   assert(await p.locator(".match .crown[title]").count() >= 1, "los partidos de la liga no muestran ninguna corona");
+  assert(await p.locator("table .crown[title]").count() === 1, "en la tabla de un torneo debe haber una sola corona: la del campeón anterior de ese torneo");
+  const titles = await p.locator(".crown[title]").evaluateAll((els) => els.map((e) => e.getAttribute("title")));
+  assert(titles.every((x) => x === "Campeón anterior: Universal League"), `en la liga solo se marca al campeón anterior de la liga: ${titles.join(" | ")}`);
   await p.locator(".match").filter({ has: p.locator(".crown[title]") }).first().click(); await p.waitForTimeout(250);
   assert(await p.locator(".crown[title]").count() >= 1, "el detalle del partido no muestra la corona");
 });
