@@ -83,7 +83,7 @@ await test("simular temporadas muestra el progreso y habilita el selector de tem
 
 await test("todas las pestañas de Datos abren sin errores", async (p) => {
   await ready(p); await simulate(p, 3); await nav(p, "Datos");
-  for (const tab of ["Ranking", "Títulos", "Récord", "Casas", "Historia", "Finales", "Temporada", "Marcas", "Cara a cara"]) {
+  for (const tab of ["Ranking", "Títulos", "Récord", "Casas", "Historia", "Finales", "Noticias", "Temporada", "Marcas", "Cara a cara"]) {
     await p.click(`.tab:has-text("${tab}")`); await p.waitForTimeout(120);
     assert((await body(p)).length > 200, `la pestaña ${tab} salió vacía`);
   }
@@ -97,9 +97,9 @@ await test("Finales lista las finales de cada temporada y abre el partido", asyn
   assert((await body(p)).includes("Volver"), "no abrió el detalle del partido");
 });
 
-await test("la Supercopa cierra la temporada: 34 pasos, tarjeta propia y aparece en Finales", async (p) => {
+await test("la Supercopa y las Noticias cierran la temporada: 35 pasos, tarjeta propia y aparece en Finales", async (p) => {
   await ready(p); await simulate(p, 1); await nav(p, "Inicio");
-  assert((await body(p)).includes("0 de 34 pasos"), "la temporada 2 no tiene 34 pasos");
+  assert((await body(p)).includes("0 de 35 pasos"), "la temporada 2 no tiene 35 pasos");
   await p.click("button:has-text('Terminar')"); await p.waitForTimeout(300);
   assert((await body(p)).includes("Supercopa"), "la lista de campeones no incluye la Supercopa");
   await nav(p, "Datos"); await p.click('.tab:has-text("Finales")');
@@ -107,6 +107,25 @@ await test("la Supercopa cierra la temporada: 34 pasos, tarjeta propia y aparece
   await p.click('.chip:has-text("Súper")'); await p.waitForTimeout(150);
   assert(await p.locator(".match").count() >= 1, "el filtro de Supercopa no muestra el partido");
   await p.click('.tab:has-text("Títulos")'); assert((await body(p)).includes("SUPC"), "Títulos no tiene columna de Supercopa");
+});
+
+await test("las Noticias salen como paso final de la temporada y se listan en Datos", async (p) => {
+  await ready(p); await simulate(p, 1); await nav(p, "Inicio");
+  for (let i = 0; i < 34; i++) { await p.click("button:has-text('Siguiente')"); await p.waitForTimeout(30); }
+  const t1 = await body(p);
+  assert(t1.includes("Noticias de la temporada") && t1.includes("Noticias"), "no apareció el paso de Noticias");
+  const overflow = await p.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+  assert(overflow <= 2, `la tarjeta de Noticias no cabe en una pantalla (sobran ${overflow}px)`);
+  await nav(p, "Datos"); await p.click('.tab:has-text("Noticias")'); await p.waitForTimeout(200);
+  assert((await body(p)).includes("Temporada 2"), "la pestaña Noticias no lista la temporada actual al llegar al paso");
+  await p.click('.chip:has-text("Niveles")'); await p.waitForTimeout(100);
+});
+
+await test("Noticias no adelanta la temporada en curso antes de su paso", async (p) => {
+  await ready(p); await simulate(p, 1); await nav(p, "Inicio");
+  for (let i = 0; i < 10; i++) { await p.click("button:has-text('Siguiente')"); await p.waitForTimeout(30); }
+  await nav(p, "Datos"); await p.click('.tab:has-text("Noticias")'); await p.waitForTimeout(200);
+  assert(!(await body(p)).includes("Temporada 2"), "mostró titulares de la temporada en curso antes de tiempo");
 });
 
 await test("Marcas muestra rachas y goleadas", async (p) => {
@@ -142,7 +161,7 @@ await test("una partida nueva con el motor anterior queda marcada como v1 y se c
   await p.click('button:has-text("Empezar de cero")'); await p.waitForTimeout(800);
   assert((await body(p)).includes("motor v1"), "no quedó en motor v1");
   await simulate(p, 1); await nav(p, "Inicio");
-  assert((await body(p)).includes("0 de 33 pasos"), "con el motor v1 la temporada debería tener 33 pasos (sin Supercopa)");
+  assert((await body(p)).includes("0 de 34 pasos"), "con el motor v1 la temporada debería tener 34 pasos (sin Supercopa)");
   await p.reload(); await ready(p); await nav(p, "Ajustes");
   assert((await body(p)).includes("motor v1"), "tras recargar perdió la versión del motor");
 });

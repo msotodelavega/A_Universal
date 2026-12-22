@@ -8,6 +8,7 @@ import { powerAt } from "../evolution/inversion";
 import { Badge, HouseLegend, HouseMark, SeasonPicker, MatchRow, TeamName, Title, itemLabel, type Open, type OpenTeam } from "./components";
 import { HOUSES, houseName, championCards, HOUSE_COLOR, isTie, TEAM_BY_ID, allStats, marks, meetings, pairKey, groupTable, houseOf, houseTotals, leagueTable, standings, teamMatches, totalTitles, type TeamStats, type CompKey, type Record5 } from "./derive";
 import { CURRENT_ENGINE, ENGINE_LABELS } from "../engine/versions";
+import { newsOf, type NewsItem } from "./news";
 import type { CardKind, Game, SeasonView, Step } from "./game";
 
 const SKILL_NAME = { por: "Portería", mar: "Marcación", pre: "Presión", cre: "Creación", def: "Definición" } as const;
@@ -53,7 +54,8 @@ export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
         {r.supercup && <div className="row"><span className="grow">Supercopa</span><TeamName id={r.supercup.champion} onTeam={onTeam} /></div>}
       </>)}
 
-      {!game.finished && last?.card && <Champions game={game} kind={last.card} onOpen={onOpen} onTeam={onTeam} />}
+      {!game.finished && last?.card === "news" && <NewsCard game={game} onTeam={onTeam} />}
+      {!game.finished && last?.card && last.card !== "news" && <Champions game={game} kind={last.card} onOpen={onOpen} onTeam={onTeam} />}
       {!game.finished && !last?.card && <HomeDetail game={game} onOpen={onOpen} onTeam={onTeam} />}
 
       {!game.finished && last && lastItems.length > 0 && last.group !== "Universal League" && last.group !== "Universal Cup" && last.group !== "4 Seasons Trophy" && last.label !== "Finales de casa" && !last.card && (<>
@@ -311,6 +313,55 @@ function TeamDuel({ game, team, onOpen }: { game: Game; team: string; onOpen: Op
   return (<><h2>Enfrentamientos directos</h2><HeadToHead game={game} duel={d} setDuel={(x) => setD([team, x[1]])} onOpen={onOpen} fixed={team} /></>);
 }
 
+/* ---------------- Noticias ---------------- */
+const NEWS_GROUPS: Array<[string, string, NewsItem["kind"][]]> = [
+  ["all", "Todas", []],
+  ["titles", "Títulos", ["triple", "double", "title", "streakTitle", "drought", "underdog"]],
+  ["tiers", "Niveles", ["tier"]],
+  ["records", "Marcas", ["record", "streak", "ranking"]],
+  ["drama", "Finales", ["drama"]],
+];
+
+/** Titular que lleva a la ficha del primer equipo que menciona. */
+function NewsRow({ n, onTeam }: { n: NewsItem; onTeam: OpenTeam }): ReactNode {
+  const first = n.teams[0];
+  return (
+    <div className={`news ${first ? "click" : ""}`} onClick={() => first && onTeam(first)}>
+      {n.teams.slice(0, 2).map((id) => <Badge key={id} id={id} />)}<span>{n.text}</span>
+    </div>);
+}
+
+/** Paso final de la temporada: los titulares más importantes, en una sola pantalla. */
+function NewsCard({ game, onTeam }: { game: Game; onTeam: OpenTeam }): ReactNode {
+  const items = newsOf(game.seasons, game.seasons.length - 1);
+  const top = items.slice(0, 6);
+  return (<>
+    <h2>Noticias</h2>
+    <div className="card">
+      {top.length === 0 ? <p className="help">Una temporada tranquila: sin titulares.</p> : top.map((n, i) => <NewsRow key={i} n={n} onTeam={onTeam} />)}
+      {items.length > top.length && <div className="mute" style={{ fontSize: 12, marginTop: 8 }}>{items.length - top.length} {items.length - top.length === 1 ? "titular más" : "titulares más"} en Datos › Noticias.</div>}
+    </div>
+  </>);
+}
+
+function NewsView({ game, onTeam }: { game: Game; onTeam: OpenTeam }): ReactNode {
+  const [g, setG] = useState("all");
+  const kinds = NEWS_GROUPS.find(([k]) => k === g)?.[2] ?? [];
+  const seasons = game.seasons.map((v, i) => ({ v, i })).filter(({ v }) => {
+    if (v !== game.current) return true;
+    const nw = v.steps.findIndex((s) => s.card === "news");
+    return game.finished || (nw >= 0 && game.done > nw);
+  });
+  if (seasons.length === 0) return <p className="help">Los titulares de cada temporada aparecen en su penúltimo paso, "Noticias de la temporada".</p>;
+  return (<>
+    <div className="chips">{NEWS_GROUPS.map(([k, l]) => <button key={k} className={`chip ${g === k ? "on" : ""}`} onClick={() => setG(k)}>{l}</button>)}</div>
+    {[...seasons].reverse().map(({ v, i }) => {
+      const list = newsOf(game.seasons, i).filter((n) => kinds.length === 0 || kinds.includes(n.kind));
+      return list.length ? <div key={v.snap.result.season}><h2>Temporada {v.snap.result.season}</h2>{list.map((n, k) => <NewsRow key={k} n={n} onTeam={onTeam} />)}</div> : null;
+    })}
+  </>);
+}
+
 function FinalsView({ closed, onOpen }: { closed: SeasonView[]; onOpen: Open }): ReactNode {
   const [f, setF] = useState<"all" | "trophy" | "cup" | "shield" | "supercup">("all");
   if (closed.length === 0) return <p className="help">Aparece al terminar la primera temporada.</p>;
@@ -421,12 +472,12 @@ export function Data({ game, onOpen, onTeam }: P): ReactNode {
   const pts = game.current.snap.result.points;
   const tierNow = (id: string): number => game.current.snap.result.tiers.findIndex((t) => t.includes(id)) + 1;
   const list = [...stats.values()].filter((s) => !house || houseOf(s.id) === house);
-  const TABS: Array<[string, string]> = [["ranking", "Ranking"], ["titles", "Títulos"], ["record", "Récord"], ["houses", "Casas"], ["history", "Historia"], ["finals", "Finales"], ["season", "Temporada"], ["marks", "Marcas"], ["h2h", "Cara a cara"]];
+  const TABS: Array<[string, string]> = [["ranking", "Ranking"], ["titles", "Títulos"], ["record", "Récord"], ["houses", "Casas"], ["history", "Historia"], ["finals", "Finales"], ["news", "Noticias"], ["season", "Temporada"], ["marks", "Marcas"], ["h2h", "Cara a cara"]];
   const title = TABS.find(([k]) => k === tab)?.[1] ?? "";
-  const needsHouse = tab !== "houses" && tab !== "history" && tab !== "finals" && tab !== "h2h" && tab !== "marks";
+  const needsHouse = tab !== "houses" && tab !== "history" && tab !== "finals" && tab !== "news" && tab !== "h2h" && tab !== "marks";
   return (
     <section>
-      <Title kicker="Datos" title={tab === "ranking" ? "Ranking histórico" : tab === "season" ? "Puntos de la temporada" : tab === "h2h" ? "Enfrentamientos directos" : tab === "marks" ? "Marcas del universo" : tab === "finals" ? "Historia de finales" : title} sub={`${closed.length} temporada${closed.length === 1 ? "" : "s"} terminada${closed.length === 1 ? "" : "s"}`} />
+      <Title kicker="Datos" title={tab === "ranking" ? "Ranking histórico" : tab === "season" ? "Puntos de la temporada" : tab === "h2h" ? "Enfrentamientos directos" : tab === "marks" ? "Marcas del universo" : tab === "finals" ? "Historia de finales" : tab === "news" ? "Noticias del universo" : title} sub={`${closed.length} temporada${closed.length === 1 ? "" : "s"} terminada${closed.length === 1 ? "" : "s"}`} />
       <div className="tabs">{TABS.map(([k, l]) => <button key={k} className={`tab ${tab === k ? "on" : ""}`} onClick={() => setTab(k)}>{l}</button>)}</div>
       {needsHouse && <HouseFilter value={house} onChange={setHouse} {...(tab === "titles" || tab === "record" ? { noShield, setNoShield } : {})} />}
 
@@ -508,6 +559,7 @@ export function Data({ game, onOpen, onTeam }: P): ReactNode {
           {v.snap.result.supercup && <div className="row"><span className="grow mute">Supercopa</span><TeamName id={v.snap.result.supercup.champion} onTeam={onTeam} /></div>}
         </div>)))}
 
+      {tab === "news" && <NewsView game={game} onTeam={onTeam} />}
       {tab === "finals" && <FinalsView closed={closed} onOpen={onOpen} />}
       {tab === "marks" && <MarksView game={game} onOpen={onOpen} onTeam={onTeam} noShield={noShield} setNoShield={setNoShield} />}
       {tab === "h2h" && <HeadToHead game={game} duel={duel} setDuel={setDuel} onOpen={onOpen} noShield={noShield} setNoShield={setNoShield} />}
