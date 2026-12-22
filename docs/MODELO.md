@@ -191,6 +191,8 @@ La diferencia entre puestos es mayor en los niveles altos: entre los primeros ha
 
 **Copia de seguridad (confirmado).** El usuario no maneja la semilla: el archivo y el texto exportados ya incluyen la semilla, las temporadas jugadas, el paso y el calendario de reglas, y Importar lo restaura todo. La semilla ya no se muestra; solo está en «Avanzado» al crear una partida nueva. La app recuerda la última exportación de cada partida y muestra en Ajustes «Última copia: fecha · hace N temporadas» (o «todavía no se ha exportado»). En Inicio sale un aviso discreto con el botón «Guardar copia» si la partida lleva 3 temporadas sin exportarse nunca, o 5 o más desde la última copia; «Ahora no» lo oculta durante la sesión en esa temporada. El archivo se llama `universal-temporada-N-AAAA-MM-DD.json`.
 
+**Colores en las tarjetas de campeón (confirmado).** Cada tarjeta de campeón (liga, copa, casas, Trophy y Stellar Supercup) lleva arriba una franja con los colores del escudo del equipo (partida en dos mitades si tiene dos colores) y un tinte suave de fondo con su color principal. Se ve en los modos claro y oscuro; el nombre conserva el color normal del texto para que se lea siempre.
+
 ## 10. Interfaz
 
 Archivo único `docs/universal.html` (se genera con `npm run build:app`). Estilo minimalista: fondo claro, texto casi negro, líneas finas. Todo el texto en español, salvo los nombres de competencias. El ancho es el de la pantalla en móvil, con tope de 960 px en pantallas grandes. Toda la partida sale de la semilla; se guarda solo la semilla y el avance.

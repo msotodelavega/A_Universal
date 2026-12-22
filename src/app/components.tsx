@@ -12,6 +12,12 @@ export function Badge({ id }: { id: string }): ReactNode {
   return <span className="dot" style={{ background: bg }} />;
 }
 
+/** Colores del equipo como variables de estilo, para teñir una tarjeta (--t1 y --t2; con un solo color, los dos iguales). */
+export function teamTint(id: string): Record<string, string> {
+  const cs = TEAM_BY_ID.get(id)?.colors ?? ["#999"];
+  return { "--t1": cs[0] as string, "--t2": (cs[1] ?? cs[0]) as string };
+}
+
 /** Inicial de la casa, pequeña y con el color de la casa. */
 export function HouseMark({ id }: { id: string }): ReactNode {
   const h = houseOf(id);

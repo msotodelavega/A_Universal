@@ -1,11 +1,11 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { SKILL_KEYS } from "../engine/index";
 import { replayMatch, replayTie } from "../competitions/replay";
 import type { MatchRecord, TableRow, TieRecord } from "../competitions/types";
 import { TEAMS } from "../data/teams";
 import { UNIVERSE_TEAMS } from "../evolution/universe";
 import { powerAt } from "../evolution/inversion";
-import { Badge, HouseLegend, HouseMark, SeasonPicker, MatchRow, TeamName, Title, itemLabel, type Open, type OpenTeam } from "./components";
+import { Badge, teamTint, HouseLegend, HouseMark, SeasonPicker, MatchRow, TeamName, Title, itemLabel, type Open, type OpenTeam } from "./components";
 import { HOUSES, houseName, championCards, HOUSE_COLOR, isTie, TEAM_BY_ID, allStats, marks, meetings, pairKey, groupTable, houseOf, houseTotals, leagueTable, standings, teamMatches, totalTitles, type TeamStats, type CompKey, type Record5 } from "./derive";
 import { CURRENT_ENGINE, ENGINE_LABELS } from "../engine/versions";
 import { newsOf, type NewsItem } from "./news";
@@ -129,14 +129,14 @@ function Champions({ game, kind, onOpen, onTeam }: { game: Game; kind: CardKind;
     {cards.map((c, i) => {
       const since = c.since === null ? "Primer título" : c.since === 1 ? "La temporada pasada" : `Hace ${c.since} temporadas`;
       if (kind === "shield" || (kind === "league" && i > 0)) return (
-        <div className="card mini" key={c.heading}>
+        <div className="card mini team" key={c.heading} style={teamTint(c.team) as CSSProperties}>
           <div className="mute" style={{ fontSize: 11, letterSpacing: ".06em", textTransform: "uppercase" }}>{c.heading}</div>
           <div className="miniRow"><TeamName id={c.team} onTeam={onTeam} /><b className="num">{c.titles} {c.titles === 1 ? "título" : "títulos"}</b></div>
           <div className="mute" style={{ fontSize: 12 }}>Título anterior: {since}{c.streak > 1 ? ` · racha de ${c.streak}` : ""}</div>
         </div>
       );
       return (
-      <div className="card" key={c.heading}>
+      <div className="card team" key={c.heading} style={teamTint(c.team) as CSSProperties}>
         <div className="mute" style={{ fontSize: 12, letterSpacing: ".06em", textTransform: "uppercase" }}>{c.heading}</div>
         <div className="big" style={{ margin: "5px 0 6px", fontSize: 20 }}><TeamName id={c.team} onTeam={onTeam} /></div>
         <div className="kv"><span>Títulos {word}</span><b className="num">{c.titles}</b></div>
