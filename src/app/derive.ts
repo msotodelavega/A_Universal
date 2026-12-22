@@ -98,6 +98,11 @@ export interface TeamStats {
   recBy: Record<CompKey, Record5>;
   pens: { w: number; l: number };
   history: Array<{ season: number; tier: number | null; pos: number | null; points: number; cup: number | null; shield: number; trophy: number; rank: number; next: number | null }>;
+  /**
+   * Temporada en curso (todavía sin cerrar): solo trae lo de los torneos que ya terminaron; lo demás va en null.
+   * Las gráficas lo usan para mostrar el punto de cada torneo en cuanto este termina, sin esperar al cierre de la temporada.
+   */
+  live: { season: number; tier: number | null; pos: number | null; next: number | null; cup: number | null; shield: number | null; trophy: number | null } | null;
 }
 
 const z5 = (): Record5 => ({ pj: 0, g: 0, e: 0, p: 0, gf: 0, gc: 0 });
@@ -105,7 +110,7 @@ const blank = (id: string): TeamStats => ({
   id, seasons: 0, pts: 0, bestPts: 0,
   titles: { league: 0, tier2: 0, tier3: 0, tier4: 0, cup: 0, shield: 0, trophy: 0, supercup: 0 },
   finals: { cup: 0, shield: 0, trophy: 0, supercup: 0 }, tierSeasons: [0, 0, 0, 0], promotions: 0, relegations: 0,
-  bestLeague: null, rec: { pj: 0, g: 0, e: 0, p: 0, gf: 0, gc: 0 }, recBy: { league: z5(), cup: z5(), shield: z5(), trophy: z5(), supercup: z5() }, pens: { w: 0, l: 0 }, history: [],
+  bestLeague: null, rec: { pj: 0, g: 0, e: 0, p: 0, gf: 0, gc: 0 }, recBy: { league: z5(), cup: z5(), shield: z5(), trophy: z5(), supercup: z5() }, pens: { w: 0, l: 0 }, history: [], live: null,
 });
 
 export const totalTitles = (s: TeamStats): number => s.titles.league + s.titles.cup + s.titles.shield + s.titles.trophy + s.titles.supercup;
@@ -147,7 +152,28 @@ function computeStats(game: Game): Map<string, TeamStats> {
     }
     for (const t of r.trophy.ties) if (shown(t)) { tie(t, "trophy"); if (t.stage === "Final") { S(t.winner).titles.trophy++; S(t.loser).finals.trophy++; } }
     if (r.supercup && shown(r.supercup.tie)) { const f = r.supercup.tie; tie(f, "supercup"); S(f.winner).titles.supercup++; S(f.loser).finals.supercup++; }
-    if (!closed) continue;
+    if (!closed) {
+      // Temporada a medias: se guarda el resultado de cada torneo que ya terminó (y solo de esos).
+      const leagueDone = !!r.league && r.league.matches.every(shown);
+      const cupDone = !!r.cup && r.cup.ties.some((x) => x.stage === "Final" && shown(x));
+      const trophyDone = r.trophy.ties.some((x) => x.stage === "Final" && shown(x));
+      const tierPlayed: Record<string, number> = {};
+      r.tiers.forEach((ids, ti) => ids.forEach((id) => { tierPlayed[id] = ti + 1; }));
+      for (const t of TEAMS) {
+        const tp = r.points[t.name];
+        const tier = tierPlayed[t.name] as number;
+        const pos = leagueDone && r.league ? (r.league.tables[tier - 1] as TableRow[]).findIndex((row) => row.team === t.name) + 1 : null;
+        const sh = r.shields.find((x) => x.house === houseOf(t.name));
+        S(t.name).live = {
+          season: r.season, tier: leagueDone ? tier : null, pos,
+          next: leagueDone ? r.nextTiers.findIndex((ids) => ids.includes(t.name)) + 1 : null,
+          cup: cupDone ? (tp?.cup ?? 0) : null,
+          shield: sh && shown(sh.final) ? (tp?.shield ?? 0) : null,
+          trophy: trophyDone ? (tp?.trophy ?? 0) : null,
+        };
+      }
+      continue;
+    }
     const tierNow: Record<string, number> = {};
     r.tiers.forEach((ids, ti) => ids.forEach((id) => { tierNow[id] = ti + 1; }));
     for (const t of TEAMS) {

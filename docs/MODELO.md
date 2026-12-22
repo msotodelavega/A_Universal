@@ -205,6 +205,8 @@ La diferencia entre puestos es mayor en los niveles altos: entre los primeros ha
 
 **Campeones por torneo (confirmado).** Estadísticas › Campeones (tercera pestaña, tras Títulos) lista los campeones de toda la historia de un torneo, del más reciente al más antiguo. Selector: Liga (nivel 1), Copa, Trophy, Stellar y los 4 Shields. Cada fila: temporada, equipo con su escudo y la final (marcador, penales si los hubo, y rival) o, en la liga, los puntos y el G-E-P del campeón; al tocarla se abre la final o el equipo. Arriba: número de campeones, cuántos distintos y quién tiene más títulos. No lleva coronas (es de Estadísticas). Pendiente ofrecido: campeones de los niveles 2 a 4 de la liga.
 
+**Gráficas de la ficha del equipo (confirmado).** Las gráficas de Liga, Universal Cup, Shield y 4 Seasons Trophy incluyen la temporada en curso en cuanto ese torneo termina (liga: todas las jornadas jugadas; copa, Shield y Trophy: su final jugada), sin esperar al cierre de la temporada; mientras el torneo no ha terminado, esa temporada no aparece. El ranking histórico espera al cierre de la temporada porque depende de los puntos de todos los torneos. Dato en `TeamStats.live`.
+
 ## 10. Interfaz
 
 Archivo único `docs/universal.html` (se genera con `npm run build:app`). Estilo minimalista: fondo claro, texto casi negro, líneas finas. Todo el texto en español, salvo los nombres de competencias. El ancho es el de la pantalla en móvil, con tope de 960 px en pantallas grandes. Toda la partida sale de la semilla; se guarda solo la semilla y el avance.

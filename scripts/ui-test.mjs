@@ -438,6 +438,28 @@ await test("Estadísticas › Campeones: lista por torneo, del más reciente al 
   assert((await body(p)).includes("Final"), "al tocar un campeón de copa no se abre la final");
 });
 
+await test("gráficas de la ficha: la temporada en curso aparece torneo por torneo, solo cuando ese torneo ya terminó", async (p) => {
+  await ready(p); await simulate(p, 3);                                 // temporadas 1 a 3 cerradas; la 4 sin empezar
+  const points = async (title) => { await p.waitForTimeout(80); return p.locator("h2", { hasText: title }).locator("xpath=./following-sibling::*[name()='svg'][1]").locator("circle").count(); };
+  const ficha = async () => { await nav(p, "Equipos"); await p.locator(".row.click").first().click(); await p.waitForTimeout(250); };
+  await ficha();
+  const before = { rank: await points("Ranking histórico"), lg: await points("Liga ·"), cup: await points("Universal Cup"), sh: await points("Shield de su casa"), tr: await points("4 Seasons Trophy") };
+  assert(before.rank === 3 && before.lg === 2 && before.cup === 2 && before.sh === 3 && before.tr === 3, `temporada sin empezar: ${JSON.stringify(before)}`);
+  await nav(p, "Inicio");
+  for (let i = 0; i < 30; i++) { await p.click("button:has-text('Siguiente')"); await p.waitForTimeout(25); }  // paso 30: Shields, Trophy, liga y copa terminados
+  await ficha();
+  const mid = { rank: await points("Ranking histórico"), lg: await points("Liga ·"), cup: await points("Universal Cup"), sh: await points("Shield de su casa"), tr: await points("4 Seasons Trophy") };
+  assert(mid.rank === 3, `el ranking histórico no debe adelantar la temporada en curso: ${JSON.stringify(mid)}`);
+  assert(mid.lg === 3 && mid.cup === 2 && mid.sh === 4 && mid.tr === 4, `liga, Shields y Trophy ya terminaron; la copa (en semifinales) todavía no: ${JSON.stringify(mid)}`);
+  await nav(p, "Inicio");
+  for (let i = 0; i < 2; i++) { await p.click("button:has-text('Siguiente')"); await p.waitForTimeout(25); }  // final de la copa y su tarjeta
+  await ficha();
+  assert(await points("Universal Cup") === 3, "al terminar la copa su gráfica debe sumar la temporada en curso");
+  await nav(p, "Inicio"); await p.click("button:has-text('Terminar')"); await p.waitForTimeout(300);
+  await ficha();
+  assert(await points("Ranking histórico") === 4, "al terminar la temporada el ranking histórico debe incluirla");
+});
+
 await test("modo oscuro y claro: botones en Ajustes, se guardan y mandan sobre el teléfono", async (p) => {
   await p.emulateMedia({ colorScheme: "light" });
   await ready(p);

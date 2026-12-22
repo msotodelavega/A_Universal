@@ -2,6 +2,10 @@
 
 Cada cambio publicado lleva un número de versión (el más nuevo va primero). La app muestra la versión instalada en Ajustes › Aplicación. Al publicar un cambio se añade aquí su entrada: `## v<N> · AAAA-MM-DD · Título`, y debajo, opcionalmente, viñetas con el detalle.
 
+## v53 · 2026-12-22 · Gráficas de la ficha: cada torneo suma su punto en cuanto termina
+- Las gráficas de Liga, Universal Cup, Shield y Trophy incluyen la temporada en curso apenas ese torneo termina, sin esperar al cierre de la temporada; mientras no ha terminado, no aparece.
+- El ranking histórico sigue esperando al cierre de la temporada, porque depende de los puntos de todos los torneos.
+
 ## v52 · 2026-12-22 · Estadísticas › Campeones: lista de campeones de cada torneo
 - Nueva pestaña con un selector de torneo (Liga nivel 1, Copa, Trophy, Stellar y los 4 Shields) y la lista de campeones de toda la historia, del más reciente al más antiguo.
 - Cada fila: temporada, equipo con su escudo y la final (marcador y rival) o, en la liga, los puntos del campeón. Al tocarla se abre la final o el equipo.
