@@ -108,26 +108,26 @@ await test("Finales lista las finales de cada temporada y abre el partido", asyn
   assert((await body(p)).includes("Volver"), "no abrió el detalle del partido");
 });
 
-await test("la Supercopa (partido y campeón) y las Noticias cierran la temporada: 36 pasos, tarjeta propia y aparece en Finales", async (p) => {
+await test("la Stellar Supercup (partido y campeón) y las Noticias cierran la temporada: 36 pasos, tarjeta propia y aparece en Finales", async (p) => {
   await ready(p); await simulate(p, 1); await nav(p, "Inicio");
   assert((await body(p)).includes("0 de 36 pasos"), "la temporada 2 no tiene 36 pasos");
   for (let i = 0; i < 32; i++) { await p.click("button:has-text('Siguiente')"); await p.waitForTimeout(25); }
   await p.click("button:has-text('Siguiente')"); await p.waitForTimeout(150);           // paso 33: el partido
   const m = await body(p);
-  assert(m.includes("Supercopa · Final") && m.includes("Partido único en campo neutral") && !m.includes("Campeón de la Supercopa"), "el paso del partido de la Supercopa no muestra el partido");
-  assert(await p.locator(".match").count() >= 1, "no se ve el partido de la Supercopa");
+  assert(m.includes("Stellar Supercup · Final") && m.includes("Partido único en campo neutral") && !m.includes("Campeón de la Stellar Supercup"), "el paso del partido de la Stellar Supercup no muestra el partido");
+  assert(await p.locator(".match").count() >= 1, "no se ve el partido de la Stellar Supercup");
   await p.click("button:has-text('Siguiente')"); await p.waitForTimeout(150);           // paso 34: la tarjeta
-  assert((await body(p)).includes("Títulos de la Supercopa"), "falta la tarjeta del campeón de la Supercopa");
-  await nav(p, "Copas"); await p.click('.tab:has-text("Súper")'); await p.waitForTimeout(150);
-  assert((await body(p)).includes("Supercopa · Final") && await p.locator(".match").count() >= 1, "la pestaña Súper de Copas no muestra el partido");
+  assert((await body(p)).includes("Títulos de la Stellar Supercup"), "falta la tarjeta del campeón de la Stellar Supercup");
+  await nav(p, "Copas"); await p.click('.tab:has-text("Stellar")'); await p.waitForTimeout(150);
+  assert((await body(p)).includes("Stellar Supercup · Final") && await p.locator(".match").count() >= 1, "la pestaña Stellar de Copas no muestra el partido");
   await nav(p, "Inicio");
   await p.click("button:has-text('Terminar')"); await p.waitForTimeout(300);
-  assert((await body(p)).includes("Supercopa"), "la lista de campeones no incluye la Supercopa");
+  assert((await body(p)).includes("Stellar Supercup"), "la lista de campeones no incluye la Stellar Supercup");
   await nav(p, "Datos"); await dataTab(p, "Finales");
-  assert((await body(p)).includes("Supercopa"), "Finales no incluye la Supercopa");
-  await p.click('.chip:has-text("Súper")'); await p.waitForTimeout(150);
-  assert(await p.locator(".match").count() >= 1, "el filtro de Supercopa no muestra el partido");
-  await dataTab(p, "Títulos"); assert((await body(p)).includes("SUPC"), "Títulos no tiene columna de Supercopa");
+  assert((await body(p)).includes("Stellar Supercup"), "Finales no incluye la Stellar Supercup");
+  await p.click('.chip:has-text("Stellar")'); await p.waitForTimeout(150);
+  assert(await p.locator(".match").count() >= 1, "el filtro de Stellar Supercup no muestra el partido");
+  await dataTab(p, "Títulos"); assert((await body(p)).includes("STL"), "Títulos no tiene columna de Stellar Supercup");
 });
 
 await test("las Noticias salen como paso final de la temporada y se listan en Datos", async (p) => {
@@ -181,7 +181,7 @@ await test("una partida nueva con las reglas anteriores queda marcada como v1 y 
   await startNew(p, "1"); await p.waitForTimeout(800);
   assert((await body(p)).includes("reglas v1"), "no quedó en reglas v1");
   await simulate(p, 1); await nav(p, "Inicio");
-  assert((await body(p)).includes("0 de 34 pasos"), "con las reglas v1 la temporada debería tener 34 pasos (sin Supercopa)");
+  assert((await body(p)).includes("0 de 34 pasos"), "con las reglas v1 la temporada debería tener 34 pasos (sin Stellar Supercup)");
   await p.reload(); await ready(p); await nav(p, "Ajustes");
   assert((await body(p)).includes("reglas v1"), "tras recargar perdió la versión de las reglas");
 });
@@ -307,8 +307,8 @@ await test("cambiar las reglas a mitad de partida no altera las temporadas ya ju
   assert(after.endsWith(tail), "las temporadas 1 a 3 cambiaron tras cambiar las reglas");
   await nav(p, "Datos"); await dataTab(p, "Finales"); await p.waitForTimeout(150);
   const fin = await body(p);
-  assert(fin.includes("Supercopa"), "las temporadas nuevas no tienen Supercopa");
-  assert(!fin.slice(fin.indexOf("Temporada 4")).includes("Supercopa"), "las temporadas 1 a 4 ganaron Supercopa con el cambio");
+  assert(fin.includes("Stellar Supercup"), "las temporadas nuevas no tienen Stellar Supercup");
+  assert(!fin.slice(fin.indexOf("Temporada 4")).includes("Stellar Supercup"), "las temporadas 1 a 4 ganaron Stellar Supercup con el cambio");
   await p.reload(); await ready(p); await nav(p, "Ajustes");
   assert((await body(p)).includes("Temporadas 1 a 4: v1") && (await body(p)).includes("reglas v2"), "el calendario de reglas no se conservó al recargar");
 });

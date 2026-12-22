@@ -34,7 +34,7 @@ function gamesOf(view: SeasonView): Game90[] {
   r.cup?.ties.forEach((x) => t(x, "Universal Cup"));
   for (const s of r.shields) { s.matches.forEach((x) => m(x, `Shield de ${houseName(s.house)}`)); t(s.final, `Shield de ${houseName(s.house)}`); }
   r.trophy.ties.forEach((x) => t(x, "4 Seasons Trophy"));
-  if (r.supercup) t(r.supercup.tie, "Supercopa");
+  if (r.supercup) t(r.supercup.tie, "Stellar Supercup");
   return out;
 }
 
@@ -61,7 +61,7 @@ export function seasonNews(seasons: SeasonView[], index: number): NewsItem[] {
     { name: "la Universal League", who: leagueChamp, weight: 70 },
     { name: "la Universal Cup", who: (r) => r.cup?.champion, weight: 65 },
     { name: "el 4 Seasons Trophy", who: (r) => r.trophy.champion, weight: 65 },
-    { name: "la Supercopa", who: (r) => r.supercup?.champion, weight: 35 },
+    { name: "la Stellar Supercup", who: (r) => r.supercup?.champion, weight: 35 },
   ];
   for (const h of ["Spring", "Summer", "Autumn", "Winter"]) comps.push({ name: `el Shield de ${houseName(h)}`, who: (r) => r.shields.find((s) => s.house === h)?.champion, weight: 30 });
   for (const c of comps) {
@@ -78,7 +78,7 @@ export function seasonNews(seasons: SeasonView[], index: number): NewsItem[] {
     const cinderella = c.name === "la Universal Cup" && champTier >= 2;
     if (cinderella && (prevWins === 0 || streak < 2)) continue;
     if (prevWins === 0) {
-      if (bigOne || c.name.includes("Supercopa") === false) add({ kind: "title", text: `${w} gana ${c.name} por primera vez en su historia.`, teams: [w], weight: c.weight + 20 });
+      if (bigOne || c.name.includes("Stellar Supercup") === false) add({ kind: "title", text: `${w} gana ${c.name} por primera vez en su historia.`, teams: [w], weight: c.weight + 20 });
     } else if (streak >= 3) {
       add({ kind: "streakTitle", text: `${w} suma ${streak} títulos seguidos en ${c.name}.`, teams: [w], weight: c.weight + 15 + streak });
     } else if (streak === 2) {
@@ -193,7 +193,7 @@ export function seasonNews(seasons: SeasonView[], index: number): NewsItem[] {
   }
 
   /* ---- Finales con drama ---- */
-  const finals: Array<[string, TieRecord | undefined]> = [["el 4 Seasons Trophy", cur.trophy.ties.find((x) => x.stage === "Final")], ["la Universal Cup", cur.cup?.ties.find((x) => x.stage === "Final")], ["la Supercopa", cur.supercup?.tie]];
+  const finals: Array<[string, TieRecord | undefined]> = [["el 4 Seasons Trophy", cur.trophy.ties.find((x) => x.stage === "Final")], ["la Universal Cup", cur.cup?.ties.find((x) => x.stage === "Final")], ["la Stellar Supercup", cur.supercup?.tie]];
   for (const [name, f] of finals) {
     if (f && f.decidedBy === "penalties") add({ kind: "drama", text: `${f.winner} gana ${name} en los penales ante ${f.loser}${f.shootout ? ` (${f.shootout[f.winner === f.a ? 0 : 1]}–${f.shootout[f.winner === f.a ? 1 : 0]})` : ""}.`, teams: [f.winner, f.loser], weight: 45 });
   }

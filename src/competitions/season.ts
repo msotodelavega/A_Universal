@@ -30,7 +30,7 @@ export interface TeamSeasonPoints {
   cup: number;
   shield: number;
   trophy: number;
-  /** Solo existe para el campeón de la Supercopa (motor v2). */
+  /** Solo existe para el campeón de la Stellar Supercup (motor v2). */
   supercup?: number;
   total: number;
 }
@@ -41,7 +41,7 @@ export interface SeasonResult {
   trophy: TrophyResult;
   league: LeagueResult | null;
   cup: CupResult | null;
-  /** Supercopa del final de la temporada (desde el motor v2, y solo desde la temporada 2). */
+  /** Stellar Supercup del final de la temporada (desde el motor v2, y solo desde la temporada 2). */
   supercup?: SupercupResult;
   /** Pirámide con la que se jugó la liga (o la que define la temporada 1). */
   tiers: string[][];

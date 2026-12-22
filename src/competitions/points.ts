@@ -14,9 +14,9 @@ export const CUP_POINTS: Record<CupRound, number> = { R32: 0, R16: 4, QF: 10, SF
 /** Campeón de la copa en el motor v1. */
 export const CUP_CHAMPION_POINTS = 30;
 /**
- * Campeón de la copa en el motor v2: 28. La Supercopa da 3 puntos al campeón y se compensan quitando
+ * Campeón de la copa en el motor v2: 28. La Stellar Supercup da 3 puntos al campeón y se compensan quitando
  * 3 puntos entre la liga y la copa (1 a la liga, 2 a la copa): una temporada
- * perfecta (liga 54 + copa 28 + Shield 10 + Trophy 5 + Supercopa 3) sigue sumando 100.
+ * perfecta (liga 54 + copa 28 + Shield 10 + Trophy 5 + Stellar Supercup 3) sigue sumando 100.
  */
 export const CUP_CHAMPION_POINTS_V2 = 28;
 
@@ -26,7 +26,7 @@ export const SHIELD_POINTS = { champion: 10, finalist: 7, groupSecond: 4, groupT
 /** Puntos del 4 Seasons Trophy. */
 export const TROPHY_POINTS = { champion: 5, finalist: 3, semifinalist: 2 };
 
-/** Puntos de la Supercopa (motor v2): solo el campeón suma; el finalista no. */
+/** Puntos de la Stellar Supercup (motor v2): solo el campeón suma; el finalista no. */
 export const SUPERCUP_POINTS = { champion: 3 };
 
 /** Ajustes del nivel 1 en el motor v2: campeón 54 (en el v1, 55) y subcampeón 47 (en el v1, 48). */

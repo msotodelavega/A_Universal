@@ -14,7 +14,7 @@ export function competitionName(c: string): string {
   if (c === "league") return "Universal League";
   if (c === "cup") return "Universal Cup";
   if (c === "trophy") return "4 Seasons Trophy";
-  if (c === "supercup") return "Supercopa";
+  if (c === "supercup") return "Stellar Supercup";
   if (c.startsWith("shield:")) return `Shield de ${houseName(c.slice(7))}`;
   return c;
 }
@@ -267,7 +267,7 @@ export function championCards(game: Game, kind: CardKind): ChampionCard[] {
   if (kind === "league") for (let t = 0; t < 4; t++) build(`Universal League · Nivel ${t + 1}`, "", t);
   else if (kind === "cup") build("Universal Cup", "", 0);
   else if (kind === "shield") for (const h of ["Spring", "Summer", "Autumn", "Winter"]) build(`Shield de ${houseName(h)}`, h, 0);
-  else if (kind === "supercup") build("Supercopa", "", 0);
+  else if (kind === "supercup") build("Stellar Supercup", "", 0);
   else build("4 Seasons Trophy", "", 0);
   return out;
 }
@@ -390,7 +390,7 @@ function computeMarks(game: Game, noShield: boolean): Marks {
     { label: "Liga · nivel 1", best: longest((r) => (r.league ? (r.league.tables[0] as TableRow[])[0]?.team : null)) },
     { label: "Universal Cup", best: longest((r) => r.cup?.champion) },
     { label: "4 Seasons Trophy", best: longest((r) => r.trophy.champion) },
-    { label: "Supercopa", best: longest((r) => r.supercup?.champion) },
+    { label: "Stellar Supercup", best: longest((r) => r.supercup?.champion) },
   ];
   if (!noShield) for (const h of ["Spring", "Summer", "Autumn", "Winter"]) titleStreaks.push({ label: `Shield de ${houseName(h)}`, best: longest((r) => r.shields.find((s) => s.house === h)?.champion) });
   const bestLeague: Marks["bestLeague"] = [];

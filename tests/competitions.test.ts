@@ -83,7 +83,7 @@ describe("temporada", () => {
     }
     expect(new Set(s1.tiers.flat()).size).toBe(32);
   });
-  it("una temporada completa tiene 394 partidos (393 más la Supercopa)", () => {
+  it("una temporada completa tiene 394 partidos (393 más la Stellar Supercup)", () => {
     expect(s2.matchCount).toBe(394);
     expect(s2.league?.matches).toHaveLength(224);
     expect(s2.cup?.ties).toHaveLength(31);
@@ -124,7 +124,7 @@ describe("temporada", () => {
     }
   });
 
-  it("la Supercopa enfrenta al campeón de liga con el de copa, a partido único y sin puntos", () => {
+  it("la Stellar Supercup enfrenta al campeón de liga con el de copa, a partido único y sin puntos", () => {
     const sc = s2.supercup;
     expect(sc).toBeDefined();
     const top = (s2.league as { tables: { team: string }[][] }).tables[0] as { team: string }[];
@@ -138,7 +138,7 @@ describe("temporada", () => {
     expect(sc?.opponent).not.toBe(sc?.leagueChampion);
   });
 
-  it("el campeón de la Supercopa suma 3 puntos y el finalista ninguno", () => {
+  it("el campeón de la Stellar Supercup suma 3 puntos y el finalista ninguno", () => {
     const sc = s2.supercup as { champion: string; finalist: string };
     const pw = s2.points[sc.champion] as { league: number; cup: number; shield: number; trophy: number; supercup?: number; total: number };
     expect(pw.supercup).toBe(3);
@@ -148,7 +148,7 @@ describe("temporada", () => {
     expect(others.every(([, p]) => (p as { supercup?: number }).supercup === undefined)).toBe(true);
   });
 
-  it("la temporada 1 no tiene Supercopa", () => {
+  it("la temporada 1 no tiene Stellar Supercup", () => {
     expect(s1.supercup).toBeUndefined();
   });
 
@@ -164,7 +164,7 @@ describe("temporada", () => {
     expect(leaguePoints(1, 2)).toBeGreaterThan(leaguePoints(1, 3));
   });
 
-  it("con el motor v1 una temporada perfecta suma 100 sin Supercopa", () => {
+  it("con el motor v1 una temporada perfecta suma 100 sin Stellar Supercup", () => {
     applyEngine(1);
     try {
       expect(leaguePoints(1, 1) + CUP_CHAMPION_POINTS + SHIELD_POINTS.champion + TROPHY_POINTS.champion).toBe(100);

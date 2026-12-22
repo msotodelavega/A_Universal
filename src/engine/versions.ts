@@ -5,7 +5,7 @@ import { DEFAULT_PARAMS, RULES } from "./params";
  * no altera la historia de las partidas ya jugadas.
  *
  * 1 · Original: defensa 4,84, sin frenos a las goleadas y grupos de Shield sorteados sin cabezas de serie.
- * 2 · Frenos a las goleadas (leadEase, openEase), defensa 4,75, Shields por parejas de ranking y Supercopa.
+ * 2 · Frenos a las goleadas (leadEase, openEase), defensa 4,75, Shields por parejas de ranking y Stellar Supercup.
  */
 export const LEGACY_ENGINE = 1;
 export const CURRENT_ENGINE = 2;
@@ -18,7 +18,7 @@ const PROFILES: Record<number, Profile> = {
 
 export const ENGINE_LABELS: Record<number, string> = {
   1: "Anterior (v1): sin frenos a las goleadas, Shields sorteados",
-  2: "Actual (v2): frenos a las goleadas, Shields por ranking, Supercopa",
+  2: "Actual (v2): frenos a las goleadas, Shields por ranking, Stellar Supercup",
 };
 
 /** ¿Es una versión que existe? */

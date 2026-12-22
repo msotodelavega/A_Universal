@@ -12,7 +12,7 @@ export interface SupercupResult {
 }
 
 /**
- * Supercopa: el campeón de la liga contra el campeón de la Universal Cup, a partido único en campo
+ * Stellar Supercup: el campeón de la liga contra el campeón de la Universal Cup, a partido único en campo
  * neutral al final de la temporada. Si el mismo equipo gana liga y copa, juega contra el subcampeón de liga.
  * Es un título de honor: no da puntos de ranking.
  */

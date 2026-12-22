@@ -66,6 +66,6 @@ export const TARGETS = {
 export const RULES = {
   /** Grupos de los Shields por parejas de ranking (versión 2). Si es falso, sorteo puro (versión 1). */
   seededShields: true,
-  /** Supercopa al final de la temporada (versión 2). */
+  /** Stellar Supercup al final de la temporada (versión 2). */
   supercup: true,
 };

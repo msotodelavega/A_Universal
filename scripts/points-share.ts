@@ -18,7 +18,7 @@ for (const seed of seeds) {
 const mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
 const cov = (a: number[], b: number[]) => { const ma = mean(a), mb = mean(b); return mean(a.map((x, i) => (x - ma) * ((b[i] as number) - mb))); };
 const tot = rows.map((r) => r.p.total);
-const comps: Array<[string, (p: P) => number]> = [["Liga", (p) => p.league], ["Universal Cup", (p) => p.cup], ["Shield", (p) => p.shield], ["Trophy", (p) => p.trophy], ["Supercopa", (p) => p.supercup ?? 0]];
+const comps: Array<[string, (p: P) => number]> = [["Liga", (p) => p.league], ["Universal Cup", (p) => p.cup], ["Shield", (p) => p.shield], ["Trophy", (p) => p.trophy], ["Stellar Supercup", (p) => p.supercup ?? 0]];
 console.log(`Motor v${engine} · ${rows.length} equipos-temporada (temporadas 2 a ${N}, ${seeds.length} universos)`);
 console.log("Parte de la variación de los puntos de temporada que explica cada competencia:");
 for (const [n, f] of comps) console.log(`  ${n.padEnd(14)} ${((100 * cov(rows.map((r) => f(r.p)), tot)) / cov(tot, tot)).toFixed(1)} %`);
