@@ -2,6 +2,10 @@
 
 Cada cambio publicado lleva un número de versión (el más nuevo va primero). La app muestra la versión instalada en Ajustes › Aplicación. Al publicar un cambio se añade aquí su entrada: `## v<N> · AAAA-MM-DD · Título`, y debajo, opcionalmente, viñetas con el detalle.
 
+## v44 · 2026-12-22 · Noticias: mejor equipo de la temporada
+- La noticia nombra al primero del ranking de puntos de la temporada (con la ventaja sobre el segundo, o el empate si lo hay).
+- Aparece siempre entre los titulares de la tarjeta y en Estadísticas › Noticias › Marcas.
+
 ## v43 · 2026-12-22 · Control de versiones: número de versión y novedades dentro de la app
 - Ajustes › Aplicación muestra la versión instalada y la lista de novedades.
 - Botón «Buscar actualización» para saber si hay una versión más nueva publicada.

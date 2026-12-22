@@ -6,7 +6,7 @@ import type { SeasonView } from "./game";
 /** Un titular de fin de temporada, calculado solo con lo ya jugado. */
 export interface NewsItem {
   /** Tipo, para agrupar y para los iconos. */
-  kind: "triple" | "double" | "title" | "streakTitle" | "drought" | "underdog" | "tier" | "ranking" | "record" | "streak" | "drama";
+  kind: "triple" | "double" | "title" | "streakTitle" | "drought" | "underdog" | "tier" | "ranking" | "best" | "record" | "streak" | "drama";
   text: string;
   /** Equipos mencionados (para abrir su ficha). */
   teams: string[];
@@ -167,6 +167,19 @@ export function seasonNews(seasons: SeasonView[], index: number): NewsItem[] {
   const bestSeason = Math.max(0, ...past.flatMap((r) => Object.values(r.points).map((p) => p.total)));
   const topSeason = Object.entries(cur.points).sort((a, b) => b[1].total - a[1].total)[0];
   if (topSeason && index >= 4 && topSeason[1].total > bestSeason) add({ kind: "record", text: `${topSeason[0]} suma ${topSeason[1].total} puntos de temporada, la mejor marca de todas las competiciones.`, teams: [topSeason[0]], weight: 66 });
+
+  /* ---- Mejor equipo de la temporada: primero del ranking de puntos de la temporada ---- */
+  {
+    const ranked = Object.entries(cur.points).sort((x, y) => y[1].total - x[1].total);
+    const first = ranked[0], second = ranked[1];
+    if (first && first[1].total > 0) {
+      const tied = second && second[1].total === first[1].total;
+      const gap = second ? first[1].total - second[1].total : 0;
+      const text = tied && second ? `${first[0]} y ${second[0]} empatan como mejores equipos de la temporada, con ${first[1].total} puntos.`
+        : `${first[0]} es el mejor equipo de la temporada: ${first[1].total} puntos${second ? `, ${gap} más que ${second[0]}` : ""}.`;
+      add({ kind: "best", text, teams: tied && second ? [first[0], second[0]] : [first[0]], weight: 100 });
+    }
+  }
 
   /* ---- Rachas ---- */
   {

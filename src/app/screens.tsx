@@ -367,7 +367,7 @@ const NEWS_GROUPS: Array<[string, string, NewsItem["kind"][]]> = [
   ["all", "Todas", []],
   ["titles", "Títulos", ["triple", "double", "title", "streakTitle", "drought", "underdog"]],
   ["tiers", "Niveles", ["tier"]],
-  ["records", "Marcas", ["record", "streak", "ranking"]],
+  ["records", "Marcas", ["record", "streak", "ranking", "best"]],
   ["drama", "Finales", ["drama"]],
 ];
 

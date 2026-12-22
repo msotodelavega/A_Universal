@@ -137,6 +137,7 @@ await test("las Noticias salen como paso final de la temporada y se listan en Da
   for (let i = 0; i < 35; i++) { await p.click("button:has-text('Siguiente')"); await p.waitForTimeout(30); }
   const t1 = await body(p);
   assert(t1.includes("Noticias de la temporada") && t1.includes("Noticias"), "no apareció el paso de Noticias");
+  assert(/es el mejor equipo de la temporada|empatan como mejores equipos de la temporada/.test(t1), "las noticias no mencionan al mejor equipo de la temporada");
   const overflow = await p.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
   assert(overflow <= 2, `la tarjeta de Noticias no cabe en una pantalla (sobran ${overflow}px)`);
   await nav(p, "Estadísticas"); await dataTab(p, "Noticias"); await p.waitForTimeout(200);
