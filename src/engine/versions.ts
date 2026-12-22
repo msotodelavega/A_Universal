@@ -5,20 +5,21 @@ import { DEFAULT_PARAMS, RULES } from "./params";
  * no altera la historia de las partidas ya jugadas.
  *
  * 1 · Original: defensa 4,84, sin frenos a las goleadas y grupos de Shield sorteados sin cabezas de serie.
- * 2 · Frenos a las goleadas (leadEase, openEase), defensa 4,75, Shields por parejas de ranking y Stellar Supercup.
+ * 2 · Frenos a las goleadas (leadEase, openEase), defensa 4,75, Shields por parejas de ranking, Stellar Supercup
+ *     y calendario equilibrado (nadie juega más de 2 partidos seguidos de local o de visita; la vuelta cambia el orden de rivales).
  */
 export const LEGACY_ENGINE = 1;
 export const CURRENT_ENGINE = 2;
 
-interface Profile { defenseConstant: number; leadEase: number; openEase: number; seededShields: boolean; supercup: boolean }
+interface Profile { defenseConstant: number; leadEase: number; openEase: number; seededShields: boolean; supercup: boolean; balancedCalendar: boolean }
 const PROFILES: Record<number, Profile> = {
-  1: { defenseConstant: 4.84, leadEase: 0, openEase: 0, seededShields: false, supercup: false },
-  2: { defenseConstant: 4.75, leadEase: 0.4, openEase: 0.2, seededShields: true, supercup: true },
+  1: { defenseConstant: 4.84, leadEase: 0, openEase: 0, seededShields: false, supercup: false, balancedCalendar: false },
+  2: { defenseConstant: 4.75, leadEase: 0.4, openEase: 0.2, seededShields: true, supercup: true, balancedCalendar: true },
 };
 
 export const ENGINE_LABELS: Record<number, string> = {
   1: "Anterior (v1): sin frenos a las goleadas, Shields sorteados",
-  2: "Actual (v2): frenos a las goleadas, Shields por ranking, Stellar Supercup",
+  2: "Actual (v2): frenos a las goleadas, Shields por ranking, Stellar Supercup, calendario equilibrado",
 };
 
 /** ¿Es una versión que existe? */
@@ -34,6 +35,7 @@ export function applyEngine(version: number): void {
   DEFAULT_PARAMS.openEase = p.openEase;
   RULES.seededShields = p.seededShields;
   RULES.supercup = p.supercup;
+  RULES.balancedCalendar = p.balancedCalendar;
 }
 
 /**

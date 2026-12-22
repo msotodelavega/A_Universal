@@ -68,4 +68,6 @@ export const RULES = {
   seededShields: true,
   /** Stellar Supercup al final de la temporada (versión 2). */
   supercup: true,
+  /** Calendario equilibrado: nadie juega más de 2 partidos seguidos de local o de visita y la vuelta cambia el orden de rivales (versión 2). */
+  balancedCalendar: true,
 };

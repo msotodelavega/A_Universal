@@ -1,3 +1,4 @@
+import { RULES } from "../engine/params";
 import {
   createRng, playKnockoutMatch, playTwoLegged, seedFrom, simulateMatch, type Rng,
 } from "../engine/index";
@@ -53,8 +54,37 @@ export function playTie(
  * Calendario de todos contra todos a ida y vuelta (método del círculo).
  * Devuelve jornadas de partidos { home, away }. La vuelta repite la ida con la localía invertida.
  */
+/**
+ * Calendario equilibrado (versión 2). Con los mismos cruces del método del círculo, la tabla indica quién es
+ * local en cada partido de la ida (1 = el primero del par) y la vuelta se juega con la localía invertida y las
+ * jornadas rotadas `skip` lugares. Se encontró buscando todas las combinaciones: así nadie juega más de 2 partidos
+ * seguidos de local o de visita (antes llegaban a 7) y la vuelta no repite el orden de rivales de la ida.
+ */
+const BALANCED: Record<number, { skip: number; home: string[] }> = {
+  8: { skip: 2, home: ["1101", "0101", "1101", "0101", "1101", "1101", "0101"] },
+  4: { skip: 1, home: ["11", "11", "01"] },
+};
+
+function balancedRoundRobin(ids: readonly string[], plan: { skip: number; home: string[] }): Array<Array<{ home: string; away: string }>> {
+  const n = ids.length;
+  const arr = [...ids];
+  const first: Array<Array<{ home: string; away: string }>> = [];
+  for (let r = 0; r < n - 1; r++) {
+    first.push(Array.from({ length: n / 2 }, (_, i) => {
+      const x = arr[i] as string;
+      const y = arr[n - 1 - i] as string;
+      return plan.home[r]![i] === "1" ? { home: x, away: y } : { home: y, away: x };
+    }));
+    arr.splice(1, 0, arr.pop() as string);
+  }
+  const second = first.map((_, j) => (first[(j + plan.skip) % first.length] as Array<{ home: string; away: string }>).map((m) => ({ home: m.away, away: m.home })));
+  return [...first, ...second];
+}
+
 export function doubleRoundRobin(ids: readonly string[]): Array<Array<{ home: string; away: string }>> {
   const n = ids.length;
+  const plan = BALANCED[n];
+  if (RULES.balancedCalendar && plan) return balancedRoundRobin(ids, plan);
   const arr = [...ids];
   const first: Array<Array<{ home: string; away: string }>> = [];
   for (let r = 0; r < n - 1; r++) {

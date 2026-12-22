@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { UniverseSim } from "../src/evolution/universe";
-import { CURRENT_ENGINE, LEGACY_ENGINE, isEngineVersion, normalizeSchedule, scheduleFromSave, scheduleToSave, versionAt, withChange, type RuleSchedule } from "../src/engine/versions";
+import { doubleRoundRobin } from "../src/competitions/play";
+import { applyEngine, CURRENT_ENGINE, LEGACY_ENGINE, isEngineVersion, normalizeSchedule, scheduleFromSave, scheduleToSave, versionAt, withChange, type RuleSchedule } from "../src/engine/versions";
 
 /** Huella de 8 temporadas completas (resultados de todos los partidos). */
 function hash(seed: string, engine: number, seasons = 8): string {
@@ -20,6 +21,39 @@ describe("versiones del motor", () => {
 
   it("la versión 2 da resultados distintos a la 1 con la misma semilla", () => {
     expect(hash("h1", CURRENT_ENGINE, 3)).not.toBe(hash("h1", LEGACY_ENGINE, 3));
+  });
+
+  describe("calendario equilibrado (v2)", () => {
+    const names = (n: number): string[] => Array.from({ length: n }, (_, i) => `T${i}`);
+    for (const n of [8, 4]) {
+      it(`con ${n} equipos: todos se enfrentan ida y vuelta, nadie repite rival en jornadas seguidas ni juega más de 2 seguidos igual`, () => {
+        applyEngine(2);
+        const ids = names(n); const rounds = doubleRoundRobin(ids);
+        expect(rounds).toHaveLength(2 * (n - 1));
+        const seen = new Map<string, number>();
+        for (const r of rounds) { expect(r).toHaveLength(n / 2); for (const m of r) seen.set(`${m.home}>${m.away}`, (seen.get(`${m.home}>${m.away}`) ?? 0) + 1); }
+        expect(seen.size).toBe(n * (n - 1));
+        expect([...seen.values()].every((c) => c === 1)).toBe(true);
+        for (const id of ids) {
+          const seq = rounds.map((r) => r.find((m) => m.home === id || m.away === id)!);
+          const rivals = seq.map((m) => (m.home === id ? m.away : m.home));
+          const home = seq.map((m) => m.home === id);
+          expect(home.filter(Boolean)).toHaveLength(n - 1);
+          let run = 1;
+          for (let i = 1; i < home.length; i++) { run = home[i] === home[i - 1] ? run + 1 : 1; expect(run).toBeLessThanOrEqual(2); expect(rivals[i]).not.toBe(rivals[i - 1]); }
+          expect(rivals.slice(n - 1).join()).not.toBe(rivals.slice(0, n - 1).join());
+        }
+      });
+    }
+
+    it("en la v1 el calendario antiguo se conserva (rachas de 7 de local o de visita)", () => {
+      applyEngine(1);
+      const rounds = doubleRoundRobin(names(8));
+      const id = "T1"; let run = 1, worst = 1; let prev: boolean | null = null;
+      for (const r of rounds) { const m = r.find((x) => x.home === id || x.away === id)!; const h = m.home === id; run = prev === h ? run + 1 : 1; worst = Math.max(worst, run); prev = h; }
+      expect(worst).toBeGreaterThanOrEqual(5);
+      applyEngine(CURRENT_ENGINE);
+    });
   });
 
   it("dos universos de versiones distintas pueden alternarse sin contaminarse", () => {
@@ -73,8 +107,8 @@ describe("versiones del motor", () => {
   it("el calendario de reglas se lee, se cambia y se guarda", () => {
     expect(versionAt(schedule, 1)).toBe(1);
     expect(versionAt(schedule, 3)).toBe(1);
-    expect(versionAt(schedule, 4)).toBe(2);
-    expect(versionAt(schedule, 50)).toBe(2);
+    expect(versionAt(schedule, 4)).toBe(CURRENT_ENGINE);
+    expect(versionAt(schedule, 50)).toBe(CURRENT_ENGINE);
     // Partidas antiguas: una sola versión, o ninguna (versión 1).
     expect(scheduleFromSave(undefined, 2)).toEqual([{ from: 1, version: 2 }]);
     expect(scheduleFromSave(undefined, undefined)).toEqual([{ from: 1, version: 1 }]);
