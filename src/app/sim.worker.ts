@@ -1,7 +1,8 @@
 import { UniverseSim } from "../evolution/universe";
+import type { RuleSchedule } from "../engine/versions";
 
 /** Web Worker: guarda el universo y entrega cada temporada simulada. Se corta si llega una orden nueva. */
-interface Msg { type: "start" | "more"; job: number; seed?: string; engine?: number; count: number }
+interface Msg { type: "start" | "more"; job: number; seed?: string; rules?: RuleSchedule; count: number }
 const ctx = self as unknown as { onmessage: ((e: { data: Msg }) => void) | null; postMessage: (m: unknown) => void };
 
 let sim: UniverseSim | null = null;
@@ -19,6 +20,7 @@ async function run(job: number, n: number): Promise<void> {
 ctx.onmessage = (e): void => {
   const m = e.data;
   latest = m.job;
-  if (m.type === "start") sim = new UniverseSim(m.seed ?? "", undefined, m.engine);
+  if (m.type === "start") sim = new UniverseSim(m.seed ?? "", undefined, m.rules);
+  else if (m.rules) sim?.setRules(m.rules);
   void run(m.job, m.count);
 };

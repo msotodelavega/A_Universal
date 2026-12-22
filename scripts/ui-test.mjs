@@ -37,7 +37,8 @@ async function test(name, fn, { init } = {}) {
 
 const ready = (p) => p.waitForSelector("button:has-text('Siguiente'), .card", { timeout: 20000 });
 const nav = (p, t) => p.click(`nav button:has-text("${t}")`);
-const body = (p) => p.textContent("body");
+// Solo el contenido de la app: el `body` también incluye el código incrustado de la página.
+const body = (p) => p.textContent(".app");
 const idle = (p) => p.waitForSelector(".busy", { state: "detached", timeout: 90000 });
 const assert = (c, msg) => { if (!c) throw new Error(msg); };
 const simulate = async (p, n) => { await nav(p, "Ajustes"); await p.fill("input[type=number]", String(n)); await p.click(`button:has-text("${n} temporadas")`); await idle(p); };
@@ -149,26 +150,26 @@ await test("guardar la partida como archivo y volver a abrirla", async (p) => {
   const path = join(mkdtempSync(join(tmpdir(), "uni-")), "partida.json");
   await dl.saveAs(path);
   const saved = JSON.parse(readFileSync(path, "utf8"));
-  assert(saved.seed === seed && saved.seasons === 3 && saved.engine === 2, `archivo inesperado: ${JSON.stringify(saved)}`);
+  assert(saved.seed === seed && saved.seasons === 3 && JSON.stringify(saved.rules) === JSON.stringify([[1, 2]]), `archivo inesperado: ${JSON.stringify(saved)}`);
   await p.click('button:has-text("Empezar de cero")'); await p.waitForTimeout(600);
   await p.setInputFiles("input[type=file]", path); await p.waitForTimeout(1500);
   assert((await body(p)).includes(`Semilla ${seed} ·`), "no se restauró la partida del archivo");
 });
 
-await test("una partida nueva con el motor anterior queda marcada como v1 y se conserva", async (p) => {
+await test("una partida nueva con las reglas anteriores queda marcada como v1 y se conserva", async (p) => {
   await ready(p); await nav(p, "Ajustes");
-  await p.selectOption('select[aria-label="Versión del motor"]', "1");
+  await p.selectOption('select[aria-label="Reglas al empezar la partida"]', "1");
   await p.click('button:has-text("Empezar de cero")'); await p.waitForTimeout(800);
-  assert((await body(p)).includes("motor v1"), "no quedó en motor v1");
+  assert((await body(p)).includes("reglas v1"), "no quedó en reglas v1");
   await simulate(p, 1); await nav(p, "Inicio");
-  assert((await body(p)).includes("0 de 34 pasos"), "con el motor v1 la temporada debería tener 34 pasos (sin Supercopa)");
+  assert((await body(p)).includes("0 de 34 pasos"), "con las reglas v1 la temporada debería tener 34 pasos (sin Supercopa)");
   await p.reload(); await ready(p); await nav(p, "Ajustes");
-  assert((await body(p)).includes("motor v1"), "tras recargar perdió la versión del motor");
+  assert((await body(p)).includes("reglas v1"), "tras recargar perdió la versión de las reglas");
 });
 
-await test("una partida guardada antes de las versiones se abre con el motor v1", async (p) => {
+await test("una partida guardada antes de las versiones se abre con las reglas v1", async (p) => {
   await ready(p); await nav(p, "Ajustes");
-  assert((await body(p)).includes("motor v1"), "la partida antigua no se abrió como v1");
+  assert((await body(p)).includes("reglas v1"), "la partida antigua no se abrió como v1");
 }, { init: `try { if (!localStorage.getItem("universal-save-v1")) localStorage.setItem("universal-save-v1", JSON.stringify({ seed: "viejo1", seasons: 2, done: 0 })); } catch {}` });
 
 const bg = (p) => p.evaluate(() => getComputedStyle(document.querySelector(".app")).backgroundColor);
@@ -208,6 +209,30 @@ await test("en modo oscuro el texto sigue legible en las pantallas principales",
     });
     assert(bad >= 3, `${t}: contraste insuficiente en modo oscuro (${bad.toFixed(2)})`);
   }
+});
+
+await test("cambiar las reglas a mitad de partida no altera las temporadas ya jugadas", async (p) => {
+  await ready(p); await nav(p, "Ajustes");
+  await p.selectOption('select[aria-label="Reglas al empezar la partida"]', "1");
+  await p.click('button:has-text("Empezar de cero")'); await p.waitForTimeout(800);
+  await simulate(p, 3);                       // temporadas 1 a 4 con las reglas v1
+  const historia = async () => { await nav(p, "Datos"); await p.click('.tab:has-text("Historia")'); await p.waitForTimeout(150); return body(p); };
+  const before = await historia();
+  const tail = before.slice(before.indexOf("Temporada 3"));
+  await nav(p, "Ajustes");
+  assert((await body(p)).includes("Desde la temporada 1: v1"), "el resumen de reglas no muestra v1");
+  await p.selectOption('select[aria-label="Cambiar las reglas desde la próxima temporada"]', "2");
+  await p.click('button:has-text("Aplicar desde la temporada 5")'); await p.waitForTimeout(200);
+  assert((await body(p)).includes("Temporadas 1 a 4: v1") && (await body(p)).includes("Desde la temporada 5: v2"), "el resumen no muestra el cambio programado");
+  await simulate(p, 2);                       // temporadas 5 y 6 con las reglas v2
+  const after = await historia();
+  assert(after.endsWith(tail), "las temporadas 1 a 3 cambiaron tras cambiar las reglas");
+  await nav(p, "Datos"); await p.click('.tab:has-text("Finales")'); await p.waitForTimeout(150);
+  const fin = await body(p);
+  assert(fin.includes("Supercopa"), "las temporadas nuevas no tienen Supercopa");
+  assert(!fin.slice(fin.indexOf("Temporada 4")).includes("Supercopa"), "las temporadas 1 a 4 ganaron Supercopa con el cambio");
+  await p.reload(); await ready(p); await nav(p, "Ajustes");
+  assert((await body(p)).includes("Temporadas 1 a 4: v1") && (await body(p)).includes("reglas v2"), "el calendario de reglas no se conservó al recargar");
 });
 
 await test("sin desbordes horizontales en las pantallas principales", async (p) => {

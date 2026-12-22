@@ -324,6 +324,15 @@ const NEWS_GROUPS: Array<[string, string, NewsItem["kind"][]]> = [
 ];
 
 /** Titular que lleva a la ficha del primer equipo que menciona. */
+/** Resumen del calendario de reglas: "temporadas 1 a 7: v1 · desde la 8: v2". */
+function rulesSummary(rules: Game["rules"]): string {
+  return rules.map((e, i) => {
+    const next = rules[i + 1];
+    const span = next ? (next.from - 1 === e.from ? `Temporada ${e.from}` : `Temporadas ${e.from} a ${next.from - 1}`) : `Desde la temporada ${e.from}`;
+    return `${span}: v${e.version}`;
+  }).join(" · ");
+}
+
 function NewsRow({ n, onTeam }: { n: NewsItem; onTeam: OpenTeam }): ReactNode {
   const first = n.teams[0];
   return (
@@ -576,23 +585,30 @@ export function Data({ game, onOpen, onTeam }: P): ReactNode {
 export function Settings({ game }: { game: Game }): ReactNode {
   const [seed, setSeed] = useState("");
   const [eng, setEng] = useState<number>(CURRENT_ENGINE);
+  const [nextRules, setNextRules] = useState<number>(CURRENT_ENGINE);
   const [theme, setThemeState] = useState<Theme>(getTheme());
   const [msg, setMsg] = useState("");
   const [n, setN] = useState(10);
   return (
     <section>
-      <Title kicker="Ajustes" title="Partida" sub={`Semilla ${game.seed} · motor v${game.engine}`} />
+      <Title kicker="Ajustes" title="Partida" sub={`Semilla ${game.seed} · reglas v${game.engine}`} />
       <p className="help">Con la misma semilla el universo se repite idéntico. La partida se guarda sola en este navegador.</p>
       <h2>Simular de una vez</h2>
       <div className="btns"><button className="btn ghost" disabled={!!game.busy} onClick={() => game.playSeasons(1)}>1 temporada</button><button className="btn ghost" disabled={!!game.busy} onClick={() => game.playSeasons(5)}>5 temporadas</button><button className="btn ghost" disabled={!!game.busy} onClick={() => game.playSeasons(Math.max(1, n))}>{n} temporadas</button></div>
       <input type="number" min={1} max={200} value={n} onChange={(e) => setN(Number(e.target.value))} />
       <h2>Nueva partida</h2>
       <input placeholder="Semilla (opcional)" value={seed} onChange={(e) => setSeed(e.target.value)} />
-      <select value={eng} onChange={(e) => setEng(Number(e.target.value))} aria-label="Versión del motor">
+      <select value={eng} onChange={(e) => setEng(Number(e.target.value))} aria-label="Reglas al empezar la partida">
         {Object.entries(ENGINE_LABELS).reverse().map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
-      <p className="help">Cada partida guarda la versión del motor con la que se creó, así los cambios de reglas no alteran su historia.</p>
+      <p className="help">Las reglas (motor de partidos y competiciones) tienen versiones. Cada temporada guarda con cuál se jugó, así un cambio nunca altera la historia.</p>
       <div className="btns"><button className="btn" onClick={() => { game.restart(seed.trim() || undefined, eng); setMsg("Partida nueva."); }}>Empezar de cero</button></div>
+      <h2>Reglas de la competición</h2>
+      <p className="help">{rulesSummary(game.rules)}</p>
+      <select value={nextRules} onChange={(e) => setNextRules(Number(e.target.value))} aria-label="Cambiar las reglas desde la próxima temporada" disabled={!!game.busy}>
+        {Object.entries(ENGINE_LABELS).reverse().map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select>
+      <div className="btns"><button className="btn ghost" disabled={!!game.busy || nextRules === game.nextEngine} onClick={() => { game.changeRules(nextRules); setMsg(`Desde la temporada ${game.seasonNumber + 1} regirán las reglas v${nextRules}. Lo ya jugado no cambia.`); }}>Aplicar desde la temporada {game.seasonNumber + 1}</button></div>
       <h2>Apariencia</h2>
       <div className="btns" role="group" aria-label="Apariencia">
         {([["auto", "Automático"], ["light", "Claro"], ["dark", "Oscuro"]] as Array<[Theme, string]>).map(([k, l]) => (

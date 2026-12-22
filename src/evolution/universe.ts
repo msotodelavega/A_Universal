@@ -1,4 +1,4 @@
-import { applyEngine, CURRENT_ENGINE } from "../engine/versions";
+import { applyEngine, CURRENT_ENGINE, normalizeSchedule, versionAt, type RuleSchedule } from "../engine/versions";
 import { createRng, drawInitialSkills, seedFrom, type Skills } from "../engine/index";
 import { moraleFromPoints, historicalRanking } from "../competitions/points";
 import { playSeason, type SeasonResult } from "../competitions/season";
@@ -43,15 +43,22 @@ export class UniverseSim {
   private tiers: string[][] | null = null;
   private previousPoints: Record<string, number> | null = null;
   private history: Record<string, number[]> = {};
+  /** Qué versión de las reglas rige en cada temporada. */
+  rules: RuleSchedule;
 
-  constructor(readonly seed: string, private readonly development: DevelopmentParams = DEFAULT_DEVELOPMENT, readonly engine: number = CURRENT_ENGINE) {
+  constructor(readonly seed: string, private readonly development: DevelopmentParams = DEFAULT_DEVELOPMENT, rules: number | RuleSchedule = CURRENT_ENGINE) {
+    this.rules = normalizeSchedule(rules);
     for (const t of UNIVERSE_TEAMS) this.base[t.id] = drawInitialSkills(createRng(seedFrom(seed, "skills", t.id)));
   }
 
+  /** Cambia el calendario de reglas: vale para las temporadas que aún no se juegan. */
+  setRules(rules: number | RuleSchedule): void { this.rules = normalizeSchedule(rules); }
+
   /** Juega la temporada siguiente y deja el universo listo para la que sigue. */
   next(): UniverseSnapshot {
-    applyEngine(this.engine);
-    const season = ++this.season;
+    const season = this.season + 1;
+    applyEngine(versionAt(this.rules, season));
+    this.season = season;
     const power: Record<string, number> = {};
     for (const t of UNIVERSE_TEAMS) power[t.id] = powerAt(season, t.phase);
     const current = this.base;

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { UniverseSim, type UniverseSnapshot } from "../evolution/universe";
 import type { MatchRecord, TieRecord } from "../competitions/types";
 import { createHost, type SimHost } from "./host";
-import { CURRENT_ENGINE, LEGACY_ENGINE, isEngineVersion } from "../engine/versions";
+import { CURRENT_ENGINE, normalizeSchedule, scheduleFromSave, scheduleToSave, versionAt, withChange, type RuleSchedule } from "../engine/versions";
 import { loadSave, writeSave, type Save } from "./storage";
 
 /** Un paso de la temporada: una jornada, una ronda o una fase. */
@@ -81,8 +81,8 @@ export class Game {
   seasons: SeasonView[] = [];
   done = 0;
   seed = "";
-  /** Versión del motor con la que se creó esta partida (ver `engine/versions.ts`). */
-  engine: number = CURRENT_ENGINE;
+  /** Qué versión de las reglas rige desde cada temporada (ver `engine/versions.ts`). Las ya jugadas no cambian. */
+  rules: RuleSchedule = normalizeSchedule(CURRENT_ENGINE);
   /** La partida ya está cargada y se puede usar. */
   ready = false;
   /** Temporadas que se están simulando en segundo plano (en un Web Worker cuando hay). */
@@ -103,16 +103,28 @@ export class Game {
   /** Carga la partida guardada, o empieza una nueva. */
   async init(): Promise<void> {
     const s = await loadSave();
-    if (s) this.boot(s.seed, s.seasons, s.done, isEngineVersion(s.engine) ? s.engine : LEGACY_ENGINE); else this.boot(Game.newSeed(), 1, 0, CURRENT_ENGINE);
+    if (s) this.boot(s.seed, s.seasons, s.done, scheduleFromSave(s.rules, s.engine)); else this.boot(Game.newSeed(), 1, 0, normalizeSchedule(CURRENT_ENGINE));
+  }
+
+  /** Versión de las reglas con que se jugó la temporada actual. */
+  get engine(): number { return versionAt(this.rules, this.seasonNumber); }
+  /** Versión que regirá la temporada siguiente. */
+  get nextEngine(): number { return versionAt(this.rules, this.seasonNumber + 1); }
+
+  /** Cambia las reglas desde la temporada siguiente. Las temporadas ya simuladas no se tocan. */
+  changeRules(version: number): void {
+    if (this.busy || !this.ready) return;
+    this.rules = withChange(this.rules, this.seasonNumber + 1, version);
+    this.commit();
   }
 
   /** Arranca el universo y simula las `count` temporadas que ya llevaba la partida. */
-  private boot(seed: string, count: number, done: number, engine: number): void {
+  private boot(seed: string, count: number, done: number, rules: RuleSchedule): void {
     this.setAuto(false);
-    this.seed = seed; this.engine = engine; this.seasons = []; this.done = 0; this.viewIndex = null; this.ready = false;
+    this.seed = seed; this.rules = rules; this.seasons = []; this.done = 0; this.viewIndex = null; this.ready = false;
     this.busy = { done: 0, total: count };
     const views: SeasonView[] = [];
-    this.host.start(seed, engine, count, (snap) => {
+    this.host.start(seed, rules, count, (snap) => {
       views.push(buildView(snap));
       this.busy = { done: views.length, total: count };
       this.notify();
@@ -179,7 +191,7 @@ export class Game {
     const views: SeasonView[] = [];
     this.busy = { done: 0, total: n };
     this.notify();
-    this.host.more(n, (snap) => {
+    this.host.more(n, this.rules, (snap) => {
       views.push(buildView(snap));
       this.busy = { done: views.length, total: n };
       this.notify();
@@ -188,7 +200,7 @@ export class Game {
       this.commit();
     });
   }
-  restart(seed = Game.newSeed(), engine = CURRENT_ENGINE): void { this.boot(seed, 1, 0, engine); }
+  restart(seed = Game.newSeed(), version = CURRENT_ENGINE): void { this.boot(seed, 1, 0, normalizeSchedule(version)); }
 
   /** ¿Este partido o cruce ya se jugó, en la temporada indicada? */
   revealed(view: SeasonView, item: MatchRecord | TieRecord): boolean {
@@ -196,11 +208,11 @@ export class Game {
     return !isCurrent || (view.stepOf.get(item) ?? Infinity) < this.done;
   }
 
-  export(): string { return JSON.stringify({ seed: this.seed, seasons: this.seasons.length, done: this.done, engine: this.engine } satisfies Save); }
+  export(): string { return JSON.stringify({ seed: this.seed, seasons: this.seasons.length, done: this.done, rules: scheduleToSave(this.rules) } satisfies Save); }
   import(text: string): void {
     const s = JSON.parse(text) as Save;
     if (typeof s.seed !== "string" || !(s.seasons >= 1)) throw new Error("Archivo no válido");
-    this.boot(s.seed, s.seasons, s.done, isEngineVersion(s.engine) ? s.engine : LEGACY_ENGINE);
+    this.boot(s.seed, s.seasons, s.done, scheduleFromSave(s.rules, s.engine));
   }
 
   subscribe = (fn: () => void): (() => void) => { this.listeners.add(fn); return () => this.listeners.delete(fn); };
@@ -210,7 +222,7 @@ export class Game {
     this.listeners.forEach((f) => f());
   }
   private commit(): void {
-    if (this.ready) void writeSave({ seed: this.seed, seasons: this.seasons.length, done: this.done, engine: this.engine });
+    if (this.ready) void writeSave({ seed: this.seed, seasons: this.seasons.length, done: this.done, rules: scheduleToSave(this.rules) });
     this.notify();
   }
 }

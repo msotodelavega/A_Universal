@@ -1,6 +1,9 @@
 /** Guardado de la partida: IndexedDB, y localStorage como respaldo si el navegador no lo permite. */
-/** `engine` falta en las partidas guardadas antes de las versiones del motor: son la versión 1. */
-export interface Save { seed: string; seasons: number; done: number; engine?: number }
+/**
+ * `rules` son pares [temporada desde la que rige, versión de reglas]. Las partidas antiguas traen una sola
+ * `engine`, o ninguna (versión 1): se leen como una sola versión desde la temporada 1.
+ */
+export interface Save { seed: string; seasons: number; done: number; rules?: Array<[number, number]>; engine?: number }
 
 const DB = "universal";
 const STORE = "kv";

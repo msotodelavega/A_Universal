@@ -35,3 +35,47 @@ export function applyEngine(version: number): void {
   RULES.seededShields = p.seededShields;
   RULES.supercup = p.supercup;
 }
+
+/**
+ * Calendario de reglas de una partida: desde qué temporada rige cada versión. Una partida puede cambiar
+ * de reglas al empezar cualquier temporada; las ya jugadas no se tocan porque cada una se vuelve a
+ * calcular con la versión que tenía.
+ */
+export type RuleSchedule = Array<{ from: number; version: number }>;
+
+/** Una sola versión desde la temporada 1, o un calendario ya armado. */
+export function normalizeSchedule(input: number | RuleSchedule): RuleSchedule {
+  if (typeof input === "number") return [{ from: 1, version: isEngineVersion(input) ? input : CURRENT_ENGINE }];
+  const list = input.filter((e) => Number.isInteger(e.from) && e.from >= 1 && isEngineVersion(e.version)).sort((a, b) => a.from - b.from);
+  if (list.length === 0 || (list[0] as { from: number }).from !== 1) return [{ from: 1, version: LEGACY_ENGINE }, ...list.filter((e) => e.from > 1)];
+  return list;
+}
+
+/** Versión que rige en una temporada. */
+export function versionAt(schedule: RuleSchedule, season: number): number {
+  let v = (schedule[0] as { version: number }).version;
+  for (const e of schedule) if (e.from <= season) v = e.version;
+  return v;
+}
+
+/** Calendario con un cambio de versión desde la temporada `from`; descarta lo que estuviera programado de ahí en adelante. */
+export function withChange(schedule: RuleSchedule, from: number, version: number): RuleSchedule {
+  const kept = schedule.filter((e) => e.from < from);
+  if (kept.length > 0 && (kept[kept.length - 1] as { version: number }).version === version) return kept;
+  return [...kept, { from, version }];
+}
+
+/** Formato de guardado: pares [temporada, versión]. */
+export function scheduleToSave(schedule: RuleSchedule): Array<[number, number]> {
+  return schedule.map((e) => [e.from, e.version]);
+}
+
+/** Lee el calendario de una partida guardada. Las antiguas traen una sola `engine`, o ninguna: son la versión 1. */
+export function scheduleFromSave(rules: unknown, engine?: unknown): RuleSchedule {
+  if (Array.isArray(rules)) {
+    const list: RuleSchedule = [];
+    for (const r of rules) if (Array.isArray(r) && Number.isInteger(r[0]) && isEngineVersion(r[1])) list.push({ from: r[0] as number, version: r[1] as number });
+    if (list.length > 0) return normalizeSchedule(list);
+  }
+  return normalizeSchedule(isEngineVersion(engine) ? engine : LEGACY_ENGINE);
+}
