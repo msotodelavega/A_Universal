@@ -36,6 +36,8 @@ async function test(name, fn, { init } = {}) {
 }
 
 const ready = (p) => p.waitForSelector("nav button, .card", { timeout: 20000 });
+// La semilla ya no se muestra al usuario: la app la lleva en un atributo de la pantalla de Ajustes.
+const seedOf = (p) => p.getAttribute("section[data-seed]", "data-seed");
 const nav = (p, t) => p.click(`nav button:has-text("${t}")`);
 // Datos: elige una sección en la fila de pestañas.
 const dataTab = (p, name) => p.click(`.tab:has-text("${name}")`);
@@ -73,10 +75,10 @@ await test("la partida se guarda y sigue tras recargar", async (p) => {
   await ready(p);
   for (let i = 0; i < 4; i++) { await p.click("button:has-text('Siguiente')"); await p.waitForTimeout(80); }
   await nav(p, "Ajustes");
-  const seed = (await body(p)).match(/Semilla (\w+) ·/)?.[1];
+  const seed = await seedOf(p);
   await p.waitForTimeout(400);
   await p.reload(); await ready(p); await nav(p, "Ajustes");
-  assert((await body(p)).includes(`Semilla ${seed} ·`), "la semilla no se conservó");
+  assert((await seedOf(p)) === seed, "la semilla no se conservó");
   await nav(p, "Inicio");
   assert((await body(p)).includes("4 de"), "el avance no se conservó");
 });
@@ -165,7 +167,7 @@ await test("la ficha de un equipo abre y tiene el selector de temporada", async 
 await test("guardar la partida como archivo y volver a abrirla", async (p) => {
   await ready(p); await simulate(p, 2);
   await nav(p, "Ajustes");
-  const seed = (await body(p)).match(/Semilla (\w+) ·/)?.[1];
+  const seed = await seedOf(p);
   const [dl] = await Promise.all([p.waitForEvent("download"), (async () => { await p.click('button:has-text("Exportar")'); await p.click('.sheet button:has-text("Guardar archivo")'); })()]);
   const path = join(mkdtempSync(join(tmpdir(), "uni-")), "partida.json");
   await dl.saveAs(path);
@@ -173,7 +175,7 @@ await test("guardar la partida como archivo y volver a abrirla", async (p) => {
   assert(saved.seed === seed && saved.seasons === 3 && JSON.stringify(saved.rules) === JSON.stringify([[1, 2]]), `archivo inesperado: ${JSON.stringify(saved)}`);
   await startNew(p); await p.waitForTimeout(600);
   await p.click('button:has-text("Importar")'); await p.setInputFiles("input[type=file]", path); await p.waitForTimeout(1500);
-  assert((await body(p)).includes(`Semilla ${seed} ·`), "no se restauró la partida del archivo");
+  assert((await seedOf(p)) === seed, "no se restauró la partida del archivo");
 });
 
 await test("una partida nueva con las reglas anteriores queda marcada como v1 y se conserva", async (p) => {
@@ -196,17 +198,17 @@ const lum = (rgb) => { const [r, g, b] = rgb.match(/\d+/g).map(Number); return 0
 
 await test("importar pegando el texto de la partida", async (p) => {
   await ready(p); await simulate(p, 2); await nav(p, "Ajustes");
-  const seed = (await body(p)).match(/Semilla (\w+) ·/)[1];
+  const seed = await seedOf(p);
   const text = JSON.stringify({ seed: "pegada1", seasons: 2, done: 0, rules: [[1, 2]] });
   await p.click('button:has-text("Importar")');
   assert(await p.locator('.sheet button:has-text("Importar texto")').isDisabled(), "importar texto debería estar desactivado sin texto");
   await p.fill("textarea", text); await p.click('.sheet button:has-text("Importar texto")'); await p.waitForTimeout(1500);
-  assert((await body(p)).includes("Semilla pegada1") && seed !== "pegada1", "no cargó la partida pegada");
+  assert((await seedOf(p)) === "pegada1" && seed !== "pegada1", "no cargó la partida pegada");
 });
 
 await test("nueva partida pide confirmación y se puede cancelar sin perder nada", async (p) => {
   await ready(p); await simulate(p, 2); await nav(p, "Ajustes");
-  const sub = async () => (await body(p)).match(/Semilla (\w+)/)[1];
+  const sub = () => seedOf(p);
   const seed = await sub();
   await p.click('button:has-text("Nueva partida…")');
   await p.click('.sheet button:has-text("Continuar")');
@@ -274,6 +276,29 @@ await test("el detalle de un partido de una temporada vieja coincide con su marc
   }
   assert(checked >= 20, `solo se revisaron ${checked} partidos`);
   assert(bad === 0, `${bad} de ${checked} partidos muestran un marcador distinto en el detalle`);
+});
+
+await test("copia de seguridad: aviso en Inicio, guardar copia lo apaga, Ajustes muestra la última y la semilla no se ve", async (p) => {
+  await ready(p); await simulate(p, 3); await nav(p, "Inicio");
+  assert(!(await body(p)).includes("Semilla"), "la semilla no debería verse");
+  assert((await body(p)).includes("Todavía no has guardado una copia"), "falta el aviso de copia de seguridad");
+  await p.click('button:has-text("Ahora no")'); await p.waitForTimeout(100);
+  assert(!(await body(p)).includes("Todavía no has guardado una copia"), "el aviso no se cerró con Ahora no");
+  await p.reload(); await ready(p);
+  assert(!(await body(p)).includes("Todavía no has guardado una copia"), "el aviso volvió tras recargar en la misma sesión");
+  await nav(p, "Ajustes");
+  assert((await body(p)).includes("Esta partida todavía no se ha exportado"), "Ajustes no dice que nunca se exportó");
+  const [dl] = await Promise.all([p.waitForEvent("download"), (async () => { await p.click('button:has-text("Exportar")'); await p.click('.sheet button:has-text("Guardar archivo")'); })()]);
+  assert(/^universal-temporada-4-\d{4}-\d{2}-\d{2}\.json$/.test(dl.suggestedFilename()), `nombre de archivo inesperado: ${dl.suggestedFilename()}`);
+  assert((await body(p)).includes("Última copia") && (await body(p)).includes("al día"), "Ajustes no muestra la última copia al día");
+  await simulate(p, 5);
+  assert((await body(p)).includes("hace 5 temporadas"), "no cuenta las temporadas desde la última copia");
+  await nav(p, "Inicio");
+  assert((await body(p)).includes("Hace 5 temporadas que no guardas una copia"), "falta el aviso tras 5 temporadas");
+  await p.click('button:has-text("Guardar copia")'); await p.waitForTimeout(300);
+  assert(!(await body(p)).includes("Hace 5 temporadas que no guardas"), "el aviso no desapareció al guardar la copia");
+  await nav(p, "Ajustes"); await p.click('button:has-text("Nueva partida…")');
+  assert(await p.locator('.sheet details summary:has-text("Avanzado")').count() === 1, "la semilla debería estar en Avanzado");
 });
 
 await test("modo oscuro y claro: botones en Ajustes, se guardan y mandan sobre el teléfono", async (p) => {

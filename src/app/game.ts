@@ -231,6 +231,35 @@ export class Game {
     return !isCurrent || (view.stepOf.get(item) ?? Infinity) < this.done;
   }
 
+  /** Última copia de seguridad exportada de esta partida (se guarda aparte de la partida). */
+  get backup(): { seasons: number; date: string } | null {
+    try {
+      const b = JSON.parse(localStorage.getItem("universal-last-export") ?? "null") as { seed: string; seasons: number; date: string } | null;
+      return b && b.seed === this.seed ? { seasons: b.seasons, date: b.date } : null;
+    } catch { return null; }
+  }
+  /** Temporadas jugadas desde la última exportación; null si nunca se exportó. */
+  get seasonsSinceBackup(): number | null { const b = this.backup; return b ? Math.max(0, this.seasons.length - b.seasons) : null; }
+  private markExported(): void {
+    try { localStorage.setItem("universal-last-export", JSON.stringify({ seed: this.seed, seasons: this.seasons.length, date: new Date().toISOString().slice(0, 10) })); } catch { /* sin almacenamiento */ }
+    this.notify();
+  }
+  /** Descarga la partida como archivo y la marca como copiada. */
+  saveFile(): void {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([this.export()], { type: "application/json" }));
+    a.download = `universal-temporada-${this.seasonNumber}-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    this.markExported();
+  }
+  /** Copia la partida como texto; rechaza si el navegador no lo permite. */
+  async copyText(): Promise<void> {
+    if (!navigator.clipboard) throw new Error("sin portapapeles");
+    await navigator.clipboard.writeText(this.export());
+    this.markExported();
+  }
+
   export(): string { return JSON.stringify({ seed: this.seed, seasons: this.seasons.length, done: this.done, rules: scheduleToSave(this.rules) } satisfies Save); }
   import(text: string): void {
     const s = JSON.parse(text) as Save;

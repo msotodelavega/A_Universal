@@ -28,8 +28,18 @@ export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
   const lastItems = [...v.stepOf.entries()].filter(([, s]) => s === game.done - 1).map(([m]) => m).slice(0, 8);
   const table = (t: number) => (v.hasLeague ? leagueTable(game, v, t) : []);
   const [speedMenu, setSpeedMenu] = useState(false);
+  const [asked, setAsked] = useStored("backup-asked", "");
+  const since = game.seasonsSinceBackup;
+  const remind = game.ready && !game.busy && asked !== String(game.seasonNumber) && (since === null ? game.seasons.length >= 3 : since >= 5);
   return (
     <section>
+      {remind && (
+        <div className="notice" role="status">
+          <span>{since === null ? "Todavía no has guardado una copia de esta partida." : `Hace ${since} temporadas que no guardas una copia.`}</span>
+          <button className="btn" onClick={() => game.saveFile()}>Guardar copia</button>
+          <button className="btn ghost" onClick={() => setAsked(String(game.seasonNumber))}>Ahora no</button>
+        </div>
+      )}
       <Title kicker={`Temporada ${game.seasonNumber}`}
         title={game.finished ? "Temporada terminada" : last ? last.label : "Por comenzar"}
         sub={game.finished ? "Se jugaron todas las competiciones" : `${last ? `${last.group} · ` : ""}${game.done} de ${v.steps.length} pasos`} />
@@ -653,9 +663,9 @@ export function Settings({ game }: { game: Game }): ReactNode {
   const [msg, setMsg] = useState("");
   const [n, setN] = useState(10);
   return (
-    <section>
-      <Title kicker="Ajustes" title="Partida" sub={`Semilla ${game.seed} · reglas v${game.engine}`} />
-      <p className="help">Con la misma semilla el universo se repite idéntico. La partida se guarda sola en este navegador.</p>
+    <section data-seed={game.seed}>
+      <Title kicker="Ajustes" title="Partida" sub={`Temporada ${game.seasonNumber} · reglas v${game.engine}`} />
+      <p className="help">La partida se guarda sola en este navegador. Exporta una copia de vez en cuando por seguridad.</p>
       <h2>Simular de una vez</h2>
       <div className="btns"><button className="btn ghost" disabled={!!game.busy} onClick={() => game.playSeasons(1)}>1 temporada</button><button className="btn ghost" disabled={!!game.busy} onClick={() => game.playSeasons(5)}>5 temporadas</button><button className="btn ghost" disabled={!!game.busy} onClick={() => game.playSeasons(Math.max(1, n))}>{n} temporadas</button></div>
       <input type="number" min={1} max={200} value={n} onChange={(e) => setN(Number(e.target.value))} />
@@ -666,7 +676,10 @@ export function Settings({ game }: { game: Game }): ReactNode {
         <div className="modal" role="dialog" aria-modal="true" aria-label="Nueva partida" onClick={() => setAskNew(false)}>
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
             <h2>Nueva partida</h2>
-            <input placeholder="Semilla (opcional)" value={seed} onChange={(e) => setSeed(e.target.value)} />
+            <details><summary className="mute" style={{ cursor: "pointer", fontSize: 13, margin: "4px 0" }}>Avanzado</summary>
+              <input placeholder="Semilla (opcional)" aria-label="Semilla" value={seed} onChange={(e) => setSeed(e.target.value)} />
+              <p className="help">Con la misma semilla y las mismas reglas el universo sale idéntico. Si la dejas vacía se elige una sola.</p>
+            </details>
             <select value={eng} onChange={(e) => setEng(Number(e.target.value))} aria-label="Reglas de la partida nueva">
               {Object.entries(ENGINE_LABELS).reverse().map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
@@ -707,7 +720,8 @@ export function Settings({ game }: { game: Game }): ReactNode {
         })();
       }}>Actualizar la app</button></div>
       <h2>Exportar e importar</h2>
-      <p className="help">Guarda tu partida para no perderla, o recupérala desde un archivo o un texto.</p>
+      <p className="help">Guarda tu partida para no perderla, o recupérala desde un archivo o un texto. El archivo incluye todo: no necesitas apuntar nada más.</p>
+      <p className="help"><b>{game.backup ? `Última copia: ${game.backup.date}${game.seasonsSinceBackup ? ` · hace ${game.seasonsSinceBackup} ${game.seasonsSinceBackup === 1 ? "temporada" : "temporadas"}` : " · al día"}` : "Esta partida todavía no se ha exportado."}</b></p>
       <div className="btns">
         <button className="btn ghost" onClick={() => setXfer("export")}>Exportar</button>
         <button className="btn ghost" disabled={!!game.busy} onClick={() => { setPaste(""); setXfer("import"); }}>Importar</button>
@@ -719,15 +733,8 @@ export function Settings({ game }: { game: Game }): ReactNode {
               <h2>Exportar partida</h2>
               <p className="help">Elige cómo quieres sacar tu partida.</p>
               <div className="btns">
-                <button className="btn ghost" onClick={() => {
-                  const a = document.createElement("a");
-                  a.href = URL.createObjectURL(new Blob([game.export()], { type: "application/json" }));
-                  a.download = `universal-${game.seed}-t${game.seasonNumber}.json`;
-                  document.body.appendChild(a); a.click(); a.remove();
-                  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-                  setMsg("Archivo guardado (revisa Descargas)."); setXfer(null);
-                }}>Guardar archivo</button>
-                <button className="btn ghost" onClick={() => { void (navigator.clipboard?.writeText(game.export()) ?? Promise.reject(new Error("sin portapapeles"))).then(() => setMsg("Partida copiada al portapapeles."), () => setMsg("No se pudo copiar; usa Guardar archivo.")); setXfer(null); }}>Copiar texto</button>
+                <button className="btn ghost" onClick={() => { game.saveFile(); setMsg("Archivo guardado (revisa Descargas)."); setXfer(null); }}>Guardar archivo</button>
+                <button className="btn ghost" onClick={() => { game.copyText().then(() => setMsg("Partida copiada al portapapeles."), () => setMsg("No se pudo copiar; usa Guardar archivo.")); setXfer(null); }}>Copiar texto</button>
               </div>
               <div className="btns"><button className="btn ghost" onClick={() => setXfer(null)}>Cerrar</button></div>
             </>) : (<>
