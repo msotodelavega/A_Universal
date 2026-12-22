@@ -124,7 +124,8 @@ function HomeDetail({ game, onOpen, onTeam }: D & { onTeam: OpenTeam }): ReactNo
   </>);
 }
 
-const recTxt = (r: { pj: number; g: number; e: number; p: number; gf: number; gc: number }): string => `${r.pj} PJ · ${r.g}G ${r.e}E ${r.p}P · ${r.gf}-${r.gc}`;
+const recTxt = (r: { pj: number; g: number; e: number; p: number; gf: number; gc: number }): string =>
+  `${r.g * 3 + r.e} pts · ${r.g}G ${r.e}E ${r.p}P · ${r.gf}-${r.gc}`;
 function Champions({ game, kind, onOpen, onTeam }: { game: Game; kind: CardKind; onOpen: Open; onTeam: OpenTeam }): ReactNode {
   const cards = championCards(game, kind);
   const word = kind === "league" ? "en este nivel" : kind === "cup" ? "de la copa" : kind === "shield" ? "de su Shield" : kind === "supercup" ? "de la Stellar Supercup" : "del Trophy";
@@ -147,7 +148,7 @@ function Champions({ game, kind, onOpen, onTeam }: { game: Game; kind: CardKind;
         <div className="kv"><span>{kind === "league" ? "Segundos puestos" : "Finales perdidas"}</span><b className="num">{c.runnerUps}</b></div>
         <div className="kv"><span>Título anterior</span><b>{since}</b></div>
         {c.streak > 1 && <div className="kv"><span>Racha</span><b className="num">{c.streak} títulos seguidos</b></div>}
-        {c.row ? <div className="kv"><span>Campaña</span><b className="num">{c.row.pts} pts · {c.row.g}G {c.row.e}E {c.row.p}P · DG {c.row.dg > 0 ? "+" : ""}{c.row.dg}</b></div>
+        {c.row ? <div className="kv"><span>Campaña</span><b className="num">{c.row.pts} pts · {c.row.g}G {c.row.e}E {c.row.p}P · {c.row.gf}-{c.row.gc}</b></div>
           : <div className="kv"><span>Esta temporada</span><b className="num">{recTxt(c.season)}</b></div>}
         <div className="kv"><span>Historial en el torneo</span><b className="num">{recTxt(c.history)}</b></div>
         {c.final && <MatchRow item={c.final} onOpen={onOpen} />}

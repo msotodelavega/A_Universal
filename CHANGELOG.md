@@ -2,6 +2,9 @@
 
 Cada cambio publicado lleva un número de versión (el más nuevo va primero). La app muestra la versión instalada en Ajustes › Aplicación. Al publicar un cambio se añade aquí su entrada: `## v<N> · AAAA-MM-DD · Título`, y debajo, opcionalmente, viñetas con el detalle.
 
+## v46 · 2026-12-22 · Tarjetas de campeón: Campaña e Historial con el mismo formato (goles a favor y en contra)
+- Las líneas Campaña, Esta temporada e Historial en el torneo muestran «N pts · NG NE NP · GF-GC»: puntos, victorias-empates-derrotas y goles a favor y en contra (3 puntos por victoria, 1 por empate).
+
 ## v45 · 2026-12-22 · Corona dorada para el campeón anterior
 - Una corona pequeña junto al equipo (y a la inicial de la casa) marca al campeón de la temporada anterior en cada torneo: liga (nivel 1), Universal Cup, los 4 Shields, Trophy y Stellar Supercup.
 - Con varios títulos, la corona lleva el número. En la ficha del equipo aparece de qué torneos es campeón anterior, y hay leyenda junto a la de las casas.

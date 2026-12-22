@@ -361,6 +361,16 @@ await test("la corona marca al campeón anterior y su ficha lo dice", async (p) 
   assert((await body(p)).includes("Campeón anterior de"), "la ficha del equipo no dice de qué torneos es campeón anterior");
 });
 
+await test("tarjeta de campeón de liga: Campaña e Historial usan el mismo formato", async (p) => {
+  await ready(p); await simulate(p, 2); await nav(p, "Inicio");
+  for (let i = 0; i < 26; i++) { await p.click("button:has-text('Siguiente')"); await p.waitForTimeout(30); }
+  const b = await body(p);
+  const fmt = /(\d+) pts · (\d+)G (\d+)E (\d+)P · \d+-\d+/;
+  const camp = b.match(new RegExp("Campaña\\s*" + fmt.source)), hist = b.match(new RegExp("Historial en el torneo\\s*" + fmt.source));
+  assert(camp && hist, "Campaña o Historial no tienen el formato «N pts · NG NE NP · GF-GC»");
+  assert(Number(hist[1]) === 3 * Number(hist[2]) + Number(hist[3]), "los puntos del historial no cuadran con G y E");
+});
+
 await test("modo oscuro y claro: botones en Ajustes, se guardan y mandan sobre el teléfono", async (p) => {
   await p.emulateMedia({ colorScheme: "light" });
   await ready(p);
