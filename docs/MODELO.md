@@ -142,7 +142,7 @@ El costo de simular no condiciona ninguna decisión del modelo.
 
 | Competencia | Máximo | Reparto |
 |---|---|---|
-| Universal League | 55 (54 en el motor v2) | Nivel más posición dentro del nivel (ver tabla). En el motor v2 el campeón del nivel 1 suma 54 |
+| Universal League | 55 (54 en el motor v2) | Nivel más posición dentro del nivel (ver tabla). En el motor v2 el campeón del nivel 1 suma 54 y el subcampeón 47 |
 | Universal Cup | 30 (28 en el motor v2) | Campeón 30 (28 en el motor v2), finalista 22, semifinalista 16, cuartos 10, octavos 4, primera ronda 0 |
 | Shield | 10 | Campeón 10, finalista 7, 2.º de grupo 4, 3.º de grupo 2, 4.º de grupo 0 |
 | 4 Seasons Trophy | 5 | Campeón 5, finalista 3, semifinalista 2, sin clasificar 0 |
@@ -150,12 +150,12 @@ El costo de simular no condiciona ninguna decisión del modelo.
 
 Los ejemplos de este párrafo son del motor v1 (campeón de liga = 55 y campeón de copa = 30; con el motor v2 son 54 y 28). La liga sigue siendo la competencia con más peso, pero la Universal Cup vale lo suficiente para que una hazaña desde abajo se note: un equipo que termina 4.º del nivel 4 y gana la copa suma 34 puntos, igual que el 5.º del nivel 1 y más que el 6.º al 8.º con la liga sola. Un campeón del nivel 4 que gana la copa suma 37, igual que el 4.º del nivel 1. Entre los equipos del nivel 1, la liga separa 1,15 veces más que todas las copas juntas. En el total de los 32 equipos, la liga explica el 76 % de la variación, la Universal Cup el 19 %, el Shield el 4 % y el Trophy menos del 1 %. Un semifinalista de la Universal Cup suma 16, como el 7.º del nivel 2 en la liga.
 
-**Universal League** (puntos por nivel y posición; con el motor v2 el 1.º del nivel 1 suma 54 en vez de 55):
+**Universal League** (puntos por nivel y posición; con el motor v2 el 1.º del nivel 1 suma 54 en vez de 55 y el 2.º suma 47 en vez de 48):
 
 | Posición | Nivel 1 | Nivel 2 | Nivel 3 | Nivel 4 |
 |---|---|---|---|---|
 | 1.º | 55 | 31 | 17 | 7 |
-| 2.º | 48 | 27 | 14 | 6 |
+| 2.º | 48 (47 en el motor v2) | 27 | 14 | 6 |
 | 3.º | 42 | 24 | 12 | 5 |
 | 4.º | 37 | 21 | 10 | 4 |
 | 5.º | 34 | 19 | 8 | 3 |

@@ -159,8 +159,9 @@ describe("temporada", () => {
     expect(perfect).toBe(100);
     // Ningún equipo sin título de copa llega al valor del campeón por la copa sola.
     expect(CUP_POINTS.Final).toBeLessThan(CUP_CHAMPION_POINTS_V2);
-    // El segundo del nivel 1 sigue por debajo del campeón.
-    expect(leaguePoints(1, 2)).toBeLessThan(leaguePoints(1, 1));
+    // El subcampeón del nivel 1 suma 47 y sigue por encima del 3.º (42).
+    expect(leaguePoints(1, 2)).toBe(47);
+    expect(leaguePoints(1, 2)).toBeGreaterThan(leaguePoints(1, 3));
   });
 
   it("con el motor v1 una temporada perfecta suma 100 sin Supercopa", () => {
@@ -168,6 +169,7 @@ describe("temporada", () => {
     try {
       expect(leaguePoints(1, 1) + CUP_CHAMPION_POINTS + SHIELD_POINTS.champion + TROPHY_POINTS.champion).toBe(100);
       expect(leaguePoints(1, 1)).toBe(55);
+      expect(leaguePoints(1, 2)).toBe(48);
     } finally { applyEngine(CURRENT_ENGINE); }
   });
 });

@@ -29,11 +29,15 @@ export const TROPHY_POINTS = { champion: 5, finalist: 3, semifinalist: 2 };
 /** Puntos de la Supercopa (motor v2): solo el campeón suma; el finalista no. */
 export const SUPERCUP_POINTS = { champion: 3 };
 
-/** Campeón del nivel 1 en el motor v2: 54 (en el v1, 55). */
+/** Ajustes del nivel 1 en el motor v2: campeón 54 (en el v1, 55) y subcampeón 47 (en el v1, 48). */
 export const LEAGUE_CHAMPION_POINTS_V2 = 54;
+export const LEAGUE_RUNNER_UP_POINTS_V2 = 47;
 
 export function leaguePoints(tier: number, position: number): number {
-  if (RULES.supercup && tier === 1 && position === 1) return LEAGUE_CHAMPION_POINTS_V2;
+  if (RULES.supercup && tier === 1) {
+    if (position === 1) return LEAGUE_CHAMPION_POINTS_V2;
+    if (position === 2) return LEAGUE_RUNNER_UP_POINTS_V2;
+  }
   return LEAGUE_POINTS[tier - 1]?.[position - 1] ?? 0;
 }
 
