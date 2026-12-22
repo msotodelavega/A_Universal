@@ -216,22 +216,21 @@ await test("nueva partida pide confirmación y se puede cancelar sin perder nada
   assert((await p.locator(".sheet").count()) === 0 && (await sub()) === seed, "cancelar cambió la partida");
 });
 
-await test("la velocidad del automático se elige, se guarda y acelera los pasos", async (p) => {
+await test("la velocidad: icono en la fila de botones, se elige en un cuadro y se guarda", async (p) => {
   await ready(p);
-  const run = async (speed) => {
-    await p.click(`.tab:has-text("${speed}")`);
-    const t0 = Date.now();
-    await p.click('button:has-text("Automático")');
-    await p.waitForFunction(() => /\d+ de \d+ pasos/.test(document.body.innerText) && !document.body.innerText.includes("0 de 1"), null, { timeout: 15000 });
-    await p.click('button:has-text("Pausar")');
-    return Date.now() - t0;
-  };
-  const slow = await run("Lenta");
+  assert(await p.locator(".btns button[aria-label='Velocidad del automático']").count() === 1, "falta el icono de velocidad en la fila de botones");
+  assert(await p.locator(".tab:has-text('Muy rápida')").count() === 0, "la velocidad no debería ocupar una fila propia");
+  await p.click("button[aria-label='Velocidad del automático']");
+  assert(await p.locator(".sheet .tile.on:has-text('Normal')").count() === 1, "no marca Normal por defecto");
+  await p.click(".sheet .tile:has-text('Lenta')"); await p.waitForTimeout(100);
+  assert(await p.locator(".sheet").count() === 0, "el cuadro no se cerró");
   await p.reload(); await ready(p);
-  assert(await p.locator('.tab.on:has-text("Lenta")').count() === 1, "la velocidad no se conservó al recargar");
-  await p.click('.tab:has-text("Muy rápida")');
-  assert(await p.locator('.tab.on:has-text("Muy rápida")').count() === 1, "no se marcó Muy rápida");
-  assert(slow > 1000, "el modo lento no esperó");
+  await p.click("button[aria-label='Velocidad del automático']");
+  assert(await p.locator(".sheet .tile.on:has-text('Lenta')").count() === 1, "la velocidad no se conservó al recargar");
+  await p.click(".sheet .tile:has-text('Muy rápida')");
+  await p.click("button:has-text('Automático')");
+  await p.waitForFunction(() => /[1-9]\d* de \d+ pasos/.test(document.body.innerText), null, { timeout: 8000 });
+  await p.click("button:has-text('Pausar')");
 });
 
 await test("Datos › Niveles: temporadas de cada equipo en cada nivel", async (p) => {

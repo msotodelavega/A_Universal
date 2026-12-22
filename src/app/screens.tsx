@@ -26,6 +26,7 @@ export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
   const last = game.done > 0 ? v.steps[game.done - 1] : undefined;
   const lastItems = [...v.stepOf.entries()].filter(([, s]) => s === game.done - 1).map(([m]) => m).slice(0, 8);
   const table = (t: number) => (v.hasLeague ? leagueTable(game, v, t) : []);
+  const [speedMenu, setSpeedMenu] = useState(false);
   return (
     <section>
       <Title kicker={`Temporada ${game.seasonNumber}`}
@@ -42,11 +43,18 @@ export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
           <button className={`btn ${game.auto ? "" : "ghost"}`} onClick={() => game.setAuto(!game.auto)}>{game.auto ? "⏸ Pausar" : "▶ Automático"}</button>
           <button className="btn ghost" title="Terminar la temporada" onClick={() => game.finishSeason()}>Terminar</button>
         </>)}
+        <button className="btn ghost icon" title="Velocidad del automático" aria-label="Velocidad del automático" aria-haspopup="dialog" onClick={() => setSpeedMenu(true)}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 13V8M9 2h6" /></svg>
+        </button>
       </div>
-      <div className="tabs" role="group" aria-label="Velocidad del modo automático">
-        <span className="mute" style={{ alignSelf: "center", marginRight: 6, fontSize: 13 }}>Velocidad</span>
-        {SPEEDS.map(([k, l]) => <button key={k} className={`tab ${game.speed === k ? "on" : ""}`} aria-pressed={game.speed === k} onClick={() => game.setSpeed(k)}>{l}</button>)}
-      </div>
+      {speedMenu && (
+        <div className="modal" role="dialog" aria-modal="true" aria-label="Velocidad del automático" onClick={() => setSpeedMenu(false)}>
+          <div className="sheet" onClick={(e) => e.stopPropagation()}>
+            <h2>Velocidad del automático</h2>
+            <div className="grid">{SPEEDS.map(([k, l]) => <button key={k} className={`tile ${game.speed === k ? "on" : ""}`} aria-pressed={game.speed === k} onClick={() => { game.setSpeed(k); setSpeedMenu(false); }}>{l}</button>)}</div>
+          </div>
+        </div>
+      )}
       {!v.hasLeague && <p className="help">La temporada 1 es la fundacional: solo se juegan los Shields y el 4 Seasons Trophy. Con sus resultados se arma la pirámide de la Universal League, que empieza en la temporada 2.</p>}
 
       {game.finished && (<>
