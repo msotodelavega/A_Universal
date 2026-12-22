@@ -10,7 +10,7 @@ import { HOUSES, houseName, championCards, HOUSE_COLOR, isTie, TEAM_BY_ID, allSt
 import { CURRENT_ENGINE, ENGINE_LABELS } from "../engine/versions";
 import { newsOf, type NewsItem } from "./news";
 import { getTheme, setTheme, type Theme } from "./theme";
-import type { CardKind, Game, SeasonView, Step } from "./game";
+import { SPEEDS, type CardKind, type Game, type SeasonView, type Step } from "./game";
 
 const SKILL_NAME = { por: "Portería", mar: "Marcación", pre: "Presión", cre: "Creación", def: "Definición" } as const;
 const pct = (x: number) => `${Math.round(x)}%`;
@@ -41,6 +41,10 @@ export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
           <button className={`btn ${game.auto ? "" : "ghost"}`} onClick={() => game.setAuto(!game.auto)}>{game.auto ? "⏸ Pausar" : "▶ Automático"}</button>
           <button className="btn ghost" title="Terminar la temporada" onClick={() => game.finishSeason()}>Terminar</button>
         </>)}
+      </div>
+      <div className="tabs" role="group" aria-label="Velocidad del modo automático">
+        <span className="mute" style={{ alignSelf: "center", marginRight: 6, fontSize: 13 }}>Velocidad</span>
+        {SPEEDS.map(([k, l]) => <button key={k} className={`tab ${game.speed === k ? "on" : ""}`} aria-pressed={game.speed === k} onClick={() => game.setSpeed(k)}>{l}</button>)}
       </div>
       {!v.hasLeague && <p className="help">La temporada 1 es la fundacional: solo se juegan los Shields y el 4 Seasons Trophy. Con sus resultados se arma la pirámide de la Universal League, que empieza en la temporada 2.</p>}
 

@@ -77,6 +77,15 @@ export function buildView(snap: UniverseSnapshot): SeasonView {
   return { snap, steps, stepOf, hasLeague };
 }
 
+export type Speed = "slow" | "normal" | "fast" | "turbo";
+export const SPEEDS: Array<[Speed, string]> = [["slow", "Lenta"], ["normal", "Normal"], ["fast", "Rápida"], ["turbo", "Muy rápida"]];
+const SPEED_FACTOR: Record<Speed, number> = { slow: 1.7, normal: 1, fast: 0.5, turbo: 0.2 };
+const SPEED_KEY = "universal-speed";
+function loadSpeed(): Speed {
+  try { const v = localStorage.getItem(SPEED_KEY); if (v === "slow" || v === "fast" || v === "turbo") return v; } catch { /* sin almacenamiento */ }
+  return "normal";
+}
+
 /** Estado de la partida. Todo sale de la semilla, así que guardar la semilla y el avance basta. */
 export class Game {
   seasons: SeasonView[] = [];
@@ -150,8 +159,19 @@ export class Game {
   doneIn(view: SeasonView): number { return view === this.current ? this.done : view.steps.length; }
   finishedIn(view: SeasonView): boolean { return this.doneIn(view) >= view.steps.length; }
 
-  /** Espera antes del siguiente paso: más larga en las rondas decisivas y al cerrar cada competición. */
-  private dwell(): number {
+  /** Velocidad del modo Automático (se guarda aparte de la partida). */
+  speed: Speed = loadSpeed();
+  setSpeed(s: Speed): void {
+    this.speed = s;
+    try { localStorage.setItem(SPEED_KEY, s); } catch { /* sin almacenamiento */ }
+    this.notify();
+  }
+
+  /** Espera antes del siguiente paso, según la velocidad elegida. */
+  private dwell(): number { return Math.round(this.baseDwell() * SPEED_FACTOR[this.speed]); }
+
+  /** Espera base: más larga en las rondas decisivas y al cerrar cada competición. */
+  private baseDwell(): number {
     const steps = this.current.steps;
     const cur = steps[this.done - 1];
     const next = steps[this.done];

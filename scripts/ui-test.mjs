@@ -214,6 +214,24 @@ await test("nueva partida pide confirmación y se puede cancelar sin perder nada
   assert((await p.locator(".sheet").count()) === 0 && (await sub()) === seed, "cancelar cambió la partida");
 });
 
+await test("la velocidad del automático se elige, se guarda y acelera los pasos", async (p) => {
+  await ready(p);
+  const run = async (speed) => {
+    await p.click(`.tab:has-text("${speed}")`);
+    const t0 = Date.now();
+    await p.click('button:has-text("Automático")');
+    await p.waitForFunction(() => /\d+ de \d+ pasos/.test(document.body.innerText) && !document.body.innerText.includes("0 de 1"), null, { timeout: 15000 });
+    await p.click('button:has-text("Pausar")');
+    return Date.now() - t0;
+  };
+  const slow = await run("Lenta");
+  await p.reload(); await ready(p);
+  assert(await p.locator('.tab.on:has-text("Lenta")').count() === 1, "la velocidad no se conservó al recargar");
+  await p.click('.tab:has-text("Muy rápida")');
+  assert(await p.locator('.tab.on:has-text("Muy rápida")').count() === 1, "no se marcó Muy rápida");
+  assert(slow > 1000, "el modo lento no esperó");
+});
+
 await test("modo oscuro y claro: botones en Ajustes, se guardan y mandan sobre el teléfono", async (p) => {
   await p.emulateMedia({ colorScheme: "light" });
   await ready(p);
