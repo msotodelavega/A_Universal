@@ -3,6 +3,7 @@ import { useStored } from "./stored";
 import type { MatchRecord, TieRecord } from "../competitions/types";
 import { Cups, Data, Home, League, MatchScreen, Settings, Teams } from "./screens";
 import { game as g, useGame } from "./game";
+import { setReigning } from "./components";
 
 const TABS: Array<[string, string]> = [["inicio", "Inicio"], ["liga", "Liga"], ["copas", "Copas"], ["equipos", "Equipos"], ["datos", "Estadísticas"], ["ajustes", "Ajustes"]];
 
@@ -41,6 +42,7 @@ export function App(): ReactNode {
   if (!game.ready) {
     return (<div className="app"><h1>Universal</h1><div className="big">Cargando…</div>{game.busy && game.busy.total > 1 && <div className="sub">Temporada {game.busy.done} de {game.busy.total}</div>}</div>);
   }
+  setReigning(game);
   const p = { game, onOpen: openMatch, onTeam: openTeam, go: (t: string) => { setMatch(null); setTab(t); } };
   return (
     <div className="app">

@@ -2,6 +2,11 @@
 
 Cada cambio publicado lleva un número de versión (el más nuevo va primero). La app muestra la versión instalada en Ajustes › Aplicación. Al publicar un cambio se añade aquí su entrada: `## v<N> · AAAA-MM-DD · Título`, y debajo, opcionalmente, viñetas con el detalle.
 
+## v45 · 2026-12-22 · Corona dorada para el campeón anterior
+- Una corona pequeña junto al equipo (y a la inicial de la casa) marca al campeón de la temporada anterior en cada torneo: liga (nivel 1), Universal Cup, los 4 Shields, Trophy y Stellar Supercup.
+- Con varios títulos, la corona lleva el número. En la ficha del equipo aparece de qué torneos es campeón anterior, y hay leyenda junto a la de las casas.
+- Al mirar una temporada pasada, la corona muestra a los campeones de la temporada anterior a esa.
+
 ## v44 · 2026-12-22 · Noticias: mejor equipo de la temporada
 - La noticia nombra al primero del ranking de puntos de la temporada (con la ventaja sobre el segundo, o el empate si lo hay).
 - Aparece siempre entre los titulares de la tarjeta y en Estadísticas › Noticias › Marcas.

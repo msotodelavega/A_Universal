@@ -95,3 +95,4 @@ table.tight th{letter-spacing:0}
 table.tight td:nth-child(1){padding-left:0}
 table.tight td:nth-child(2),table.tight th:nth-child(2){padding-left:0}
 @media (max-width:400px){table.tight th,table.tight td{padding-left:3px;font-size:12.5px}table.tight th{font-size:10px}table.tight .team{gap:5px}table.tight .team .hm{display:none}}
+.crown{display:inline-flex;align-items:center;gap:1px;margin-left:3px;color:#d4a017;line-height:1;vertical-align:middle}.crown[data-n]::after{content:attr(data-n);font-size:10px;font-weight:700;margin-left:1px}

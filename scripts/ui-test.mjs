@@ -349,6 +349,18 @@ await test("Ajustes › Aplicación muestra la versión y las novedades", async 
   assert(await p.locator('[role="dialog"]').count() === 0, "Escape no cierra las novedades");
 });
 
+await test("la corona marca al campeón anterior y su ficha lo dice", async (p) => {
+  await ready(p); await simulate(p, 3); await nav(p, "Inicio");
+  await nav(p, "Equipos"); await p.waitForTimeout(150);
+  const n = await p.locator(".crown[title]").count();
+  assert(n >= 1 && n <= 12, `número de coronas inesperado en Equipos: ${n}`);
+  assert((await body(p)).includes("Campeón anterior"), "falta la leyenda de la corona");
+  const t = await p.locator(".crown[title]").first().getAttribute("title");
+  assert(t && t.startsWith("Campeón anterior:"), "la corona no dice de qué es campeón");
+  await p.locator("tr.click, .row.click").filter({ has: p.locator(".crown") }).first().click(); await p.waitForTimeout(200);
+  assert((await body(p)).includes("Campeón anterior de"), "la ficha del equipo no dice de qué torneos es campeón anterior");
+});
+
 await test("modo oscuro y claro: botones en Ajustes, se guardan y mandan sobre el teléfono", async (p) => {
   await p.emulateMedia({ colorScheme: "light" });
   await ready(p);

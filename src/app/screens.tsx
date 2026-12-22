@@ -6,7 +6,7 @@ import { TEAMS } from "../data/teams";
 import { UNIVERSE_TEAMS } from "../evolution/universe";
 import { powerAt } from "../evolution/inversion";
 import { APP_VERSION, CHANGES } from "./version";
-import { Badge, teamTint, HouseLegend, HouseMark, SeasonPicker, MatchRow, TeamName, Title, itemLabel, type Open, type OpenTeam } from "./components";
+import { Badge, defending, teamTint, HouseLegend, HouseMark, SeasonPicker, MatchRow, TeamName, Title, itemLabel, type Open, type OpenTeam } from "./components";
 import { HOUSES, houseName, championCards, HOUSE_COLOR, isTie, TEAM_BY_ID, allStats, marks, meetings, pairKey, groupTable, houseOf, houseTotals, leagueTable, standings, teamMatches, totalTitles, type TeamStats, type CompKey, type Record5 } from "./derive";
 import { CURRENT_ENGINE, ENGINE_LABELS } from "../engine/versions";
 import { newsOf, type NewsItem } from "./news";
@@ -851,6 +851,7 @@ function TeamStatsBlock({ s, rankPos }: { s: TeamStats; rankPos: number }): Reac
   const fin = s.finals.cup + s.finals.shield + s.finals.trophy + s.finals.supercup;
   const rows: Array<[string, string]> = [
     ["Ranking histórico", `${rankPos}.º`],
+    ...(defending(s.id).length ? [["Campeón anterior de", defending(s.id).join(", ")] as [string, string]] : []),
     ["Títulos de liga (nivel 1)", String(s.titles.league)],
     ["Títulos en niveles 2, 3 y 4", `${s.titles.tier2} · ${s.titles.tier3} · ${s.titles.tier4}`],
     ["Universal Cup", String(s.titles.cup)],

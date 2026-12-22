@@ -199,6 +199,8 @@ La diferencia entre puestos es mayor en los niveles altos: entre los primeros ha
 
 **Control de versiones (confirmado).** Cada cambio publicado lleva un número de versión (`vN`) y una entrada en `CHANGELOG.md` (la más nueva primero: `## vN · AAAA-MM-DD · Título`, con viñetas opcionales). El build lee ese archivo, incrusta el registro en la app y escribe `version.json` junto a la app publicada. En Ajustes › Aplicación se ve la versión instalada, el botón **Novedades** (últimas 20 versiones) y **Buscar actualización**, que compara la versión instalada con la publicada y avisa si hay que tocar «Actualizar la app». Regla de trabajo: todo cambio publicado añade primero su entrada en `CHANGELOG.md`.
 
+**Corona del campeón anterior (confirmado).** Una corona dorada pequeña junto al nombre del equipo (tras la inicial de la casa) marca a los campeones de la temporada anterior a la que se mira: liga (solo nivel 1), Universal Cup, los 4 Shields, 4 Seasons Trophy y Stellar Supercup. No cambia durante la temporada en curso; al mirar una temporada pasada con el selector, muestra a los campeones de la anterior a esa. Con varios títulos lleva el número; la ficha del equipo dice de qué torneos es campeón anterior y hay una leyenda junto a la de las casas.
+
 ## 10. Interfaz
 
 Archivo único `docs/universal.html` (se genera con `npm run build:app`). Estilo minimalista: fondo claro, texto casi negro, líneas finas. Todo el texto en español, salvo los nombres de competencias. El ancho es el de la pantalla en móvil, con tope de 960 px en pantallas grandes. Toda la partida sale de la semilla; se guarda solo la semilla y el avance.
