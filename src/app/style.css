@@ -80,3 +80,9 @@ table{table-layout:auto}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
 .sheet{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:6px 16px 14px;width:100%;max-width:420px}
 textarea{width:100%;box-sizing:border-box;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;margin:4px 0;resize:vertical}
+.sect{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:8px 0;font:inherit;font-size:15px;cursor:pointer;text-align:left}
+.sect b{flex:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}
+.tile{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px 8px;font:inherit;font-size:14px;cursor:pointer}
+.tile.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sheet{max-height:86vh;overflow:auto}
