@@ -7,7 +7,7 @@ import { UNIVERSE_TEAMS } from "../evolution/universe";
 import { powerAt } from "../evolution/inversion";
 import { APP_VERSION, CHANGES } from "./version";
 import { Badge, Crown, defending, teamTint, HouseLegend, HouseMark, SeasonPicker, MatchRow, TeamName, Title, itemLabel, type Open, type OpenTeam } from "./components";
-import { HOUSES, houseName, championCards, HOUSE_COLOR, isTie, TEAM_BY_ID, allStats, marks, meetings, pairKey, groupTable, houseOf, houseTotals, leagueTable, standings, teamMatches, totalTitles, type TeamStats, type CompKey, type Record5 } from "./derive";
+import { HOUSES, houseName, competitionName, championCards, HOUSE_COLOR, isTie, TEAM_BY_ID, allStats, marks, meetings, pairKey, groupTable, houseOf, houseTotals, leagueTable, standings, teamMatches, totalTitles, type TeamStats, type CompKey, type Record5 } from "./derive";
 import { CURRENT_ENGINE, ENGINE_LABELS } from "../engine/versions";
 import { newsOf, type NewsItem } from "./news";
 import { getTheme, setTheme, type Theme } from "./theme";
@@ -471,6 +471,56 @@ function NewsView({ game, onTeam }: { game: Game; onTeam: OpenTeam }): ReactNode
   </>);
 }
 
+/* ---------------- Campeones: la lista de campeones de cada torneo, del más reciente al más antiguo ---------------- */
+const CHAMP_COMPS: Array<[string, string]> = [["league", "Liga"], ["cup", "Copa"], ["trophy", "Trophy"], ["supercup", "Stellar"], ["shield:Spring", "Shield Pri"], ["shield:Summer", "Shield Ver"], ["shield:Autumn", "Shield Oto"], ["shield:Winter", "Shield Inv"]];
+
+function ChampionsList({ closed, onOpen, onTeam }: { closed: SeasonView[]; onOpen: Open; onTeam: OpenTeam }): ReactNode {
+  const [comp, setComp] = useState("league");
+  const rows: Array<{ season: number; team: string; detail: string; final: TieRecord | null }> = [];
+  for (const v of closed) {
+    const r = v.snap.result;
+    const tieText = (x: TieRecord): string => {
+      const rival = x.winner === x.a ? x.b : x.a;
+      const w = x.winner === x.a ? 0 : 1;
+      const score = `${x.aggregate[w]}–${x.aggregate[1 - w]}`;
+      const pen = x.decidedBy === "penalties" && x.shootout ? ` (${x.shootout[w]}-${x.shootout[1 - w]} pen.)` : "";
+      return `${score}${pen} ante ${rival}`;
+    };
+    if (comp === "league") {
+      const top = r.league?.tables[0]?.[0] as TableRow | undefined;
+      if (top) rows.push({ season: r.season, team: top.team, detail: `${top.pts} pts · ${top.g}G ${top.e}E ${top.p}P`, final: null });
+    } else if (comp === "cup") {
+      const f = r.cup?.ties.find((x) => x.stage === "Final");
+      if (r.cup && f) rows.push({ season: r.season, team: r.cup.champion, detail: tieText(f), final: f });
+    } else if (comp === "trophy") {
+      const f = r.trophy.ties.find((x) => x.stage === "Final");
+      if (f) rows.push({ season: r.season, team: r.trophy.champion, detail: tieText(f), final: f });
+    } else if (comp === "supercup") {
+      if (r.supercup) rows.push({ season: r.season, team: r.supercup.champion, detail: tieText(r.supercup.tie), final: r.supercup.tie });
+    } else {
+      const s = r.shields.find((x) => x.house === comp.slice(7));
+      if (s) rows.push({ season: r.season, team: s.champion, detail: tieText(s.final), final: s.final });
+    }
+  }
+  rows.reverse();
+  const count = new Map<string, number>();
+  for (const x of rows) count.set(x.team, (count.get(x.team) ?? 0) + 1);
+  const best = [...count.entries()].sort((a, b) => b[1] - a[1])[0];
+  return (<>
+    <div className="chips" style={{ flexWrap: "wrap" }}>{CHAMP_COMPS.map(([k, l]) => <button key={k} className={`chip ${comp === k ? "on" : ""}`} onClick={() => setComp(k)}>{l}</button>)}</div>
+    <h2>{competitionName(comp)}{comp === "league" ? " · nivel 1" : ""}</h2>
+    {rows.length === 0 ? <p className="help">{comp === "league" || comp === "cup" ? "Empieza en la temporada 2." : comp === "supercup" ? "La Stellar Supercup existe desde las reglas v2, a partir de la temporada 2." : "Aparece al terminar la primera temporada."}</p> : (<>
+      <p className="help">{rows.length} campeón{rows.length === 1 ? "" : "es"} · {count.size} distinto{count.size === 1 ? "" : "s"}{best && best[1] > 1 ? ` · más títulos: ${best[0]} (${best[1]})` : ""}</p>
+      {rows.map((x) => (
+        <div className="champ" key={x.season} onClick={() => (x.final ? onOpen(x.final) : onTeam(x.team))}>
+          <span className="mute num">T{x.season}</span>
+          <TeamName id={x.team} />
+          <span className="mute detail">{x.detail}</span>
+        </div>))}
+    </>)}
+  </>);
+}
+
 function FinalsView({ closed, onOpen }: { closed: SeasonView[]; onOpen: Open }): ReactNode {
   const [f, setF] = useState<"all" | "trophy" | "cup" | "shield" | "supercup">("all");
   if (closed.length === 0) return <p className="help">Aparece al terminar la primera temporada.</p>;
@@ -582,12 +632,12 @@ export function Data({ game, onOpen, onTeam }: P): ReactNode {
   const tierNow = (id: string): number => game.current.snap.result.tiers.findIndex((t) => t.includes(id)) + 1;
   const list = [...stats.values()].filter((s) => !house || houseOf(s.id) === house);
   // Orden elegido por el usuario.
-  const TABS: Array<[string, string]> = [["ranking", "Ranking"], ["titles", "Títulos"], ["houses", "Casas"], ["levels", "Niveles"], ["finals", "Finales"], ["record", "Récord"], ["season", "Temporada"], ["news", "Noticias"], ["history", "Historia"], ["marks", "Marcas"], ["h2h", "Cara a cara"]];
+  const TABS: Array<[string, string]> = [["ranking", "Ranking"], ["titles", "Títulos"], ["champions", "Campeones"], ["houses", "Casas"], ["levels", "Niveles"], ["finals", "Finales"], ["record", "Récord"], ["season", "Temporada"], ["news", "Noticias"], ["history", "Historia"], ["marks", "Marcas"], ["h2h", "Cara a cara"]];
   const title = TABS.find(([k]) => k === tab)?.[1] ?? "";
-  const needsHouse = tab !== "houses" && tab !== "history" && tab !== "finals" && tab !== "news" && tab !== "h2h" && tab !== "marks";
+  const needsHouse = tab !== "houses" && tab !== "history" && tab !== "finals" && tab !== "news" && tab !== "h2h" && tab !== "marks" && tab !== "champions";
   return (
     <section>
-      <Title kicker="Estadísticas" title={tab === "ranking" ? "Ranking histórico" : tab === "levels" ? "Temporadas por nivel" : tab === "season" ? "Puntos de la temporada" : tab === "h2h" ? "Enfrentamientos directos" : tab === "marks" ? "Marcas del universo" : tab === "finals" ? "Historia de finales" : tab === "news" ? "Noticias del universo" : title} sub={`${closed.length} temporada${closed.length === 1 ? "" : "s"} terminada${closed.length === 1 ? "" : "s"}`} />
+      <Title kicker="Estadísticas" title={tab === "ranking" ? "Ranking histórico" : tab === "levels" ? "Temporadas por nivel" : tab === "season" ? "Puntos de la temporada" : tab === "h2h" ? "Enfrentamientos directos" : tab === "marks" ? "Marcas del universo" : tab === "finals" ? "Historia de finales" : tab === "champions" ? "Campeones de cada torneo" : tab === "news" ? "Noticias del universo" : title} sub={`${closed.length} temporada${closed.length === 1 ? "" : "s"} terminada${closed.length === 1 ? "" : "s"}`} />
       <div className="tabs">{TABS.map(([k, l]) => <button key={k} className={`tab ${tab === k ? "on" : ""}`} onClick={() => setTab(k)}>{l}</button>)}</div>
       {needsHouse && <HouseFilter value={house} onChange={setHouse} {...(tab === "titles" || tab === "record" ? { noShield, setNoShield } : {})} />}
 
@@ -687,6 +737,7 @@ export function Data({ game, onOpen, onTeam }: P): ReactNode {
         </div>)))}
 
       {tab === "news" && <NewsView game={game} onTeam={onTeam} />}
+      {tab === "champions" && <ChampionsList closed={closed} onOpen={onOpen} onTeam={onTeam} />}
       {tab === "finals" && <FinalsView closed={closed} onOpen={onOpen} />}
       {tab === "marks" && <MarksView game={game} onOpen={onOpen} onTeam={onTeam} noShield={noShield} setNoShield={setNoShield} />}
       {tab === "h2h" && <HeadToHead game={game} duel={duel} setDuel={setDuel} onOpen={onOpen} noShield={noShield} setNoShield={setNoShield} />}

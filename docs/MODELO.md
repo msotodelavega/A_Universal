@@ -203,6 +203,8 @@ La diferencia entre puestos es mayor en los niveles altos: entre los primeros ha
 
 **Cara a cara (confirmado).** La cabecera muestra las victorias de cada uno y los empates («3 – 1 – 8»), no los goles. Debajo van los partidos jugados, los goles de cada uno, los goles por partido y los cruces eliminatorios ganados. Cada partido es una fila propia en la lista: un cruce a dos partidos (como la final de un Shield) aparece como dos filas, cada una con su marcador, y el resultado de los penales va en el último. «Partidos jugados» cuadra siempre con el número de filas. Debajo, la sección **Comparación** (también en la ficha del equipo y aunque nunca se hayan enfrentado), con tres columnas —equipo 1, estadística, equipo 2— y el mejor valor de cada fila en negrita. Filas: Posición (ranking histórico actual, mejor ranking, nivel de liga hoy, mejor puesto en liga); Títulos (total, liga nivel 1, Universal Cup, Shield, 4 Seasons Trophy, Stellar Supercup y finales perdidas); Temporadas por nivel (niveles 1 a 4, ascensos y descensos). Es mejor lo más alto en títulos y temporadas en nivel 1, y lo más bajo en puestos y nivel; las demás filas no se marcan. Pendientes ofrecidos y no aprobados: rendimiento (media de puntos, mejor temporada, % de victorias, goles), rachas, último duelo y penales.
 
+**Campeones por torneo (confirmado).** Estadísticas › Campeones (tercera pestaña, tras Títulos) lista los campeones de toda la historia de un torneo, del más reciente al más antiguo. Selector: Liga (nivel 1), Copa, Trophy, Stellar y los 4 Shields. Cada fila: temporada, equipo con su escudo y la final (marcador, penales si los hubo, y rival) o, en la liga, los puntos y el G-E-P del campeón; al tocarla se abre la final o el equipo. Arriba: número de campeones, cuántos distintos y quién tiene más títulos. No lleva coronas (es de Estadísticas). Pendiente ofrecido: campeones de los niveles 2 a 4 de la liga.
+
 ## 10. Interfaz
 
 Archivo único `docs/universal.html` (se genera con `npm run build:app`). Estilo minimalista: fondo claro, texto casi negro, líneas finas. Todo el texto en español, salvo los nombres de competencias. El ancho es el de la pantalla en móvil, con tope de 960 px en pantallas grandes. Toda la partida sale de la semilla; se guarda solo la semilla y el avance.
@@ -232,7 +234,7 @@ Menú inferior: **Inicio, Liga, Copas, Equipos, Estadísticas y Ajustes**. Al ab
 
 - **Niveles (Estadísticas › Niveles, confirmado).** Para cada equipo, cuántas temporadas de liga ha jugado en el nivel 1, 2, 3 y 4, más el nivel de la temporada actual (HOY). Arriba muestra quién tiene más temporadas en cada nivel (con empates). Las columnas se ordenan al tocarlas y respeta el filtro de casa. La temporada 1 no cuenta porque no tiene liga.
 
-- **Pestañas de Datos (confirmado).** Se mantienen en una fila deslizable, en el orden elegido por el usuario: Ranking, Títulos, Casas, Niveles, Finales, Récord, Temporada, Noticias, Historia, Marcas y Cara a cara. La app recuerda la pestaña principal y la sección de Datos durante la sesión, así que una recarga (por ejemplo al actualizar) no devuelve al inicio.
+- **Pestañas de Datos (confirmado).** Se mantienen en una fila deslizable, en el orden elegido por el usuario: Ranking, Títulos, Campeones, Casas, Niveles, Finales, Récord, Temporada, Noticias, Historia, Marcas y Cara a cara. La app recuerda la pestaña principal y la sección de Datos durante la sesión, así que una recarga (por ejemplo al actualizar) no devuelve al inicio.
 
 ### 10.4 Versiones del motor y pruebas
 

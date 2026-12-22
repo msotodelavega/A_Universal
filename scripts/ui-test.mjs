@@ -96,7 +96,7 @@ await test("simular temporadas muestra el progreso y habilita el selector de tem
 
 await test("todas las pestañas de Datos abren sin errores", async (p) => {
   await ready(p); await simulate(p, 3); await nav(p, "Estadísticas");
-  for (const tab of ["Ranking", "Títulos", "Récord", "Niveles", "Casas", "Historia", "Finales", "Noticias", "Temporada", "Marcas", "Cara a cara"]) {
+  for (const tab of ["Ranking", "Títulos", "Campeones", "Récord", "Niveles", "Casas", "Historia", "Finales", "Noticias", "Temporada", "Marcas", "Cara a cara"]) {
     await dataTab(p, tab); await p.waitForTimeout(120);
     assert((await body(p)).length > 200, `la pestaña ${tab} salió vacía`);
   }
@@ -253,8 +253,8 @@ await test("Datos › Niveles: temporadas de cada equipo en cada nivel", async (
 await test("Datos: las pestañas siguen en la fila y en el orden elegido", async (p) => {
   await ready(p); await simulate(p, 2); await nav(p, "Estadísticas");
   const names = await p.$$eval(".tabs:first-of-type .tab, .tabs .tab", (els) => els.map((e) => e.textContent));
-  const want = ["Ranking", "Títulos", "Casas", "Niveles", "Finales", "Récord", "Temporada", "Noticias", "Historia", "Marcas", "Cara a cara"];
-  assert(JSON.stringify(names.slice(0, 11)) === JSON.stringify(want), `orden inesperado: ${names.join(", ")}`);
+  const want = ["Ranking", "Títulos", "Campeones", "Casas", "Niveles", "Finales", "Récord", "Temporada", "Noticias", "Historia", "Marcas", "Cara a cara"];
+  assert(JSON.stringify(names.slice(0, 12)) === JSON.stringify(want), `orden inesperado: ${names.join(", ")}`);
 });
 
 await test("el detalle de un partido de una temporada vieja coincide con su marcador (reglas v1 en la partida)", async (p) => {
@@ -422,6 +422,20 @@ await test("Cara a cara › Comparación: filas aprobadas y el ranking coincide 
   const order = await p.locator("table tbody tr td:nth-child(2)").allInnerTexts();
   const posOf = (n) => order.findIndex((x) => x.startsWith(n)) + 1;
   assert(ra === `${posOf(names[0])}.º` && rb === `${posOf(names[1])}.º`, `el ranking de la comparación (${ra}, ${rb}) no coincide con la pestaña Ranking (${posOf(names[0])}, ${posOf(names[1])})`);
+});
+
+await test("Estadísticas › Campeones: lista por torneo, del más reciente al más antiguo", async (p) => {
+  await ready(p); await simulate(p, 4); await nav(p, "Estadísticas"); await dataTab(p, "Campeones"); await p.waitForTimeout(200);
+  for (const [chip, n] of [["Liga", 3], ["Copa", 3], ["Trophy", 4], ["Stellar", 3], ["Shield Pri", 4], ["Shield Inv", 4]]) {
+    await p.locator(".chip", { hasText: new RegExp(`^${chip}$`) }).click(); await p.waitForTimeout(120);
+    const rows = await p.locator(".champ").allInnerTexts();
+    assert(rows.length === n, `${chip}: se esperaban ${n} campeones y hay ${rows.length}`);
+    const seasons = rows.map((r) => Number(r.match(/^T(\d+)/)[1]));
+    assert(seasons.every((s, i) => i === 0 || s < seasons[i - 1]), `${chip}: las temporadas no van de la más reciente a la más antigua (${seasons.join(",")})`);
+  }
+  await p.locator(".chip", { hasText: /^Copa$/ }).click(); await p.waitForTimeout(120);
+  await p.locator(".champ").first().click(); await p.waitForTimeout(250);
+  assert((await body(p)).includes("Final"), "al tocar un campeón de copa no se abre la final");
 });
 
 await test("modo oscuro y claro: botones en Ajustes, se guardan y mandan sobre el teléfono", async (p) => {

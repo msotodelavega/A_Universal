@@ -2,6 +2,11 @@
 
 Cada cambio publicado lleva un número de versión (el más nuevo va primero). La app muestra la versión instalada en Ajustes › Aplicación. Al publicar un cambio se añade aquí su entrada: `## v<N> · AAAA-MM-DD · Título`, y debajo, opcionalmente, viñetas con el detalle.
 
+## v52 · 2026-12-22 · Estadísticas › Campeones: lista de campeones de cada torneo
+- Nueva pestaña con un selector de torneo (Liga nivel 1, Copa, Trophy, Stellar y los 4 Shields) y la lista de campeones de toda la historia, del más reciente al más antiguo.
+- Cada fila: temporada, equipo con su escudo y la final (marcador y rival) o, en la liga, los puntos del campeón. Al tocarla se abre la final o el equipo.
+- Arriba: cuántos campeones hay, cuántos distintos y quién tiene más títulos.
+
 ## v51 · 2026-12-22 · Cara a cara: comparación de los dos equipos
 - Sección «Comparación» con tres columnas (equipo 1, estadística, equipo 2) y el mejor valor en negrita.
 - Posición: ranking histórico actual, mejor ranking, nivel de liga hoy y mejor puesto en liga.
