@@ -95,7 +95,7 @@ describe("temporada", () => {
       expect(p.total).toBeGreaterThanOrEqual(0);
     }
     const champs = s2.league!.tables.map((t) => t[0]!.team);
-    champs.forEach((id, t) => expect(s2.points[id]!.league).toBe([53, 31, 17, 7][t]));
+    champs.forEach((id, t) => expect(s2.points[id]!.league).toBe([54, 31, 17, 7][t]));
   });
   it("la pirámide siguiente sigue teniendo 32 equipos distintos", () => {
     expect(s2.nextTiers.map((t) => t.length)).toEqual([8, 8, 8, 8]);
@@ -154,8 +154,8 @@ describe("temporada", () => {
 
   it("con el motor v2 una temporada perfecta sigue sumando 100 puntos", () => {
     const perfect = leaguePoints(1, 1) + CUP_CHAMPION_POINTS_V2 + SHIELD_POINTS.champion + TROPHY_POINTS.champion + SUPERCUP_POINTS.champion;
-    expect(leaguePoints(1, 1)).toBe(53);
-    expect(CUP_CHAMPION_POINTS_V2).toBe(29);
+    expect(leaguePoints(1, 1)).toBe(54);
+    expect(CUP_CHAMPION_POINTS_V2).toBe(28);
     expect(perfect).toBe(100);
     // Ningún equipo sin título de copa llega al valor del campeón por la copa sola.
     expect(CUP_POINTS.Final).toBeLessThan(CUP_CHAMPION_POINTS_V2);

@@ -9,16 +9,16 @@ export const LEAGUE_POINTS: readonly (readonly number[])[] = [
   [7, 6, 5, 4, 3, 2, 1, 0],
 ];
 
-/** Puntos de la Universal Cup según la ronda en que cae el equipo. El campeón suma 30 (29 en el motor v2). */
+/** Puntos de la Universal Cup según la ronda en que cae el equipo. El campeón suma 30 (28 en el motor v2). */
 export const CUP_POINTS: Record<CupRound, number> = { R32: 0, R16: 4, QF: 10, SF: 16, Final: 22 };
 /** Campeón de la copa en el motor v1. */
 export const CUP_CHAMPION_POINTS = 30;
 /**
- * Campeón de la copa en el motor v2: 29. La Supercopa da 3 puntos al campeón y se compensan quitando
- * 3 puntos entre la liga y la copa, en proporción a su peso (2 a la liga, 1 a la copa): una temporada
- * perfecta (liga 53 + copa 29 + Shield 10 + Trophy 5 + Supercopa 3) sigue sumando 100.
+ * Campeón de la copa en el motor v2: 28. La Supercopa da 3 puntos al campeón y se compensan quitando
+ * 3 puntos entre la liga y la copa (1 a la liga, 2 a la copa): una temporada
+ * perfecta (liga 54 + copa 28 + Shield 10 + Trophy 5 + Supercopa 3) sigue sumando 100.
  */
-export const CUP_CHAMPION_POINTS_V2 = 29;
+export const CUP_CHAMPION_POINTS_V2 = 28;
 
 /** Puntos del Shield: campeón, finalista y puesto 2, 3 y 4 de grupo. */
 export const SHIELD_POINTS = { champion: 10, finalist: 7, groupSecond: 4, groupThird: 2, groupFourth: 0 };
@@ -29,8 +29,8 @@ export const TROPHY_POINTS = { champion: 5, finalist: 3, semifinalist: 2 };
 /** Puntos de la Supercopa (motor v2): solo el campeón suma; el finalista no. */
 export const SUPERCUP_POINTS = { champion: 3 };
 
-/** Campeón del nivel 1 en el motor v2: 53 (en el v1, 55). */
-export const LEAGUE_CHAMPION_POINTS_V2 = 53;
+/** Campeón del nivel 1 en el motor v2: 54 (en el v1, 55). */
+export const LEAGUE_CHAMPION_POINTS_V2 = 54;
 
 export function leaguePoints(tier: number, position: number): number {
   if (RULES.supercup && tier === 1 && position === 1) return LEAGUE_CHAMPION_POINTS_V2;
