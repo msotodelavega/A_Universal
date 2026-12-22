@@ -5,6 +5,7 @@ import type { MatchRecord, TableRow, TieRecord } from "../competitions/types";
 import { TEAMS } from "../data/teams";
 import { UNIVERSE_TEAMS } from "../evolution/universe";
 import { powerAt } from "../evolution/inversion";
+import { APP_VERSION, CHANGES } from "./version";
 import { Badge, teamTint, HouseLegend, HouseMark, SeasonPicker, MatchRow, TeamName, Title, itemLabel, type Open, type OpenTeam } from "./components";
 import { HOUSES, houseName, championCards, HOUSE_COLOR, isTie, TEAM_BY_ID, allStats, marks, meetings, pairKey, groupTable, houseOf, houseTotals, leagueTable, standings, teamMatches, totalTitles, type TeamStats, type CompKey, type Record5 } from "./derive";
 import { CURRENT_ENGINE, ENGINE_LABELS } from "../engine/versions";
@@ -647,7 +648,20 @@ export function Data({ game, onOpen, onTeam }: P): ReactNode {
 }
 
 /* ---------------- Ajustes ---------------- */
+/** Pregunta al servidor cuál es la última versión publicada y la compara con la instalada. */
+async function checkUpdate(): Promise<string> {
+  try {
+    const r = await fetch(`version.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!r.ok) return "No se pudo consultar la versión publicada.";
+    const latest = (await r.json() as { version: number }).version;
+    if (latest > APP_VERSION) return `Hay una versión nueva (v${latest}). Toca «Actualizar la app» para instalarla.`;
+    return `Ya tienes la última versión (v${APP_VERSION}).`;
+  } catch { return "No se pudo consultar: ¿hay conexión?"; }
+}
+
 export function Settings({ game }: { game: Game }): ReactNode {
+  const [news, setNews] = useState(false);
+  const [upd, setUpd] = useState("");
   const [seed, setSeed] = useState("");
   const [eng, setEng] = useState<number>(CURRENT_ENGINE);
   const [askNew, setAskNew] = useState(false);
@@ -656,11 +670,11 @@ export function Settings({ game }: { game: Game }): ReactNode {
   const [sure, setSure] = useState(false);
   // Escape cierra los cuadros.
   useEffect(() => {
-    if (!askNew && !xfer) return;
-    const f = (e: KeyboardEvent): void => { if (e.key === "Escape") { setAskNew(false); setXfer(null); } };
+    if (!askNew && !xfer && !news) return;
+    const f = (e: KeyboardEvent): void => { if (e.key === "Escape") { setAskNew(false); setXfer(null); setNews(false); } };
     window.addEventListener("keydown", f);
     return () => window.removeEventListener("keydown", f);
-  }, [askNew, xfer]);
+  }, [askNew, xfer, news]);
   const [nextRules, setNextRules] = useState<number>(CURRENT_ENGINE);
   const [theme, setThemeState] = useState<Theme>(getTheme());
   const [msg, setMsg] = useState("");
@@ -712,6 +726,27 @@ export function Settings({ game }: { game: Game }): ReactNode {
       </div>
       <p className="help">Automático sigue el modo claro u oscuro del teléfono.</p>
       <h2>Aplicación</h2>
+      <p className="help"><b>Versión {APP_VERSION}</b>{CHANGES[0] ? ` · ${CHANGES[0].date}` : ""}</p>
+      <div className="btns">
+        <button className="btn ghost" onClick={() => setNews(true)}>Novedades</button>
+        {location.protocol.startsWith("http") && <button className="btn ghost" onClick={() => { setUpd("Buscando…"); void checkUpdate().then(setUpd); }}>Buscar actualización</button>}
+      </div>
+      {upd && <p className="help" role="status">{upd}</p>}
+      {news && (
+        <div className="modal" role="dialog" aria-modal="true" aria-label="Novedades" onClick={() => setNews(false)}>
+          <div className="sheet" onClick={(e) => e.stopPropagation()}>
+            <h2>Novedades</h2>
+            <div style={{ maxHeight: "60vh", overflowY: "auto" }}>
+              {CHANGES.slice(0, 20).map((c) => (<div key={c.n} style={{ marginBottom: 10 }}>
+                <div><b>v{c.n}</b> <span className="mute" style={{ fontSize: 12 }}>{c.date}</span></div>
+                <div style={{ fontSize: 14 }}>{c.title}</div>
+                {c.items.map((it, i) => <div key={i} className="mute" style={{ fontSize: 12.5 }}>· {it}</div>)}
+              </div>))}
+            </div>
+            <div className="btns"><button className="btn" onClick={() => setNews(false)}>Cerrar</button></div>
+          </div>
+        </div>
+      )}
       <p className="help">Si ves una versión vieja de la app, esto borra la copia guardada y descarga la última. Tu partida no se toca.</p>
       <div className="btns"><button className="btn ghost" onClick={() => {
         void (async () => {

@@ -8,9 +8,18 @@ const common = { bundle: true, minify: true, write: false, format: "iife", targe
 const worker = await build({ ...common, entryPoints: ["src/app/sim.worker.ts"] });
 const workerJs = worker.outputFiles[0].text;
 
+// Registro de versiones: se lee de CHANGELOG.md (la entrada más nueva va primero).
+const changes = [];
+for (const line of readFileSync("CHANGELOG.md", "utf8").split("\n")) {
+  const h = /^## v(\d+) · (\d{4}-\d{2}-\d{2}) · (.+)$/.exec(line);
+  if (h) changes.push({ n: Number(h[1]), date: h[2], title: h[3], items: [] });
+  else if (line.startsWith("- ") && changes.length) changes[changes.length - 1].items.push(line.slice(2));
+}
+if (!changes.length) throw new Error("CHANGELOG.md sin entradas de versión");
+
 // 2) La app principal.
 const out = await build({ ...common, entryPoints: ["src/app/main.tsx"],
-  define: { ...common.define, __WORKER_SRC__: JSON.stringify(workerJs) } });
+  define: { ...common.define, __WORKER_SRC__: JSON.stringify(workerJs), __CHANGELOG__: JSON.stringify(changes) } });
 const js = out.outputFiles[0].text.replace(/<\/script/g, "<\\/script");
 const css = readFileSync("src/app/style.css", "utf8");
 
@@ -38,6 +47,7 @@ writeFileSync("dist/app/manifest.webmanifest", JSON.stringify({
     { src: "icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
   ],
 }, null, 2));
+writeFileSync("dist/app/version.json", JSON.stringify({ version: changes[0].n, date: changes[0].date }));
 const version = Date.now().toString(36);
 writeFileSync("dist/app/sw.js", `// Service worker: caché primero, para uso sin conexión.
 const CACHE = "universal-${version}";

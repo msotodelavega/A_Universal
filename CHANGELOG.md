@@ -1,0 +1,93 @@
+# Registro de versiones
+
+Cada cambio publicado lleva un número de versión (el más nuevo va primero). La app muestra la versión instalada en Ajustes › Aplicación. Al publicar un cambio se añade aquí su entrada: `## v<N> · AAAA-MM-DD · Título`, y debajo, opcionalmente, viñetas con el detalle.
+
+## v43 · 2026-12-22 · Control de versiones: número de versión y novedades dentro de la app
+- Ajustes › Aplicación muestra la versión instalada y la lista de novedades.
+- Botón «Buscar actualización» para saber si hay una versión más nueva publicada.
+
+## v42 · 2026-12-22 · Las filas de pestañas se desplazan solas al elegir una y dejan ver la vecina
+
+## v41 · 2026-12-22 · Estadísticas › Títulos: la columna FIN. ya no se sale de la pantalla
+
+## v40 · 2026-12-22 · El menú Datos pasa a llamarse Estadísticas
+
+## v39 · 2026-12-22 · Datos: pestañas en el orden elegido por el usuario
+
+## v38 · 2026-12-22 · Tarjetas de campeones: corrige el choque de nombre de clase que desordenaba el formato; solo se aplica el color
+
+## v37 · 2026-12-22 · Tarjetas de campeones: se restaura el formato anterior y solo se ajusta el color
+
+## v36 · 2026-12-22 · Listas de torneos en el orden de la temporada y pestaña Stellar en el detalle de Inicio
+
+## v35 · 2026-12-22 · Tarjetas de campeones con los colores del equipo
+
+## v34 · 2026-12-22 · Copia de seguridad: aviso, última copia, nombre de archivo claro y semilla escondida
+
+## v33 · 2026-12-22 · Corrige el detalle de partidos de temporadas con reglas antiguas; revisión de coherencia; copiar/Escape/ocupado
+
+## v32 · 2026-12-22 · Orden de la temporada: primero las casas y el Trophy, luego liga, copa y Stellar Supercup
+
+## v31 · 2026-12-22 · Medición del efecto del orden de los torneos en las rachas (scripts/streak-order.ts)
+
+## v30 · 2026-12-22 · Calendario equilibrado de la liga y los grupos de Shield (en la v2): nadie juega más de 2 seguidos de local o visita
+
+## v29 · 2026-12-22 · La Supercopa pasa a llamarse Stellar Supercup
+
+## v28 · 2026-12-22 · Velocidad del automático: icono en la fila de botones con cuadro de selección
+
+## v27 · 2026-12-22 · Datos: pestañas en fila ordenadas por importancia; la app recuerda la pestaña tras recargar
+
+## v26 · 2026-12-22 · Datos: menú de secciones en cuadrícula en lugar de la fila de pestañas
+
+## v25 · 2026-12-22 · Datos: pestaña Niveles con las temporadas de cada equipo en cada nivel
+
+## v24 · 2026-12-22 · Medición de paridad y dinastías (scripts/parity.ts) y resultados en MODELO.md
+
+## v23 · 2026-12-22 · Velocidad del modo Automático: lenta, normal, rápida y muy rápida
+
+## v22 · 2026-12-22 · Actualización de la app: descarga fresca, recarga automática y botón Actualizar la app
+
+## v21 · 2026-12-22 · Exportar e importar: dos botones, cada uno con archivo o texto
+
+## v20 · 2026-12-22 · Nueva partida pide confirmación antes de borrar la actual
+
+## v19 · 2026-12-22 · Nueva partida en un cuadro propio, sin repetir el selector de reglas en Ajustes
+
+## v18 · 2026-12-22 · Supercopa: paso propio con el partido y pestaña en Copas
+
+## v17 · 2026-12-22 · Versiones de las reglas por temporada: se pueden cambiar a mitad de partida sin alterar la historia
+
+## v16 · 2026-12-22 · Modo claro, oscuro y automático
+
+## v15 · 2026-12-22 · Noticias automáticas: paso final de la temporada y pestaña en Datos
+
+## v14 · 2026-12-22 · Reparto de puntos medido con el motor v2 y script de medición
+
+## v13 · 2026-12-22 · Motor v2: subcampeón del nivel 1 con 47 puntos
+
+## v12 · 2026-12-22 · Motor v2: 1 punto menos al campeón de liga (54) y 2 al de copa (28)
+
+## v11 · 2026-12-22 · Motor v2: 2 puntos menos al campeón de liga y 1 al de copa, para que el máximo siga en 100
+
+## v10 · 2026-12-21 · Motor v2: campeón de copa 27 puntos para que el máximo siga en 100
+
+## v9 · 2026-12-21 · Supercopa: 3 puntos de temporada al campeón
+
+## v8 · 2026-12-21 · Supercopa al final de la temporada (motor v2)
+
+## v7 · 2026-12-21 · Shields por parejas de ranking, historia de finales, versiones del motor y pruebas de interfaz
+
+## v6 · 2026-12-21 · Frenos a las goleadas activados: leadEase 0,4, openEase 0,2, defensa 4,75
+
+## v5 · 2026-12-21 · Parámetros opcionales leadEase y openEase (desactivados) y medición con ellos
+
+## v4 · 2026-12-21 · Script de medición de goles
+
+## v3 · 2026-12-21 · Guardar y abrir la partida como archivo
+
+## v2 · 2026-12-21 · Redirección de la raíz de Pages a la app
+
+## v1 · 2026-12-21 · Base: simulador completo, PWA y copias de seguridad
+- Todo lo anterior a este control de versiones.
+

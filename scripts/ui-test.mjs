@@ -337,6 +337,17 @@ await test("las pestañas se desplazan solas: al elegir una queda visible junto 
   }
 });
 
+await test("Ajustes › Aplicación muestra la versión y las novedades", async (p) => {
+  await ready(p); await nav(p, "Ajustes");
+  const want = (await import("node:fs")).readFileSync("CHANGELOG.md", "utf8").match(/^## v(\d+)/m)[1];
+  assert((await body(p)).includes(`Versión ${want}`), `no se ve «Versión ${want}» en Ajustes`);
+  await p.click('button:has-text("Novedades")'); await p.waitForTimeout(150);
+  const m = await p.locator('[role="dialog"]').innerText();
+  assert(m.includes(`v${want}`) && m.includes("Control de versiones"), "las novedades no listan la última versión");
+  await p.keyboard.press("Escape"); await p.waitForTimeout(100);
+  assert(await p.locator('[role="dialog"]').count() === 0, "Escape no cierra las novedades");
+});
+
 await test("modo oscuro y claro: botones en Ajustes, se guardan y mandan sobre el teléfono", async (p) => {
   await p.emulateMedia({ colorScheme: "light" });
   await ready(p);
