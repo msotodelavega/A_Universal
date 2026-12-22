@@ -4,6 +4,7 @@ import {
   TEAMS, CUP_CHAMPION_POINTS, CUP_CHAMPION_POINTS_V2, CUP_POINTS, SHIELD_POINTS, SUPERCUP_POINTS, TROPHY_POINTS, leaguePoints, applyPromotions, buildTable, historicalRanking, moraleFromPoints, playSeason,
   type SeasonInput, type SeasonResult,
 } from "../src/index";
+import { applyEngine, CURRENT_ENGINE } from "../src/engine/versions";
 import { doubleRoundRobin } from "../src/competitions/play";
 
 const houses: Record<string, string[]> = {};
@@ -94,7 +95,7 @@ describe("temporada", () => {
       expect(p.total).toBeGreaterThanOrEqual(0);
     }
     const champs = s2.league!.tables.map((t) => t[0]!.team);
-    champs.forEach((id, t) => expect(s2.points[id]!.league).toBe([55, 31, 17, 7][t]));
+    champs.forEach((id, t) => expect(s2.points[id]!.league).toBe([53, 31, 17, 7][t]));
   });
   it("la pirámide siguiente sigue teniendo 32 equipos distintos", () => {
     expect(s2.nextTiers.map((t) => t.length)).toEqual([8, 8, 8, 8]);
@@ -153,9 +154,20 @@ describe("temporada", () => {
 
   it("con el motor v2 una temporada perfecta sigue sumando 100 puntos", () => {
     const perfect = leaguePoints(1, 1) + CUP_CHAMPION_POINTS_V2 + SHIELD_POINTS.champion + TROPHY_POINTS.champion + SUPERCUP_POINTS.champion;
+    expect(leaguePoints(1, 1)).toBe(53);
+    expect(CUP_CHAMPION_POINTS_V2).toBe(29);
     expect(perfect).toBe(100);
-    expect(leaguePoints(1, 1) + CUP_CHAMPION_POINTS + SHIELD_POINTS.champion + TROPHY_POINTS.champion).toBe(100);
-    // Ningún equipo sin título de copa puede alcanzar el valor del campeón (27) por la copa sola.
+    // Ningún equipo sin título de copa llega al valor del campeón por la copa sola.
     expect(CUP_POINTS.Final).toBeLessThan(CUP_CHAMPION_POINTS_V2);
+    // El segundo del nivel 1 sigue por debajo del campeón.
+    expect(leaguePoints(1, 2)).toBeLessThan(leaguePoints(1, 1));
+  });
+
+  it("con el motor v1 una temporada perfecta suma 100 sin Supercopa", () => {
+    applyEngine(1);
+    try {
+      expect(leaguePoints(1, 1) + CUP_CHAMPION_POINTS + SHIELD_POINTS.champion + TROPHY_POINTS.champion).toBe(100);
+      expect(leaguePoints(1, 1)).toBe(55);
+    } finally { applyEngine(CURRENT_ENGINE); }
   });
 });

@@ -138,19 +138,19 @@ El costo de simular no condiciona ninguna decisión del modelo.
 
 ## 8. Puntos y ranking
 
-**Confirmado.** Cada temporada, cada equipo gana **puntos de temporada** en las cuatro competencias. Una temporada perfecta, ganándolo todo, suma 100 (también con la Supercopa del motor v2, que se compensa quitando 3 puntos al campeón de la copa).
+**Confirmado.** Cada temporada, cada equipo gana **puntos de temporada** en las cuatro competencias. Una temporada perfecta, ganándolo todo, suma 100 (también con la Supercopa del motor v2, que se compensa quitando 2 puntos al campeón del nivel 1 y 1 al de la copa).
 
 | Competencia | Máximo | Reparto |
 |---|---|---|
-| Universal League | 55 | Nivel más posición dentro del nivel (ver tabla) |
-| Universal Cup | 30 (27 en el motor v2) | Campeón 30 (27 en el motor v2), finalista 22, semifinalista 16, cuartos 10, octavos 4, primera ronda 0 |
+| Universal League | 55 (53 en el motor v2) | Nivel más posición dentro del nivel (ver tabla). En el motor v2 el campeón del nivel 1 suma 53 |
+| Universal Cup | 30 (29 en el motor v2) | Campeón 30 (29 en el motor v2), finalista 22, semifinalista 16, cuartos 10, octavos 4, primera ronda 0 |
 | Shield | 10 | Campeón 10, finalista 7, 2.º de grupo 4, 3.º de grupo 2, 4.º de grupo 0 |
 | 4 Seasons Trophy | 5 | Campeón 5, finalista 3, semifinalista 2, sin clasificar 0 |
-| Supercopa (motor v2) | 3 (bono) | Campeón 3, finalista 0. El bono se compensa quitando 3 puntos al campeón de la copa (30 → 27), así que una temporada perfecta sigue sumando **100** con el motor v2: liga 55 + copa 27 + Shield 10 + Trophy 5 + Supercopa 3 |
+| Supercopa (motor v2) | 3 (bono) | Campeón 3, finalista 0. El bono se compensa quitando 3 puntos entre liga y copa, en proporción a su peso: 2 al campeón del nivel 1 (55 → 53) y 1 al campeón de la copa (30 → 29). Una temporada perfecta sigue sumando **100** con el motor v2: liga 53 + copa 29 + Shield 10 + Trophy 5 + Supercopa 3 |
 
-Los ejemplos de este párrafo son del motor v1 (campeón de copa = 30; con el motor v2 es 27, tres puntos menos). La liga sigue siendo la competencia con más peso, pero la Universal Cup vale lo suficiente para que una hazaña desde abajo se note: un equipo que termina 4.º del nivel 4 y gana la copa suma 34 puntos, igual que el 5.º del nivel 1 y más que el 6.º al 8.º con la liga sola. Un campeón del nivel 4 que gana la copa suma 37, igual que el 4.º del nivel 1. Entre los equipos del nivel 1, la liga separa 1,15 veces más que todas las copas juntas. En el total de los 32 equipos, la liga explica el 76 % de la variación, la Universal Cup el 19 %, el Shield el 4 % y el Trophy menos del 1 %. Un semifinalista de la Universal Cup suma 16, como el 7.º del nivel 2 en la liga.
+Los ejemplos de este párrafo son del motor v1 (campeón de liga = 55 y campeón de copa = 30; con el motor v2 son 53 y 29). La liga sigue siendo la competencia con más peso, pero la Universal Cup vale lo suficiente para que una hazaña desde abajo se note: un equipo que termina 4.º del nivel 4 y gana la copa suma 34 puntos, igual que el 5.º del nivel 1 y más que el 6.º al 8.º con la liga sola. Un campeón del nivel 4 que gana la copa suma 37, igual que el 4.º del nivel 1. Entre los equipos del nivel 1, la liga separa 1,15 veces más que todas las copas juntas. En el total de los 32 equipos, la liga explica el 76 % de la variación, la Universal Cup el 19 %, el Shield el 4 % y el Trophy menos del 1 %. Un semifinalista de la Universal Cup suma 16, como el 7.º del nivel 2 en la liga.
 
-**Universal League** (puntos por nivel y posición):
+**Universal League** (puntos por nivel y posición; con el motor v2 el 1.º del nivel 1 suma 53 en vez de 55):
 
 | Posición | Nivel 1 | Nivel 2 | Nivel 3 | Nivel 4 |
 |---|---|---|---|---|
@@ -234,5 +234,5 @@ Menú inferior: **Inicio, Liga, Copas, Equipos, Datos y Ajustes**. Al abrir un p
 | Colores de los equipos (sección 4) | Confirmado |
 | Instalación como PWA, persistencia en IndexedDB y simulación en Web Worker | Hecho. `npm run build:app` genera `dist/universal.html` (archivo único, sin instalación) y `dist/app/` (PWA: manifest, service worker, íconos). La PWA solo se instala servida por http/https. La partida se guarda en IndexedDB (migra desde `localStorage`) y la simulación corre en un Web Worker (con respaldo en el hilo principal) |
 | Shields por parejas de ranking, historia de finales y versiones del motor | Hecho (secciones 3, 10 y 10.4). Sin partidos de promoción (confirmado) |
-| Supercopa al final de la temporada | Hecho (sección 3). Campeón +3 puntos, finalista 0, y el campeón de la copa pasa de 30 a 27 para que el máximo siga en 100 (confirmado); sumada en Títulos (columna SUPC), ficha, Casas, Finales, Historia, Marcas y Cara a cara |
+| Supercopa al final de la temporada | Hecho (sección 3). Campeón +3 puntos, finalista 0, y para que el máximo siga en 100 el campeón del nivel 1 pasa de 55 a 53 y el de la copa de 30 a 29 (confirmado); sumada en Títulos (columna SUPC), ficha, Casas, Finales, Historia, Marcas y Cara a cara |
 | Ver temporadas pasadas en detalle y marcas del universo | Hecho. Selector de temporada en Liga, Copas y ficha del equipo; pestaña Datos › Marcas (goleadas, rachas, mejores campañas) |
