@@ -606,6 +606,7 @@ export function Settings({ game }: { game: Game }): ReactNode {
   const [seed, setSeed] = useState("");
   const [eng, setEng] = useState<number>(CURRENT_ENGINE);
   const [askNew, setAskNew] = useState(false);
+  const [sure, setSure] = useState(false);
   const [nextRules, setNextRules] = useState<number>(CURRENT_ENGINE);
   const [theme, setThemeState] = useState<Theme>(getTheme());
   const [msg, setMsg] = useState("");
@@ -619,7 +620,7 @@ export function Settings({ game }: { game: Game }): ReactNode {
       <input type="number" min={1} max={200} value={n} onChange={(e) => setN(Number(e.target.value))} />
       <h2>Nueva partida</h2>
       <p className="help">Borra la partida actual y empieza otra. Puedes elegir la semilla y las reglas.</p>
-      <div className="btns"><button className="btn" onClick={() => setAskNew(true)}>Nueva partida…</button></div>
+      <div className="btns"><button className="btn" onClick={() => { setSure(false); setAskNew(true); }}>Nueva partida…</button></div>
       {askNew && (
         <div className="modal" role="dialog" aria-modal="true" aria-label="Nueva partida" onClick={() => setAskNew(false)}>
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
@@ -628,10 +629,14 @@ export function Settings({ game }: { game: Game }): ReactNode {
             <select value={eng} onChange={(e) => setEng(Number(e.target.value))} aria-label="Reglas de la partida nueva">
               {Object.entries(ENGINE_LABELS).reverse().map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
-            <p className="help">La partida actual se pierde (guarda un archivo antes si la quieres conservar).</p>
+            {sure
+              ? <p className="help"><b>¿Seguro que quieres empezar una partida nueva?</b> Se perderá la partida actual ({game.seasons.length} {game.seasons.length === 1 ? "temporada" : "temporadas"}, semilla {game.seed}). Si la quieres conservar, guarda un archivo antes.</p>
+              : <p className="help">Se reemplazará la partida actual.</p>}
             <div className="btns">
-              <button className="btn ghost" onClick={() => setAskNew(false)}>Cancelar</button>
-              <button className="btn" onClick={() => { game.restart(seed.trim() || undefined, eng); setAskNew(false); setMsg("Partida nueva."); }}>Empezar</button>
+              <button className="btn ghost" onClick={() => (sure ? setSure(false) : setAskNew(false))}>{sure ? "Volver" : "Cancelar"}</button>
+              {sure
+                ? <button className="btn" onClick={() => { game.restart(seed.trim() || undefined, eng); setAskNew(false); setSure(false); setMsg("Partida nueva."); }}>Sí, empezar de cero</button>
+                : <button className="btn" onClick={() => setSure(true)}>Continuar</button>}
             </div>
           </div>
         </div>

@@ -41,7 +41,9 @@ const nav = (p, t) => p.click(`nav button:has-text("${t}")`);
 const startNew = async (p, rules) => {
   await p.click('button:has-text("Nueva partida…")');
   if (rules) await p.selectOption('select[aria-label="Reglas de la partida nueva"]', rules);
-  await p.click('.sheet button:has-text("Empezar")');
+  await p.click('.sheet button:has-text("Continuar")');
+  assert((await p.textContent(".sheet")).includes("¿Seguro"), "no pidió confirmación");
+  await p.click('.sheet button:has-text("Sí, empezar de cero")');
 };
 // Solo el contenido de la app: el `body` también incluye el código incrustado de la página.
 const body = (p) => p.textContent(".app");
@@ -189,6 +191,18 @@ await test("una partida guardada antes de las versiones se abre con las reglas v
 
 const bg = (p) => p.evaluate(() => getComputedStyle(document.querySelector(".app")).backgroundColor);
 const lum = (rgb) => { const [r, g, b] = rgb.match(/\d+/g).map(Number); return 0.299 * r + 0.587 * g + 0.114 * b; };
+
+await test("nueva partida pide confirmación y se puede cancelar sin perder nada", async (p) => {
+  await ready(p); await simulate(p, 2); await nav(p, "Ajustes");
+  const sub = async () => (await body(p)).match(/Semilla (\w+)/)[1];
+  const seed = await sub();
+  await p.click('button:has-text("Nueva partida…")');
+  await p.click('.sheet button:has-text("Continuar")');
+  assert((await p.textContent(".sheet")).includes("Se perderá la partida actual"), "falta el aviso");
+  await p.click('.sheet button:has-text("Volver")');
+  await p.click('.sheet button:has-text("Cancelar")'); await p.waitForTimeout(200);
+  assert((await p.locator(".sheet").count()) === 0 && (await sub()) === seed, "cancelar cambió la partida");
+});
 
 await test("modo oscuro y claro: botones en Ajustes, se guardan y mandan sobre el teléfono", async (p) => {
   await p.emulateMedia({ colorScheme: "light" });
