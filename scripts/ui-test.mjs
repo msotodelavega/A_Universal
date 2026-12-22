@@ -315,6 +315,12 @@ await test("Inicio: el detalle lista los torneos en el orden de juego e incluye 
   assert(names.join() === "Shields,Trophy,Universal Cup,Stellar", `pestañas de Copas inesperadas: ${names.join(", ")}`);
 });
 
+await test("Estadísticas › Títulos: la columna FIN. cabe en la pantalla del teléfono", async (p) => {
+  await ready(p); await simulate(p, 3); await nav(p, "Estadísticas"); await dataTab(p, "Títulos"); await p.waitForTimeout(150);
+  const r = await p.evaluate(() => { const th = [...document.querySelectorAll("table th")].find((e) => e.textContent.startsWith("FIN")); return th ? { right: th.getBoundingClientRect().right, vw: innerWidth } : null; });
+  assert(r && r.right <= r.vw, `la columna FIN. no se ve completa: ${JSON.stringify(r)}`);
+});
+
 await test("modo oscuro y claro: botones en Ajustes, se guardan y mandan sobre el teléfono", async (p) => {
   await p.emulateMedia({ colorScheme: "light" });
   await ready(p);

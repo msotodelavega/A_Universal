@@ -555,7 +555,7 @@ export function Data({ game, onOpen, onTeam }: P): ReactNode {
           const H = ({ k, l }: { k: typeof tsort; l: string }): ReactNode => (
             <th onClick={() => setTsort(k)} style={{ cursor: "pointer", color: key === k ? "var(--ink)" : undefined, fontWeight: key === k ? 700 : undefined }}>{l}{key === k ? "▾" : ""}</th>);
           const C = (k: CompKey, l: string, s: TeamStats): ReactNode => (on[k] ? <td className="num">{dash(s.titles[k])}</td> : null);
-          return (<table><thead><tr><th /><th>EQUIPO</th>{on.league && <H k="league" l="LIGA" />}{on.cup && <H k="cup" l="COPA" />}{on.shield && <H k="shield" l="SHLD" />}{on.trophy && <H k="trophy" l="TRPH" />}{on.supercup && <H k="supercup" l="STL" />}<H k="total" l="TOTAL" /><H k="fin" l="FIN." /></tr></thead><tbody>
+          return (<table className="tight"><thead><tr><th /><th>EQUIPO</th>{on.league && <H k="league" l="LIGA" />}{on.cup && <H k="cup" l="COPA" />}{on.shield && <H k="shield" l="SHLD" />}{on.trophy && <H k="trophy" l="TRPH" />}{on.supercup && <H k="supercup" l="STL" />}<H k="total" l="TOTAL" /><H k="fin" l="FIN." /></tr></thead><tbody>
             {rows.map((s, i) => (
               <tr key={s.id} className="click" onClick={() => onTeam(s.id)}><td className="num">{i + 1}</td><td><TeamName id={s.id} /></td>
                 {C("league", "", s)}{C("cup", "", s)}{C("shield", "", s)}{C("trophy", "", s)}{C("supercup", "", s)}

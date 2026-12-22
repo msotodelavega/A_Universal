@@ -89,3 +89,9 @@ textarea{width:100%;box-sizing:border-box;background:var(--card);color:var(--ink
 /* Tarjeta de campeón con los colores del equipo: solo color (una franja a la izquierda y un tinte suave), sin cambiar el tamaño ni el orden de la tarjeta. */
 .card.tinted{background:linear-gradient(to bottom,var(--t1) 50%,var(--t2) 50%) left/5px 100% no-repeat,linear-gradient(160deg,color-mix(in srgb,var(--t1) 14%,var(--card)),var(--card) 62%)}
 @media (max-width:380px){nav button{font-size:12px;padding:4px 2px}}
+/* Tabla de Títulos: 9 columnas, más compacta para que FIN. no se salga de la pantalla del teléfono. */
+table.tight th,table.tight td{padding-left:5px}
+table.tight th{letter-spacing:0}
+table.tight td:nth-child(1){padding-left:0}
+table.tight td:nth-child(2),table.tight th:nth-child(2){padding-left:0}
+@media (max-width:400px){table.tight th,table.tight td{padding-left:3px;font-size:12.5px}table.tight th{font-size:10px}table.tight .team{gap:5px}table.tight .team .hm{display:none}}
