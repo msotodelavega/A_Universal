@@ -28,17 +28,17 @@ const CUP_LABEL: Record<string, string> = {
 const CUP_ORDER = ["R32", "R16", "QF", "SF", "Final"];
 
 /** Calendario: primero la liga, después la copa, luego las casas y el Trophy. */
-type Ev = { k: "L" | "C" | "S" | "SF" | "T" | "LC" | "CC" | "SC" | "TC" | "SP" | "NW" | "X"; i: number };
+type Ev = { k: "L" | "C" | "S" | "SF" | "T" | "LC" | "CC" | "SC" | "TC" | "SP" | "SPC" | "NW" | "X"; i: number };
 const CALENDAR: Ev[] = [
   ...Array.from({ length: 14 }, (_, i) => ({ k: "L", i: i + 1 }) as Ev), { k: "LC", i: 0 },
   ...[0, 1, 2, 3, 4].map((i) => ({ k: "C", i }) as Ev), { k: "CC", i: 0 },
   ...[1, 2, 3, 4, 5, 6].map((i) => ({ k: "S", i }) as Ev), { k: "SF", i: 0 }, { k: "SC", i: 0 },
-  { k: "T", i: 0 }, { k: "T", i: 1 }, { k: "TC", i: 0 }, { k: "SP", i: 0 }, { k: "NW", i: 0 }, { k: "X", i: 0 },
+  { k: "T", i: 0 }, { k: "T", i: 1 }, { k: "TC", i: 0 }, { k: "SP", i: 0 }, { k: "SPC", i: 0 }, { k: "NW", i: 0 }, { k: "X", i: 0 },
 ];
 /** Calendario de la temporada 1: solo Shields y Trophy. */
 const CALENDAR_1: Ev[] = CALENDAR.filter((e) => ["S", "SF", "SC", "T", "TC", "NW", "X"].includes(e.k));
 /** Calendario sin Supercopa (partidas con el motor v1). */
-const CALENDAR_NO_SUPER: Ev[] = CALENDAR.filter((e) => e.k !== "SP");
+const CALENDAR_NO_SUPER: Ev[] = CALENDAR.filter((e) => e.k !== "SP" && e.k !== "SPC");
 
 function evLabel(e: Ev): Step {
   switch (e.k) {
@@ -51,7 +51,8 @@ function evLabel(e: Ev): Step {
     case "CC": return { label: "Campeón de la copa", group: "Universal Cup", card: "cup" };
     case "SC": return { label: "Campeones de las casas", group: "Shields", card: "shield" };
     case "NW": return { label: "Noticias de la temporada", group: "Noticias", card: "news" };
-    case "SP": return { label: "Supercopa", group: "Supercopa", card: "supercup" };
+    case "SP": return { label: "Supercopa", group: "Supercopa" };
+    case "SPC": return { label: "Campeón de la Supercopa", group: "Supercopa", card: "supercup" };
     case "TC": return { label: "Campeón del Trophy", group: "4 Seasons Trophy", card: "trophy" };
     default: return { label: e.i === 0 ? "Semifinales" : "Final", group: "4 Seasons Trophy" };
   }
@@ -156,6 +157,7 @@ export class Game {
     const next = steps[this.done];
     if (!cur) return 2600;
     if (cur.card === "news") return 9000;
+    if (cur.group === "Supercopa" && !cur.card) return 6000;
     if (cur.card) return 6000;
     if (cur.label === "Jornada 14" || cur.label === "Finales de casa") return 6000;
     if (cur.group === "Universal Cup") return cur.label === "Final" ? 6000 : ["Cuartos de final", "Semifinales"].includes(cur.label) ? 4000 : 2600;

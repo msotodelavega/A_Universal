@@ -98,9 +98,19 @@ await test("Finales lista las finales de cada temporada y abre el partido", asyn
   assert((await body(p)).includes("Volver"), "no abrió el detalle del partido");
 });
 
-await test("la Supercopa y las Noticias cierran la temporada: 35 pasos, tarjeta propia y aparece en Finales", async (p) => {
+await test("la Supercopa (partido y campeón) y las Noticias cierran la temporada: 36 pasos, tarjeta propia y aparece en Finales", async (p) => {
   await ready(p); await simulate(p, 1); await nav(p, "Inicio");
-  assert((await body(p)).includes("0 de 35 pasos"), "la temporada 2 no tiene 35 pasos");
+  assert((await body(p)).includes("0 de 36 pasos"), "la temporada 2 no tiene 36 pasos");
+  for (let i = 0; i < 32; i++) { await p.click("button:has-text('Siguiente')"); await p.waitForTimeout(25); }
+  await p.click("button:has-text('Siguiente')"); await p.waitForTimeout(150);           // paso 33: el partido
+  const m = await body(p);
+  assert(m.includes("Supercopa · Final") && m.includes("Partido único en campo neutral") && !m.includes("Campeón de la Supercopa"), "el paso del partido de la Supercopa no muestra el partido");
+  assert(await p.locator(".match").count() >= 1, "no se ve el partido de la Supercopa");
+  await p.click("button:has-text('Siguiente')"); await p.waitForTimeout(150);           // paso 34: la tarjeta
+  assert((await body(p)).includes("Títulos de la Supercopa"), "falta la tarjeta del campeón de la Supercopa");
+  await nav(p, "Copas"); await p.click('.tab:has-text("Súper")'); await p.waitForTimeout(150);
+  assert((await body(p)).includes("Supercopa · Final") && await p.locator(".match").count() >= 1, "la pestaña Súper de Copas no muestra el partido");
+  await nav(p, "Inicio");
   await p.click("button:has-text('Terminar')"); await p.waitForTimeout(300);
   assert((await body(p)).includes("Supercopa"), "la lista de campeones no incluye la Supercopa");
   await nav(p, "Datos"); await p.click('.tab:has-text("Finales")');
@@ -112,7 +122,7 @@ await test("la Supercopa y las Noticias cierran la temporada: 35 pasos, tarjeta 
 
 await test("las Noticias salen como paso final de la temporada y se listan en Datos", async (p) => {
   await ready(p); await simulate(p, 1); await nav(p, "Inicio");
-  for (let i = 0; i < 34; i++) { await p.click("button:has-text('Siguiente')"); await p.waitForTimeout(30); }
+  for (let i = 0; i < 35; i++) { await p.click("button:has-text('Siguiente')"); await p.waitForTimeout(30); }
   const t1 = await body(p);
   assert(t1.includes("Noticias de la temporada") && t1.includes("Noticias"), "no apareció el paso de Noticias");
   const overflow = await p.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
