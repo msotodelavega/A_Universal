@@ -2,6 +2,11 @@
 
 Cada cambio publicado lleva un número de versión (el más nuevo va primero). La app muestra la versión instalada en Ajustes › Aplicación. Al publicar un cambio se añade aquí su entrada: `## v<N> · AAAA-MM-DD · Título`, y debajo, opcionalmente, viñetas con el detalle.
 
+## v49 · 2026-12-22 · La corona solo sale dentro de cada torneo
+- Se quita la corona de la lista de Equipos, de la cabecera de la ficha del equipo y del cara a cara, y la leyenda correspondiente.
+- La ficha mantiene la línea de texto «Campeón anterior de: …».
+- La corona solo se dibuja en Inicio, Liga y Copas; nunca en Equipos (ni en los partidos de la ficha) ni en Estadísticas (Finales, Marcas, Cara a cara…).
+
 ## v48 · 2026-12-22 · La corona marca solo al campeón defensor de cada torneo
 - En cada torneo (liga, copa, cada Shield, Trophy, Stellar) se corona únicamente al campeón de la temporada anterior de ese mismo torneo: una sola corona por torneo, sin números.
 - Los equipos que defienden otro torneo ya no llevan corona dentro de este. La lista de Equipos y la ficha del equipo mantienen una corona general.

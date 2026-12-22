@@ -244,7 +244,7 @@ export function Teams({ game, onOpen, onTeam, selected }: P & { selected: string
   if (!selected) {
     return (<section><Title kicker="Equipos" title="Los 32 equipos" /><HouseLegend />
       {HOUSES.map((h) => (<div key={h}><h2>{houseName(h)}</h2>{TEAMS.filter((t) => t.house === h).map((t) => (
-        <div className="row click" key={t.name} onClick={() => onTeam(t.name)}><TeamName id={t.name} comp="any" /></div>))}</div>))}</section>);
+        <div className="row click" key={t.name} onClick={() => onTeam(t.name)}><TeamName id={t.name} /></div>))}</div>))}</section>);
   }
   const v = game.viewing;
   const vSeason = v.snap.result.season;
@@ -267,7 +267,7 @@ export function Teams({ game, onOpen, onTeam, selected }: P & { selected: string
     <section>
       <button className="back" onClick={() => onTeam("")}>← Equipos</button>
       <h1>Nivel {tier || "—"}</h1>
-      <div className="big" style={{ display: "flex", alignItems: "center", gap: 10 }}><Badge id={selected} />{selected}<Crown id={selected} comp="any" /></div>
+      <div className="big" style={{ display: "flex", alignItems: "center", gap: 10 }}><Badge id={selected} />{selected}</div>
       <div className="sub">Casa <b style={{ color: HOUSE_COLOR[seed.house] }}>{houseName(seed.house)}</b> · Rival: <span style={{ cursor: "pointer", textDecoration: "underline" }} onClick={() => onTeam(rival.name)}>{rival.name}</span></div>
       <SeasonPicker game={game} />
       <h2>Estadísticas</h2>
@@ -321,9 +321,9 @@ function HeadToHead({ game, duel, setDuel, onOpen, fixed, noShield, setNoShield 
       : <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 8, alignItems: "center", margin: "8px 0" }}>{sel(0)}<span className="mute">vs</span>{sel(1)}</div>}
     {a && b ? (list.length === 0 ? <p className="help">Todavía no se enfrentaron.</p> : (<>
       <div className="match" style={{ cursor: "default", marginTop: 6 }}>
-        <div className="t"><Badge id={a} /><span>{a}</span><Crown id={a} comp="any" /></div>
+        <div className="t"><Badge id={a} /><span>{a}</span></div>
         <div className="score num" style={{ fontSize: 18 }}>{tot.ga} – {tot.gb}</div>
-        <div className="t r"><Crown id={b} comp="any" /><span>{b}</span><Badge id={b} /></div>
+        <div className="t r"><span>{b}</span><Badge id={b} /></div>
       </div>
       <div className="mute" style={{ textAlign: "center", fontSize: 12, marginTop: -2 }}>Goles en total entre los dos</div>
       <div className="kv"><span>Partidos jugados</span><b className="num">{tot.n}</b></div>

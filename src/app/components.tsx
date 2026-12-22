@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import type { MatchRecord, TieRecord } from "../competitions/types";
 import type { Game } from "./game";
 import { HOUSE_COLOR, houseName, TEAM_BY_ID, houseOf, isTie, stageName, competitionName } from "./derive";
@@ -39,19 +39,22 @@ export function setReigning(game: Game): void {
 /** Nombres de los torneos que defiende un equipo (campeón anterior), para la ficha. */
 export function defending(id: string): string[] { return (reigning.get(id) ?? []).map(competitionName); }
 
+/** Las coronas solo se dibujan en las pantallas de torneo (Inicio, Liga y Copas); nunca en Equipos ni en Estadísticas. */
+export const CrownScope = createContext(false);
+
 const CROWN = <svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19h19v2.5h-19zM3 8l4.5 4L12 4l4.5 8L21 8l-2 9H5z" fill="currentColor" /></svg>;
 
 /**
- * Corona dorada pequeña: el equipo es el campeón anterior (defensor).
- * Con `comp` (clave del torneo: league, cup, trophy, supercup, shield:Casa) solo se marca al defensor de ese torneo;
- * con `comp="any"` se marca a quien defienda cualquier torneo (listas y fichas que no son de un torneo).
+ * Corona dorada pequeña: el equipo es el campeón anterior (defensor) del torneo `comp`
+ * (clave: league, cup, trophy, supercup, shield:Casa). Solo se usa dentro de pantallas de un torneo.
  */
 export function Crown({ id, comp }: { id: string; comp?: string }): ReactNode {
+  const inTournament = useContext(CrownScope);
   const d = reigning.get(id);
-  if (!d || !comp) return null;
-  if (comp !== "any" && !d.includes(comp)) return null;
-  const names = (comp === "any" ? d : [comp]).map(competitionName).join(", ");
-  return <span className="crown" title={`Campeón anterior: ${names}`} aria-label={`Campeón anterior: ${names}`}>{CROWN}</span>;
+  if (!inTournament || !d || !comp) return null;
+  if (!d.includes(comp)) return null;
+  const name = competitionName(comp);
+  return <span className="crown" title={`Campeón anterior: ${name}`} aria-label={`Campeón anterior: ${name}`}>{CROWN}</span>;
 }
 
 /** Inicial de la casa, pequeña y con el color de la casa. */
@@ -97,7 +100,6 @@ export function HouseLegend(): ReactNode {
   return (
     <div className="legend" style={{ display: "flex", gap: 14, flexWrap: "wrap", margin: "10px 0" }}>
       {Object.entries(HOUSE_COLOR).map(([h, c]) => (<span key={h}><b className="hm" style={{ color: c }}>{houseName(h).charAt(0)}</b> {houseName(h)}</span>))}
-      {reigning.size > 0 && <span><span className="crown">{CROWN}</span> Campeón anterior</span>}
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { useStored } from "./stored";
 import type { MatchRecord, TieRecord } from "../competitions/types";
 import { Cups, Data, Home, League, MatchScreen, Settings, Teams } from "./screens";
 import { game as g, useGame } from "./game";
-import { setReigning } from "./components";
+import { CrownScope, setReigning } from "./components";
 
 const TABS: Array<[string, string]> = [["inicio", "Inicio"], ["liga", "Liga"], ["copas", "Copas"], ["equipos", "Equipos"], ["datos", "Estadísticas"], ["ajustes", "Ajustes"]];
 
@@ -45,7 +45,7 @@ export function App(): ReactNode {
   setReigning(game);
   const p = { game, onOpen: openMatch, onTeam: openTeam, go: (t: string) => { setMatch(null); setTab(t); } };
   return (
-    <div className="app">
+    <div className="app"><CrownScope.Provider value={tab === "inicio" || tab === "liga" || tab === "copas"}>
       {game.busy && <div className="busy">Simulando temporada {game.busy.done} de {game.busy.total}…</div>}
       {match ? <MatchScreen game={game} item={match} onTeam={openTeam} onClose={() => setMatch(null)} /> : (
         <>
@@ -57,6 +57,7 @@ export function App(): ReactNode {
           {tab === "ajustes" && <Settings game={g} />}
         </>
       )}
+      </CrownScope.Provider>
       <nav>{TABS.map(([k, l]) => <button key={k} className={k === tab && !match ? "on" : ""} onClick={() => { setMatch(null); if (k === "equipos") setTeam(null); setTab(k); window.scrollTo(0, 0); }}>{l}</button>)}</nav>
     </div>
   );

@@ -349,17 +349,26 @@ await test("Ajustes › Aplicación muestra la versión y las novedades", async 
   assert(await p.locator('[role="dialog"]').count() === 0, "Escape no cierra las novedades");
 });
 
-await test("la corona marca al campeón anterior y su ficha lo dice", async (p) => {
-  await ready(p); await simulate(p, 3); await nav(p, "Inicio");
+await test("la corona solo sale dentro de un torneo: no en Equipos ni en la ficha del equipo", async (p) => {
+  await ready(p); await simulate(p, 3);
   await nav(p, "Equipos"); await p.waitForTimeout(150);
-  const n = await p.locator(".crown[title]").count();
-  assert(n >= 1 && n <= 12, `número de coronas inesperado en Equipos: ${n}`);
-  assert((await body(p)).includes("Campeón anterior"), "falta la leyenda de la corona");
-  const t = await p.locator(".crown[title]").first().getAttribute("title");
-  assert(t && t.startsWith("Campeón anterior:"), "la corona no dice de qué es campeón");
-  await p.locator("tr.click, .row.click").filter({ has: p.locator(".crown") }).first().click(); await p.waitForTimeout(200);
-  assert((await body(p)).includes("Campeón anterior de"), "la ficha del equipo no dice de qué torneos es campeón anterior");
+  assert(await p.locator(".crown").count() === 0, "la lista de Equipos no debe llevar coronas");
+  assert(!(await body(p)).includes("Campeón anterior"), "la lista de Equipos no debe llevar leyenda de la corona");
+  await nav(p, "Inicio"); await p.click("button:has-text('Terminar')"); await p.waitForTimeout(300);
+  await nav(p, "Liga"); await p.waitForTimeout(200);
+  await p.locator("tr.click").filter({ has: p.locator(".crown[title]") }).first().click(); await p.waitForTimeout(250);
+  assert(await p.locator(".crown").count() === 0, "la ficha del equipo (ni sus partidos) debe llevar corona");
+  assert((await body(p)).includes("Campeón anterior de"), "la ficha no dice de qué torneos es campeón anterior");
+  await nav(p, "Estadísticas");
+  for (const tab of ["Finales", "Marcas", "Historia", "Ranking"]) {
+    await dataTab(p, tab); await p.waitForTimeout(150);
+    assert(await p.locator(".crown").count() === 0, `Estadísticas › ${tab} no debe llevar coronas`);
+  }
+  await nav(p, "Copas"); await p.waitForTimeout(150);
+  await p.locator(".tab", { hasText: /^Universal Cup/ }).click(); await p.waitForTimeout(200);
+  assert(await p.locator(".crown[title]").count() >= 1, "la Universal Cup no marca a su campeón anterior");
 });
+
 
 await test("tarjeta de campeón de liga: Campaña e Historial usan el mismo formato", async (p) => {
   await ready(p); await simulate(p, 2); await nav(p, "Inicio");
