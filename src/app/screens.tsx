@@ -656,6 +656,17 @@ export function Settings({ game }: { game: Game }): ReactNode {
         ))}
       </div>
       <p className="help">Automático sigue el modo claro u oscuro del teléfono.</p>
+      <h2>Aplicación</h2>
+      <p className="help">Si ves una versión vieja de la app, esto borra la copia guardada y descarga la última. Tu partida no se toca.</p>
+      <div className="btns"><button className="btn ghost" onClick={() => {
+        void (async () => {
+          try {
+            for (const r of await (navigator.serviceWorker?.getRegistrations() ?? [])) await r.unregister();
+            for (const k of await (globalThis.caches?.keys() ?? [])) await caches.delete(k);
+          } catch { /* sin service worker */ }
+          location.reload();
+        })();
+      }}>Actualizar la app</button></div>
       <h2>Exportar e importar</h2>
       <p className="help">Guarda tu partida para no perderla, o recupérala desde un archivo o un texto.</p>
       <div className="btns">
