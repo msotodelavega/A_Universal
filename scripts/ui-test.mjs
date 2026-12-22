@@ -164,13 +164,13 @@ await test("guardar la partida como archivo y volver a abrirla", async (p) => {
   await ready(p); await simulate(p, 2);
   await nav(p, "Ajustes");
   const seed = (await body(p)).match(/Semilla (\w+) ·/)?.[1];
-  const [dl] = await Promise.all([p.waitForEvent("download"), p.click('button:has-text("Guardar archivo")')]);
+  const [dl] = await Promise.all([p.waitForEvent("download"), (async () => { await p.click('button:has-text("Exportar")'); await p.click('.sheet button:has-text("Guardar archivo")'); })()]);
   const path = join(mkdtempSync(join(tmpdir(), "uni-")), "partida.json");
   await dl.saveAs(path);
   const saved = JSON.parse(readFileSync(path, "utf8"));
   assert(saved.seed === seed && saved.seasons === 3 && JSON.stringify(saved.rules) === JSON.stringify([[1, 2]]), `archivo inesperado: ${JSON.stringify(saved)}`);
   await startNew(p); await p.waitForTimeout(600);
-  await p.setInputFiles("input[type=file]", path); await p.waitForTimeout(1500);
+  await p.click('button:has-text("Importar")'); await p.setInputFiles("input[type=file]", path); await p.waitForTimeout(1500);
   assert((await body(p)).includes(`Semilla ${seed} ·`), "no se restauró la partida del archivo");
 });
 
@@ -191,6 +191,16 @@ await test("una partida guardada antes de las versiones se abre con las reglas v
 
 const bg = (p) => p.evaluate(() => getComputedStyle(document.querySelector(".app")).backgroundColor);
 const lum = (rgb) => { const [r, g, b] = rgb.match(/\d+/g).map(Number); return 0.299 * r + 0.587 * g + 0.114 * b; };
+
+await test("importar pegando el texto de la partida", async (p) => {
+  await ready(p); await simulate(p, 2); await nav(p, "Ajustes");
+  const seed = (await body(p)).match(/Semilla (\w+) ·/)[1];
+  const text = JSON.stringify({ seed: "pegada1", seasons: 2, done: 0, rules: [[1, 2]] });
+  await p.click('button:has-text("Importar")');
+  assert(await p.locator('.sheet button:has-text("Importar texto")').isDisabled(), "importar texto debería estar desactivado sin texto");
+  await p.fill("textarea", text); await p.click('.sheet button:has-text("Importar texto")'); await p.waitForTimeout(1500);
+  assert((await body(p)).includes("Semilla pegada1") && seed !== "pegada1", "no cargó la partida pegada");
+});
 
 await test("nueva partida pide confirmación y se puede cancelar sin perder nada", async (p) => {
   await ready(p); await simulate(p, 2); await nav(p, "Ajustes");

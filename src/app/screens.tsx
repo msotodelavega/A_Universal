@@ -606,6 +606,8 @@ export function Settings({ game }: { game: Game }): ReactNode {
   const [seed, setSeed] = useState("");
   const [eng, setEng] = useState<number>(CURRENT_ENGINE);
   const [askNew, setAskNew] = useState(false);
+  const [xfer, setXfer] = useState<null | "export" | "import">(null);
+  const [paste, setPaste] = useState("");
   const [sure, setSure] = useState(false);
   const [nextRules, setNextRules] = useState<number>(CURRENT_ENGINE);
   const [theme, setThemeState] = useState<Theme>(getTheme());
@@ -655,27 +657,49 @@ export function Settings({ game }: { game: Game }): ReactNode {
       </div>
       <p className="help">Automático sigue el modo claro u oscuro del teléfono.</p>
       <h2>Exportar e importar</h2>
+      <p className="help">Guarda tu partida para no perderla, o recupérala desde un archivo o un texto.</p>
       <div className="btns">
-        <button className="btn ghost" onClick={() => {
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(new Blob([game.export()], { type: "application/json" }));
-          a.download = `universal-${game.seed}-t${game.seasonNumber}.json`;
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-          setMsg("Archivo guardado (revisa Descargas).");
-        }}>Guardar archivo</button>
-        <label className="btn ghost" style={{ cursor: "pointer", textAlign: "center" }}>Abrir archivo
-          <input type="file" accept=".json,application/json" style={{ display: "none" }} onChange={(e) => {
-            const f = e.target.files?.[0]; e.target.value = "";
-            if (!f) return;
-            void f.text().then((tx) => { try { game.import(tx); setMsg("Partida cargada desde el archivo."); } catch { setMsg("Archivo no válido."); } });
-          }} />
-        </label>
+        <button className="btn ghost" onClick={() => setXfer("export")}>Exportar</button>
+        <button className="btn ghost" onClick={() => { setPaste(""); setXfer("import"); }}>Importar</button>
       </div>
-      <div className="btns">
-        <button className="btn ghost" onClick={() => { void navigator.clipboard?.writeText(game.export()); setMsg("Copiado al portapapeles."); }}>Copiar partida</button>
-        <button className="btn ghost" onClick={() => { const t = prompt("Pega la partida exportada"); if (t) { try { game.import(t); setMsg("Partida importada."); } catch { setMsg("Archivo no válido."); } } }}>Pegar partida</button>
-      </div>
+      {xfer && (
+        <div className="modal" role="dialog" aria-modal="true" aria-label={xfer === "export" ? "Exportar partida" : "Importar partida"} onClick={() => setXfer(null)}>
+          <div className="sheet" onClick={(e) => e.stopPropagation()}>
+            {xfer === "export" ? (<>
+              <h2>Exportar partida</h2>
+              <p className="help">Elige cómo quieres sacar tu partida.</p>
+              <div className="btns">
+                <button className="btn ghost" onClick={() => {
+                  const a = document.createElement("a");
+                  a.href = URL.createObjectURL(new Blob([game.export()], { type: "application/json" }));
+                  a.download = `universal-${game.seed}-t${game.seasonNumber}.json`;
+                  document.body.appendChild(a); a.click(); a.remove();
+                  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+                  setMsg("Archivo guardado (revisa Descargas)."); setXfer(null);
+                }}>Guardar archivo</button>
+                <button className="btn ghost" onClick={() => { void navigator.clipboard?.writeText(game.export()); setMsg("Partida copiada al portapapeles."); setXfer(null); }}>Copiar texto</button>
+              </div>
+              <div className="btns"><button className="btn ghost" onClick={() => setXfer(null)}>Cerrar</button></div>
+            </>) : (<>
+              <h2>Importar partida</h2>
+              <p className="help"><b>Reemplaza la partida actual.</b> Si la quieres conservar, expórtala antes.</p>
+              <label className="btn ghost" style={{ cursor: "pointer", textAlign: "center", display: "block" }}>Elegir archivo
+                <input type="file" accept=".json,application/json" style={{ display: "none" }} onChange={(e) => {
+                  const f = e.target.files?.[0]; e.target.value = "";
+                  if (!f) return;
+                  void f.text().then((tx) => { try { game.import(tx); setMsg("Partida cargada desde el archivo."); setXfer(null); } catch { setMsg("Archivo no válido."); setXfer(null); } });
+                }} />
+              </label>
+              <p className="help">o pega el texto de una partida exportada:</p>
+              <textarea rows={3} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="Texto de la partida" aria-label="Texto de la partida" />
+              <div className="btns">
+                <button className="btn ghost" onClick={() => setXfer(null)}>Cancelar</button>
+                <button className="btn" disabled={!paste.trim()} onClick={() => { try { game.import(paste.trim()); setMsg("Partida importada."); } catch { setMsg("Texto no válido."); } setXfer(null); }}>Importar texto</button>
+              </div>
+            </>)}
+          </div>
+        </div>
+      )}
       {msg && <p className="help">{msg}</p>}
     </section>
   );

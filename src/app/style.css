@@ -79,3 +79,4 @@ table{table-layout:auto}
 
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
 .sheet{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:6px 16px 14px;width:100%;max-width:420px}
+textarea{width:100%;box-sizing:border-box;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;margin:4px 0;resize:vertical}
