@@ -529,8 +529,8 @@ export function Data({ game, onOpen, onTeam }: P): ReactNode {
   const pts = game.current.snap.result.points;
   const tierNow = (id: string): number => game.current.snap.result.tiers.findIndex((t) => t.includes(id)) + 1;
   const list = [...stats.values()].filter((s) => !house || houseOf(s.id) === house);
-  // Orden por importancia y uso: lo que más se consulta primero.
-  const TABS: Array<[string, string]> = [["ranking", "Ranking"], ["titles", "Títulos"], ["season", "Temporada"], ["news", "Noticias"], ["history", "Historia"], ["finals", "Finales"], ["levels", "Niveles"], ["record", "Récord"], ["marks", "Marcas"], ["houses", "Casas"], ["h2h", "Cara a cara"]];
+  // Orden elegido por el usuario.
+  const TABS: Array<[string, string]> = [["ranking", "Ranking"], ["titles", "Títulos"], ["houses", "Casas"], ["levels", "Niveles"], ["finals", "Finales"], ["record", "Récord"], ["season", "Temporada"], ["news", "Noticias"], ["history", "Historia"], ["marks", "Marcas"], ["h2h", "Cara a cara"]];
   const title = TABS.find(([k]) => k === tab)?.[1] ?? "";
   const needsHouse = tab !== "houses" && tab !== "history" && tab !== "finals" && tab !== "news" && tab !== "h2h" && tab !== "marks";
   return (

@@ -249,10 +249,10 @@ await test("Datos › Niveles: temporadas de cada equipo en cada nivel", async (
   assert(first >= 1, "ordenar por N4 no puso primero a quien más estuvo en el nivel 4");
 });
 
-await test("Datos: las pestañas siguen en la fila y van por orden de importancia", async (p) => {
+await test("Datos: las pestañas siguen en la fila y en el orden elegido", async (p) => {
   await ready(p); await simulate(p, 2); await nav(p, "Datos");
   const names = await p.$$eval(".tabs:first-of-type .tab, .tabs .tab", (els) => els.map((e) => e.textContent));
-  const want = ["Ranking", "Títulos", "Temporada", "Noticias", "Historia", "Finales", "Niveles", "Récord", "Marcas", "Casas", "Cara a cara"];
+  const want = ["Ranking", "Títulos", "Casas", "Niveles", "Finales", "Récord", "Temporada", "Noticias", "Historia", "Marcas", "Cara a cara"];
   assert(JSON.stringify(names.slice(0, 11)) === JSON.stringify(want), `orden inesperado: ${names.join(", ")}`);
 });
 
