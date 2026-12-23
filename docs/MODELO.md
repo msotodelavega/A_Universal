@@ -209,6 +209,8 @@ La diferencia entre puestos es mayor en los niveles altos: entre los primeros ha
 
 **Estadísticas desde Noticias y flecha de la ficha (confirmado).** Una temporada cuenta para el ranking histórico y las Estadísticas desde que llega al paso «Noticias de la temporada» (`Game.closedIn`), no solo al terminar el último paso. La flecha de la ficha de un equipo vuelve a la pantalla anterior (liga, copa, partido u otro equipo, con su posición de scroll); desde la lista de Equipos dice «← Equipos» y vuelve a la lista.
 
+**Botón atrás del sistema (confirmado).** Cada pantalla (pestaña, ficha de equipo, partido) es un paso del historial del navegador (`history.pushState`); el botón atrás del celular y las flechas de la app vuelven a la pantalla anterior, con su scroll. Solo desde la primera pantalla el atrás cierra la app.
+
 ## 10. Interfaz
 
 Archivo único `docs/universal.html` (se genera con `npm run build:app`). Estilo minimalista: fondo claro, texto casi negro, líneas finas. Todo el texto en español, salvo los nombres de competencias. El ancho es el de la pantalla en móvil, con tope de 960 px en pantallas grandes. Toda la partida sale de la semilla; se guarda solo la semilla y el avance.

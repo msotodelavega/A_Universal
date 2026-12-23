@@ -486,6 +486,20 @@ await test("la flecha de la ficha del equipo vuelve a donde se estaba", async (p
   assert(/Equipos/.test(await p.locator("button.back").first().innerText()), "desde la lista de equipos la flecha dice Equipos");
 });
 
+await test("el botón atrás del sistema vuelve a la pantalla anterior en vez de salir", async (p) => {
+  await ready(p); await simulate(p, 1);
+  const here = () => p.locator("nav button.on").innerText();
+  await nav(p, "Liga"); await nav(p, "Equipos");
+  await p.locator(".row.click").first().click(); await p.waitForTimeout(200);
+  assert(await p.locator("button.back").count() > 0, "abrió la ficha");
+  await p.goBack(); await p.waitForTimeout(200);
+  assert(await p.locator("button.back").count() === 0 && await here() === "Equipos", "atrás desde la ficha: lista de Equipos");
+  await p.goBack(); await p.waitForTimeout(200);
+  assert(await here() === "Liga", `atrás otra vez: Liga (${await here()})`);
+  await p.goForward(); await p.waitForTimeout(200);
+  assert(await here() === "Equipos", "adelante vuelve a Equipos");
+});
+
 await test("modo oscuro y claro: botones en Ajustes, se guardan y mandan sobre el teléfono", async (p) => {
   await p.emulateMedia({ colorScheme: "light" });
   await ready(p);
