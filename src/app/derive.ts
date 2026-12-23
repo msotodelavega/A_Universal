@@ -50,7 +50,7 @@ export function groupTable(game: Game, view: SeasonView, house: string, gi: numb
 
 /** Ranking histórico y puntos de la última temporada cerrada. */
 export function standings(game: Game): Array<{ id: string; ranking: number; last: number; seasons: number[] }> {
-  const closed = game.seasons.filter((v) => v !== game.current || game.finished);
+  const closed = game.seasons.filter((v) => game.closedIn(v));
   return TEAMS.map((t) => {
     const pts = closed.map((v) => v.snap.result.points[t.name]?.total ?? 0).reverse();
     return { id: t.name, ranking: historicalRanking(pts), last: pts[0] ?? 0, seasons: pts };
@@ -142,7 +142,7 @@ function computeStats(game: Game): Map<string, TeamStats> {
   let prevTier: Record<string, number> | null = null;
   for (const view of game.seasons) {
     const r = view.snap.result;
-    const closed = view !== game.current || game.finished;
+    const closed = game.closedIn(view);
     const shown = <T extends MatchRecord | TieRecord>(x: T): boolean => game.revealed(view, x);
     for (const m of r.league?.matches ?? []) if (shown(m)) play(m.home, m.away, m.goals[0], m.goals[1], "league");
     for (const t of r.cup?.ties ?? []) if (shown(t)) { tie(t, "cup"); if (t.stage === "Final") { S(t.winner).titles.cup++; S(t.loser).finals.cup++; } }
@@ -398,7 +398,7 @@ function computeMarks(game: Game, noShield: boolean): Marks {
     return out.sort((a, b) => b.length - a.length || a.from - b.from).slice(0, 5);
   };
   // Títulos seguidos por competición.
-  const finishedSeasons = game.seasons.filter((v) => v !== game.current || game.finished);
+  const finishedSeasons = game.seasons.filter((v) => game.closedIn(v));
   const longest = (pick: (r: SeasonView["snap"]["result"]) => string | null | undefined): Streak | null => {
     const st: { cur: Streak | null; best: Streak | null } = { cur: null, best: null };
     for (const v of finishedSeasons) {

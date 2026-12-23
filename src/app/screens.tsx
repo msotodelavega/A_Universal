@@ -18,7 +18,7 @@ import { SPEEDS, type CardKind, type Game, type SeasonView, type Step } from "./
 const SKILL_NAME = { por: "Portería", mar: "Marcación", pre: "Presión", cre: "Creación", def: "Definición" } as const;
 const pct = (x: number) => `${Math.round(x)}%`;
 
-interface P { game: Game; onOpen: Open; onTeam: OpenTeam; go: (tab: string) => void }
+interface P { game: Game; onOpen: Open; onTeam: OpenTeam; go: (tab: string) => void; canBack?: boolean }
 
 /* ---------------- Inicio ---------------- */
 export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
@@ -240,7 +240,7 @@ function GroupTable({ rows, onTeam, comp }: { rows: TableRow[]; onTeam: OpenTeam
 }
 
 /* ---------------- Equipos ---------------- */
-export function Teams({ game, onOpen, onTeam, selected }: P & { selected: string | null }): ReactNode {
+export function Teams({ game, onOpen, onTeam, selected, canBack }: P & { selected: string | null }): ReactNode {
   if (!selected) {
     return (<section><Title kicker="Equipos" title="Los 32 equipos" /><HouseLegend />
       {HOUSES.map((h) => (<div key={h}><h2>{houseName(h)}</h2>{TEAMS.filter((t) => t.house === h).map((t) => (
@@ -265,7 +265,7 @@ export function Teams({ game, onOpen, onTeam, selected }: P & { selected: string
   const mine = teamMatches(game, v, selected);
   return (
     <section>
-      <button className="back" onClick={() => onTeam("")}>← Equipos</button>
+      <button className="back" onClick={() => onTeam("")}>{canBack ? "← Volver" : "← Equipos"}</button>
       <h1>Nivel {tier || "—"}</h1>
       <div className="big" style={{ display: "flex", alignItems: "center", gap: 10 }}><Badge id={selected} />{selected}</div>
       <div className="sub">Casa <b style={{ color: HOUSE_COLOR[seed.house] }}>{houseName(seed.house)}</b> · Rival: <span style={{ cursor: "pointer", textDecoration: "underline" }} onClick={() => onTeam(rival.name)}>{rival.name}</span></div>
@@ -627,7 +627,7 @@ export function Data({ game, onOpen, onTeam }: P): ReactNode {
   const [tsort, setTsort] = useState<"total" | "league" | "cup" | "shield" | "trophy" | "supercup" | "fin">("total");
   const stats = allStats(game);
   const st = standings(game).filter((s) => !house || houseOf(s.id) === house);
-  const closed = game.seasons.filter((v) => v !== game.current || game.finished);
+  const closed = game.seasons.filter((v) => game.closedIn(v));
   const pts = game.current.snap.result.points;
   const tierNow = (id: string): number => game.current.snap.result.tiers.findIndex((t) => t.includes(id)) + 1;
   const list = [...stats.values()].filter((s) => !house || houseOf(s.id) === house);

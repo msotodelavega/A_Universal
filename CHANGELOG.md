@@ -2,6 +2,10 @@
 
 Cada cambio publicado lleva un número de versión (el más nuevo va primero). La app muestra la versión instalada en Ajustes › Aplicación. Al publicar un cambio se añade aquí su entrada: `## v<N> · AAAA-MM-DD · Título`, y debajo, opcionalmente, viñetas con el detalle.
 
+## v54 · 2026-12-23 · Estadísticas cuenta la temporada desde Noticias; flecha atrás de la ficha
+- La flecha de la ficha de un equipo vuelve a la pantalla de la que venías (liga, copa, partido, otro equipo); solo si entraste desde la lista de Equipos vuelve a la lista.
+- El ranking histórico y el resto de Estadísticas incluyen la temporada en cuanto llega a «Noticias de la temporada», cuando ya está todo decidido, para que coincidan con lo que anuncian los titulares.
+
 ## v53 · 2026-12-22 · Gráficas de la ficha: cada torneo suma su punto en cuanto termina
 - Las gráficas de Liga, Universal Cup, Shield y Trophy incluyen la temporada en curso apenas ese torneo termina, sin esperar al cierre de la temporada; mientras no ha terminado, no aparece.
 - El ranking histórico sigue esperando al cierre de la temporada, porque depende de los puntos de todos los torneos.

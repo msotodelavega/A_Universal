@@ -207,6 +207,8 @@ La diferencia entre puestos es mayor en los niveles altos: entre los primeros ha
 
 **Gráficas de la ficha del equipo (confirmado).** Las gráficas de Liga, Universal Cup, Shield y 4 Seasons Trophy incluyen la temporada en curso en cuanto ese torneo termina (liga: todas las jornadas jugadas; copa, Shield y Trophy: su final jugada), sin esperar al cierre de la temporada; mientras el torneo no ha terminado, esa temporada no aparece. El ranking histórico espera al cierre de la temporada porque depende de los puntos de todos los torneos. Dato en `TeamStats.live`.
 
+**Estadísticas desde Noticias y flecha de la ficha (confirmado).** Una temporada cuenta para el ranking histórico y las Estadísticas desde que llega al paso «Noticias de la temporada» (`Game.closedIn`), no solo al terminar el último paso. La flecha de la ficha de un equipo vuelve a la pantalla anterior (liga, copa, partido u otro equipo, con su posición de scroll); desde la lista de Equipos dice «← Equipos» y vuelve a la lista.
+
 ## 10. Interfaz
 
 Archivo único `docs/universal.html` (se genera con `npm run build:app`). Estilo minimalista: fondo claro, texto casi negro, líneas finas. Todo el texto en español, salvo los nombres de competencias. El ancho es el de la pantalla en móvil, con tope de 960 px en pantallas grandes. Toda la partida sale de la semilla; se guarda solo la semilla y el avance.

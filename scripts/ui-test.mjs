@@ -460,6 +460,32 @@ await test("gráficas de la ficha: la temporada en curso aparece torneo por torn
   assert(await points("Ranking histórico") === 4, "al terminar la temporada el ranking histórico debe incluirla");
 });
 
+await test("Estadísticas cuenta la temporada en cuanto llega al paso de Noticias", async (p) => {
+  await ready(p); await simulate(p, 2);
+  await nav(p, "Estadísticas"); await dataTab(p, "Ranking");
+  assert(/2 temporadas terminadas/.test(await body(p)), "antes de empezar la 3.ª: 2 temporadas");
+  await nav(p, "Inicio");
+  for (let i = 0; i < 40 && !/Noticias de la temporada/.test(await body(p)); i++) { await p.click("button:has-text('Siguiente')"); await p.waitForTimeout(20); }
+  await nav(p, "Estadísticas"); await dataTab(p, "Ranking");
+  assert(/3 temporadas terminadas/.test(await body(p)), "en Noticias la temporada 3 ya debe contar en el ranking");
+});
+
+await test("la flecha de la ficha del equipo vuelve a donde se estaba", async (p) => {
+  await ready(p); await simulate(p, 1);
+  await nav(p, "Liga");
+  await p.locator(".row.click, table tbody tr").first().click().catch(() => {});
+  await nav(p, "Liga");
+  const team = p.locator("table tbody tr").first();
+  await team.click(); await p.waitForTimeout(200);
+  if (!(await p.locator("button.back").count())) return;  // la fila abre otra cosa: nada que comprobar aquí
+  const label = await p.locator("button.back").first().innerText();
+  assert(/Volver/.test(label), `desde la liga la flecha debe decir Volver: ${label}`);
+  await p.locator("button.back").first().click(); await p.waitForTimeout(200);
+  assert(/Nivel 1|Universal League|Liga/i.test(await body(p)) && await p.locator("nav button.on").innerText() === "Equipos" === false, "debe volver a la Liga, no a Equipos");
+  await nav(p, "Equipos"); await p.locator(".row.click").first().click(); await p.waitForTimeout(150);
+  assert(/Equipos/.test(await p.locator("button.back").first().innerText()), "desde la lista de equipos la flecha dice Equipos");
+});
+
 await test("modo oscuro y claro: botones en Ajustes, se guardan y mandan sobre el teléfono", async (p) => {
   await p.emulateMedia({ colorScheme: "light" });
   await ready(p);

@@ -159,6 +159,15 @@ export class Game {
   /** Pasos jugados de una temporada: las anteriores están completas. */
   doneIn(view: SeasonView): number { return view === this.current ? this.done : view.steps.length; }
   finishedIn(view: SeasonView): boolean { return this.doneIn(view) >= view.steps.length; }
+  /**
+   * La temporada ya cuenta para el ranking histórico y las estadísticas: terminó, o ya llegó al paso de Noticias
+   * (todas las competiciones están decididas y las noticias anuncian justamente esos cambios).
+   */
+  closedIn(view: SeasonView): boolean {
+    if (view !== this.current || this.finished) return true;
+    const nw = view.steps.findIndex((s) => s.card === "news");
+    return nw >= 0 && this.done > nw;
+  }
 
   /** Velocidad del modo Automático (se guarda aparte de la partida). */
   speed: Speed = loadSpeed();
