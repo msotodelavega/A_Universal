@@ -2,6 +2,10 @@
 
 Cada cambio publicado lleva un número de versión (el más nuevo va primero). La app muestra la versión instalada en Ajustes › Aplicación. Al publicar un cambio se añade aquí su entrada: `## v<N> · AAAA-MM-DD · Título`, y debajo, opcionalmente, viñetas con el detalle.
 
+## v56 · 2026-12-23 · «Titulares más» abre las noticias
+- En el paso de Noticias, la nota «N titulares más» ahora es un botón que abre Estadísticas › Noticias.
+- La tarjeta muestra hasta 12 titulares (antes 6), aprovechando el espacio libre de la pantalla.
+
 ## v55 · 2026-12-23 · El botón atrás del celular vuelve en la app
 - Cada pantalla (pestaña, ficha de equipo, partido) cuenta como un paso del historial: el botón atrás del sistema vuelve a la pantalla anterior y solo cierra la app desde la primera.
 

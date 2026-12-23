@@ -500,6 +500,15 @@ await test("el botón atrás del sistema vuelve a la pantalla anterior en vez de
   assert(await here() === "Equipos", "adelante vuelve a Equipos");
 });
 
+await test("«titulares más» abre Estadísticas › Noticias", async (p) => {
+  await ready(p); await simulate(p, 2); await nav(p, "Inicio");
+  for (let i = 0; i < 40 && !/Noticias de la temporada/.test(await body(p)); i++) { await p.click("button:has-text('Siguiente')"); await p.waitForTimeout(20); }
+  const link = p.locator("button.back", { hasText: /titulares? más/ });
+  if (!(await link.count())) return;  // esta temporada cupieron todos los titulares
+  await link.click(); await p.waitForTimeout(250);
+  assert(await p.locator("nav button.on").innerText() === "Estadísticas" && /Noticias/.test(await p.locator(".tab.on").innerText()), "debe abrir Estadísticas en la pestaña Noticias");
+});
+
 await test("modo oscuro y claro: botones en Ajustes, se guardan y mandan sobre el teléfono", async (p) => {
   await p.emulateMedia({ colorScheme: "light" });
   await ready(p);

@@ -80,7 +80,7 @@ export function Home({ game, onOpen, onTeam, go }: P): ReactNode {
         {r.supercup && <div className="row"><span className="grow">Stellar Supercup</span><TeamName id={r.supercup.champion} onTeam={onTeam} /></div>}
       </>)}
 
-      {!game.finished && last?.card === "news" && <NewsCard game={game} onTeam={onTeam} />}
+      {!game.finished && last?.card === "news" && <NewsCard game={game} onTeam={onTeam} go={go} />}
       {!game.finished && last?.card && last.card !== "news" && <Champions game={game} kind={last.card} onOpen={onOpen} onTeam={onTeam} />}
       {!game.finished && !last?.card && <HomeDetail game={game} onOpen={onOpen} onTeam={onTeam} />}
 
@@ -441,14 +441,14 @@ function NewsRow({ n, onTeam }: { n: NewsItem; onTeam: OpenTeam }): ReactNode {
 }
 
 /** Paso final de la temporada: los titulares más importantes, en una sola pantalla. */
-function NewsCard({ game, onTeam }: { game: Game; onTeam: OpenTeam }): ReactNode {
+function NewsCard({ game, onTeam, go }: { game: Game; onTeam: OpenTeam; go: (tab: string) => void }): ReactNode {
   const items = newsOf(game.seasons, game.seasons.length - 1);
-  const top = items.slice(0, 6);
+  const top = items.slice(0, 12);
   return (<>
     <h2>Noticias</h2>
     <div className="card">
       {top.length === 0 ? <p className="help">Una temporada tranquila: sin titulares.</p> : top.map((n, i) => <NewsRow key={i} n={n} onTeam={onTeam} />)}
-      {items.length > top.length && <div className="mute" style={{ fontSize: 12, marginTop: 8 }}>{items.length - top.length} {items.length - top.length === 1 ? "titular más" : "titulares más"} en Datos › Noticias.</div>}
+      {items.length > top.length && <button className="back" style={{ marginTop: 8 }} onClick={() => { try { sessionStorage.setItem("universal-ui-datos", "news"); } catch { /* sin almacenamiento */ } go("datos"); }}>{items.length - top.length} {items.length - top.length === 1 ? "titular más" : "titulares más"} en Estadísticas › Noticias →</button>}
     </div>
   </>);
 }
